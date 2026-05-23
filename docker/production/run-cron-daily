@@ -3,6 +3,6 @@ set -e
 
 export RELEASE_NODE=philomena_daily
 
-philomena eval 'Philomena.Release.generate_autocomplete()'
+philomena eval 'Philomena.Release.generate_and_prune_autocomplete()'
 philomena eval 'Philomena.Release.clean_tags()'
 philomena eval 'Philomena.Release.clean_tag_changes()'

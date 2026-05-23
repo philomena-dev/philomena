@@ -1,75 +1,96 @@
 defmodule Philomena.Autocomplete do
   @moduledoc """
-  Public access to the pregenerated autocomplete binary stored in PostgreSQL.
+  Access to the pregenerated autocomplete binary stored on the CDN.
 
   Browsers download the opaque binary and search it locally, avoiding a server
-  round trip for each suggestion. Reading is deliberately unauthenticated.
-  Generation is an operational service used by the release task.
+  round trip for each suggestion. Generation is an operational service used by
+  the release task.
   """
 
   import Ecto.Query, warn: false
 
   alias Philomena.Autocomplete.{Autocomplete, Generator}
-  alias Philomena.Loader
+  alias Philomena.Multi
   alias Philomena.Repo
 
-  defp latest_query do
-    Autocomplete
-    |> order_by(desc: :created_at)
-    |> limit(1)
+  alias Philomena.Autocomplete.Autocomplete
+  alias Philomena.Autocomplete.Generator
+  alias Philomena.Autocomplete.Uploader
+
+  # Writing to the temporary file does not allow traversal
+  # sobelow_skip ["Traversal.FileModule"]
+  defp generate_autocomplete! do
+    content = Generator.generate()
+    file = Briefly.create!()
+    :ok = File.write!(file, content)
+
+    changeset = Uploader.prepare_upload(%Autocomplete{}, file)
+
+    {:ok, _changes} =
+      Multi.new()
+      |> Multi.insert(:autocomplete, changeset)
+      |> Uploader.put_persist_upload(:autocomplete)
+      |> Multi.transact()
+
+    :ok
   end
 
-  defp replace_autocomplete!(content) do
-    Repo.transact(fn ->
-      Repo.delete_all(Autocomplete)
+  defp prune_autocomplete! do
+    ids =
+      Autocomplete
+      |> where([ac], ac.created_at < ago(1, "week"))
+      |> Repo.all()
+      |> Enum.map(fn autocomplete ->
+        autocomplete
+        |> Autocomplete.prune_changeset()
+        |> Ecto.Changeset.apply_changes()
+        |> Uploader.unpersist_upload()
 
-      autocomplete =
-        %Autocomplete{}
-        |> Autocomplete.changeset(%{content: content})
-        |> Repo.insert!()
+        autocomplete.id
+      end)
 
-      {:ok, autocomplete}
-    end)
+    {_count, nil} =
+      Autocomplete
+      |> where([ac], ac.id in ^ids)
+      |> Repo.delete_all()
+
+    :ok
   end
 
   @doc """
-  Loads the current compiled autocomplete artifact.
+  Gets the current local autocompletion information.
 
-  Before the first successful generation, it returns `{:error, :not_found}`.
-
-  ## Examples
-
-      iex> show_compiled_autocomplete()
-      {:error, :not_found}
-
-      iex> show_compiled_autocomplete()
-      {:ok, %Autocomplete{}}
-
-  """
-  @spec show_compiled_autocomplete() :: {:ok, Autocomplete.t()} | {:error, :not_found}
-  def show_compiled_autocomplete do
-    latest_query()
-    |> Loader.one()
-  end
-
-  @doc """
-  Generates and atomically replaces the compiled autocomplete artifact.
-
-  Binary generation runs before the replacement transaction. The transaction
-  deletes every previous row and inserts exactly one new row, so readers see
-  either the old artifact or the complete replacement. Raises when generation
-  or persistence violates an invariant.
+  Returns nil if the binary is not currently generated.
 
   ## Examples
 
-      iex> generate_autocomplete!()
+      iex> get_autocomplete()
+      nil
+
+      iex> get_autocomplete()
       %Autocomplete{}
 
   """
-  @spec generate_autocomplete!() :: Autocomplete.t()
-  def generate_autocomplete! do
-    content = Generator.generate()
-    {:ok, autocomplete} = replace_autocomplete!(content)
-    autocomplete
+  @spec get_autocomplete() :: Autocomplete.t() | nil
+  def get_autocomplete do
+    Autocomplete
+    |> order_by(desc: :created_at)
+    |> limit(1)
+    |> Repo.one()
+  end
+
+  @doc """
+  Creates a new local autocompletion binary and prunes existing binaries.
+
+  ## Examples
+
+      iex> generate_and_prune_autocomplete!()
+      :ok
+
+  """
+  @spec generate_and_prune_autocomplete!() :: :ok
+  def generate_and_prune_autocomplete! do
+    generate_autocomplete!()
+    prune_autocomplete!()
   end
 end

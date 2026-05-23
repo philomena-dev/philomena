@@ -4,6 +4,7 @@ defmodule PhilomenaWeb.LayoutView do
   import PhilomenaWeb.Config
   import PhilomenaWeb.FrontendAssets
   alias PhilomenaWeb.ImageView
+  alias Philomena.Autocomplete
   alias Philomena.Config
   alias Philomena.Users.User
   alias Philomena.Users.Settings
@@ -45,6 +46,7 @@ defmodule PhilomenaWeb.LayoutView do
   def clientside_data(conn) do
     conn = Conn.fetch_cookies(conn)
 
+    autocomplete = Autocomplete.get_autocomplete()
     extra = Map.get(conn.assigns, :clientside_data, [])
     interactions = Map.get(conn.assigns, :interactions, [])
     user = conn.assigns.current_user
@@ -70,7 +72,8 @@ defmodule PhilomenaWeb.LayoutView do
         if(user, do: user.settings.fancy_tag_field_on_upload, else: "true") |> to_string(),
       interactions: JSON.encode!(interactions),
       ignored_tag_list: JSON.encode!(Map.get(conn.assigns, :ignored_tag_list, [])),
-      hide_staff_tools: conn.cookies["hide_staff_tools"] |> to_string()
+      hide_staff_tools: conn.cookies["hide_staff_tools"] |> to_string(),
+      autocomplete_file_url: if(autocomplete, do: autocomplete_file_url(autocomplete), else: nil)
     ]
 
     data = Keyword.merge(data, extra)
@@ -161,5 +164,13 @@ defmodule PhilomenaWeb.LayoutView do
       [ua] -> ua
       _ -> ""
     end
+  end
+
+  def autocomplete_file_url(autocomplete) do
+    "#{autocomplete_url_root()}/#{autocomplete.file}"
+  end
+
+  def autocomplete_url_root do
+    Application.get_env(:philomena, :autocomplete_url_root)
   end
 end

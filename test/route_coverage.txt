@@ -411,7 +411,6 @@
 [x] GET    /images/:image_id/favorites                                      Image.FavoriteController :index
 [x] GET    /images/:image_id/comparison/:id                                 Image.ComparisonController :show
 [x] GET    /autocomplete/tags                                               Autocomplete.TagController :show
-[x] GET    /autocomplete/compiled                                           Autocomplete.CompiledController :show
 [x] GET    /fetch/tags                                                      Fetch.TagController :index
 [x] GET    /themes                                                          ThemeController :index
 [x] GET    /tags                                                            TagController :index
