@@ -177,6 +177,7 @@ defmodule PhilomenaWeb.ContentSecurityPolicy do
     origin = URI.to_string(%URI{scheme: "https", host: origin})
 
     merge_policy(policy, %{
+      connect_src: [origin],
       img_src: [origin],
       media_src: [origin]
     })
