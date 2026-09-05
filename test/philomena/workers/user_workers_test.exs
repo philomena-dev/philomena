@@ -15,11 +15,11 @@ defmodule Philomena.UserWorkersTest do
   alias Philomena.ImageVotes.ImageVote
   alias Philomena.Repo
   alias Philomena.SourceChanges.SourceChange
-  alias Philomena.UserEraseWorker
+  alias Philomena.Workers.UserEraseJob
   alias Philomena.UserFingerprints.UserFingerprint
   alias Philomena.UserIps.UserIp
-  alias Philomena.UserUnvoteWorker
-  alias Philomena.UserWipeWorker
+  alias Philomena.Workers.UserUnvoteJob
+  alias Philomena.Workers.UserWipeJob
   alias Philomena.Users.User
   alias Philomena.Users.UserDownvoteWipe
 
@@ -33,7 +33,10 @@ defmodule Philomena.UserWorkersTest do
     assert {:ok, _image} = Images.create_image_vote(actor(user), downvoted.id, %{up: false})
     assert {:ok, _image} = Images.create_image_fave(actor(user), faved.id)
 
-    assert :ok = UserUnvoteWorker.perform(user.id, true)
+    assert :ok =
+             UserUnvoteJob.perform(%Oban.Job{
+               args: %{"user_id" => user.id, "votes_and_faves_too?" => true}
+             })
 
     refute Repo.get_by(ImageVote, user_id: user.id, image_id: downvoted.id)
     refute Repo.get_by(ImageVote, user_id: user.id, image_id: faved.id)
@@ -56,7 +59,7 @@ defmodule Philomena.UserWorkersTest do
         fingerprint: "worker-fingerprint"
       )
 
-    UserWipeWorker.perform(user.id)
+    assert :ok = UserWipeJob.perform(%Oban.Job{args: %{"user_id" => user.id}})
 
     refute Repo.exists?(from ip in UserIp, where: ip.user_id == ^user.id)
     refute Repo.exists?(from fp in UserFingerprint, where: fp.user_id == ^user.id)
@@ -79,7 +82,10 @@ defmodule Philomena.UserWorkersTest do
       })
       |> Repo.update!()
 
-    assert :ok = UserEraseWorker.perform(user.id, moderator.id)
+    assert :ok =
+             UserEraseJob.perform(%Oban.Job{
+               args: %{"user_id" => user.id, "moderator_id" => moderator.id}
+             })
 
     erased = Repo.reload!(user)
     assert erased.description in [nil, ""]
@@ -115,7 +121,10 @@ defmodule Philomena.UserWorkersTest do
       added: false
     )
 
-    assert :ok = UserEraseWorker.perform(user.id, moderator.id)
+    assert :ok =
+             UserEraseJob.perform(%Oban.Job{
+               args: %{"user_id" => user.id, "moderator_id" => moderator.id}
+             })
 
     assert Repo.reload!(added_image) |> Repo.preload(:sources) |> Map.fetch!(:sources) == []
 
