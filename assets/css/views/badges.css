@@ -12,3 +12,24 @@
 .badges > .badge > img {
   max-width: unset;
 }
+
+/*
+ * Profile award overflow dropdown.
+ *
+ * `.dropdown .dropdown__content > *` sets `display: block; white-space: nowrap`,
+ * which forces every overflow badge onto one unbounded horizontal row and
+ * stretches the page. Override that for the badges panel: stack/wrap inside a
+ * capped box and scroll when there are still too many.
+ */
+
+.dropdown .dropdown__content > .badges {
+  display: flex;
+  flex-flow: column wrap;
+  align-content: flex-start;
+  gap: 2px;
+  white-space: normal;
+  max-width: 16rem;
+  max-height: 12rem;
+  overflow: auto;
+  padding: 4px;
+}

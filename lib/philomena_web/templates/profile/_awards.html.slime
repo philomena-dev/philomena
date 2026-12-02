@@ -11,7 +11,7 @@
     .dropdown
       i.fa.fa-caret-down
       .dropdown__content.block__header
-        .badges.flex--column
+        .badges
           = for award <- overflow do
             - title = [award_title(award), award.label] |> Enum.join(" - ")
             .badge
