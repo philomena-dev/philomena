@@ -67,7 +67,7 @@ types, and testing style.
 
 ## Architecture
 
-Phoenix 1.8 server-rendered MVC — **no LiveView**. Views/templates use `phoenix_view` with Slime templates (`lib/philomena_web/templates/**/*.html.slime`); `phoenix_html` is pinned to 3.x for Slime compatibility.
+Phoenix 1.8 server-rendered MVC: views use `phoenix_view` with HEEx templates (`lib/philomena_web/templates/**/*.html.heex`).
 
 Four Elixir app namespaces under `lib/`:
 
