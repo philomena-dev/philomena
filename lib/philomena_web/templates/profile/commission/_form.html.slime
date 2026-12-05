@@ -31,7 +31,7 @@
     = number_input f, :sheet_image_id, class: "input", placeholder: "1227409"
     = error_tag f, :sheet_image_id
   .field
-    = label f, :open, "Currently accepting commissions." do
+    = label f, :open, "Currently accepting commissions."
     => checkbox f, :open, class: "checkbox"
     = error_tag f, :open
   br
