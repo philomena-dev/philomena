@@ -75,7 +75,6 @@ defmodule Philomena.MixProject do
       {:ex_aws, "~> 2.6"},
       {:ex_aws_s3, "~> 2.5"},
       {:sweet_xml, "~> 0.7"},
-      {:inet_cidr, "~> 1.0"},
 
       # SMTP
       {:swoosh, "~> 1.19"},
