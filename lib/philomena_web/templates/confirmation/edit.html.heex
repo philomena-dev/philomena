@@ -1,8 +1,8 @@
 <h1>
-Confirm account
+  Confirm account
 </h1>
 <%= form_for @conn, ~p"/confirmations/#{@token}", [method: :put], fn _f -> %>
-<div class="actions">
-<%= submit "Confirm my account", class: "button" %>
-</div>
+  <div class="actions">
+    {submit("Confirm my account", class: "button")}
+  </div>
 <% end %>
