@@ -92,7 +92,7 @@
           <%= for channel <- Enum.sort_by(@tag.channels, & &1.short_name) do %>
             {link(channel.title, to: ~p"/channels/#{channel}")}
             <%= if can?(@conn, :edit, channel) do %>
-              ( {link("Edit", to: ~p"/channels/#{channel}/edit")} )
+              ({link("Edit", to: ~p"/channels/#{channel}/edit")})
             <% end %>
           <% end %>
           <br />

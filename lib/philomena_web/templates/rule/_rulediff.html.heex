@@ -4,15 +4,15 @@
       <%= if @version.previous.name != @version.name or @version.previous.title != @version.title do %>
         <div class="block">
           <strong>
-            {@version.previous.name}
+            {@version.previous.name}:
           </strong>
-          : {@version.previous.title}
+          {@version.previous.title}
         </div>
         <div class="block">
           <strong>
-            {@version.name}
+            {@version.name}:
           </strong>
-          : {@version.title}
+          {@version.title}
         </div>
       <% end %>
       <%= if @version.previous.short_description != @version.short_description do %>
@@ -56,9 +56,9 @@
     </strong>
     <span>
       <strong>
-        {@version.name}
+        {@version.name}:
       </strong>
-      : {@version.title}
+      {@version.title}
     </span>
     <span>
       <strong>
@@ -69,18 +69,10 @@
     <strong>
       Description:
     </strong>
-    <pre>
-<code>
-<%= @version.description %>
-</code>
-</pre>
+    <pre><code><%= @version.description %></code></pre>
     <strong>
       Example:
     </strong>
-    <pre>
-<code>
-<%= @version.example %>
-</code>
-</pre>
+    <pre><code><%= @version.example %></code></pre>
   </div>
 <% end %>

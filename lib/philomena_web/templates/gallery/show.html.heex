@@ -59,7 +59,7 @@ info = render(PhilomenaWeb.PaginationView, "_pagination_info.html", page: @image
       {render(PhilomenaWeb.UserAttributionView, "_anon_user.html", object: @gallery, conn: @conn)} with {@gallery.image_count}
       {pluralize("image", "images", @gallery.image_count)}
       <span class="hide-mobile-t">
-        , last updated {pretty_time(@gallery.updated_at)} (created {pretty_time(@gallery.created_at)} )
+        &bull; last updated {pretty_time(@gallery.updated_at)} &bull; created {pretty_time(@gallery.created_at)}
       </span>
     </div>
     <div class="block__content flex js-imagelist-info">

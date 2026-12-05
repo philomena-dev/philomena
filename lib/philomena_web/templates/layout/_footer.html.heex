@@ -33,10 +33,9 @@
     </a>
     <br />
     <%= if hide_version() do %>
-      (
+      (page generated in {render_time(@conn)} ms)
     <% else %>
-      (version {philomena_version()} ,
+      (version {philomena_version()}, page generated in {render_time(@conn)} ms)
     <% end %>
-    page generated in {render_time(@conn)} ms)
   </div>
 </footer>

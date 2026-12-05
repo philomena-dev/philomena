@@ -107,11 +107,8 @@
     </div>
   <% end %>
   <p class="fieldlabel">
-    For more information, see the
-    <a href="/pages/search_syntax">
-      search syntax documentation
-    </a>
-    . Search results are sorted alphabetically.
+    For more information, see the <a href="/pages/search_syntax">search syntax documentation</a>.
+    Search results are sorted alphabetically.
   </p>
   <%= if @conn.params["fq"] do %>
     <%= cond do %>
@@ -147,9 +144,7 @@
         <p>
           Oops, there was an error evaluating your query:
         </p>
-        <pre>
-<%= assigns[:error] %>
-</pre>
+        <pre><%= assigns[:error] %></pre>
       <% true -> %>
         <p>
           No filters found!
