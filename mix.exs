@@ -94,7 +94,6 @@ defmodule Philomena.MixProject do
 
       # Security checks
       {:sobelow, "~> 0.14", only: [:dev, :test], runtime: true},
-      {:mix_audit, "~> 2.1", only: [:dev, :test], runtime: false},
 
       # Static analysis
       {:dialyxir, "~> 1.4", only: [:dev, :test], runtime: false},
