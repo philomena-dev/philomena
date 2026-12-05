@@ -58,7 +58,6 @@ defmodule Philomena.MixProject do
       {:ecto_network, "~> 1.6"},
       {:bcrypt_elixir, "~> 3.3"},
       {:pot, "~> 1.0"},
-      {:secure_compare, "~> 0.1"},
       {:nimble_parsec, "~> 1.4"},
       {:scrivener_ecto,
        github: "krns/scrivener_ecto", ref: "eaad1ddd86a9c8ffa422479417221265a0673777"},
