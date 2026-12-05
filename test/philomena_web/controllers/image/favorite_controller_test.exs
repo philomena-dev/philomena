@@ -32,7 +32,7 @@ defmodule PhilomenaWeb.Image.FavoriteControllerTest do
       response = html_response(conn, 200)
 
       assert response =~ "Faved by"
-      assert response =~ "1 user"
+      assert response =~ ~r{1\s+user}
       assert response =~ faver.name
       # layout: false - the response is a bare partial, no page chrome
       refute response =~ "Derpibooru"

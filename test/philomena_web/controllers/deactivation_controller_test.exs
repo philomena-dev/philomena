@@ -9,7 +9,7 @@ defmodule PhilomenaWeb.DeactivationControllerTest do
     test "renders the deactivate account page", %{conn: conn} do
       conn = get(conn, ~p"/deactivations")
       response = html_response(conn, 200)
-      assert response =~ "<h1>Deactivate Account</h1>"
+      assert response =~ ~r{<h1>\s*Deactivate Account\s*</h1>}
     end
   end
 

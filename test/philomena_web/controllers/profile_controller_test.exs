@@ -230,7 +230,7 @@ defmodule PhilomenaWeb.ProfileControllerTest do
       |> Repo.update!()
 
       anonymous_response = html_response(get(conn, ~p"/profiles/#{owner}"), 200)
-      refute anonymous_response =~ "Watched by 1 user"
+      refute anonymous_response =~ ~r{Watched by\s+1\s+user}
 
       regular_response =
         html_response(
@@ -238,12 +238,12 @@ defmodule PhilomenaWeb.ProfileControllerTest do
           200
         )
 
-      refute regular_response =~ "Watched by 1 user"
+      refute regular_response =~ ~r{Watched by\s+1\s+user}
 
       owner_response =
         html_response(get(log_in_user(conn, owner), ~p"/profiles/#{owner}"), 200)
 
-      assert owner_response =~ "Watched by 1 user"
+      assert owner_response =~ ~r{Watched by\s+1\s+user}
 
       moderator_response =
         html_response(
@@ -251,7 +251,7 @@ defmodule PhilomenaWeb.ProfileControllerTest do
           200
         )
 
-      assert moderator_response =~ "Watched by 1 user"
+      assert moderator_response =~ ~r{Watched by\s+1\s+user}
     end
 
     test "shows recent uploads, comments, and posts", %{conn: conn} do
