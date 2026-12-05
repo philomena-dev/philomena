@@ -1,13 +1,13 @@
 <% admin_only_rule = @rule.hidden or @rule.internal %>
 <% modifiers = if @rule.highlight, do: " rule--important", else: "" %>
 <% modifiers = if admin_only_rule, do: modifiers <> " rule--admin", else: modifiers %>
-<article class={"rule#{modifiers}"} id={@rule.position}>
+<article class={"rule#{modifiers}"} id={"#{@rule.position}"}>
   <header class="rule__header">
     <h2 class="rule__title">
       <%= if admin_only_rule do %>
         {@rule.name}
       <% else %>
-        {@rule.name} : {@rule.title}
+        {@rule.name}: {@rule.title}
       <% end %>
     </h2>
     <%= if @rule.highlight or admin_only_rule do %>
