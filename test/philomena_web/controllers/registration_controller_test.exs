@@ -112,7 +112,7 @@ defmodule PhilomenaWeb.RegistrationControllerTest do
     test "renders the deactivation section of the settings page", %{conn: conn} do
       conn = get(conn, ~p"/registrations/edit")
       response = html_response(conn, 200)
-      assert response =~ "<h3>Deactivate Account</h3>"
+      assert response =~ ~r{<h3>\s*Deactivate Account\s*</h3>}
     end
 
     test "renders the username-change link only while the account is eligible", %{

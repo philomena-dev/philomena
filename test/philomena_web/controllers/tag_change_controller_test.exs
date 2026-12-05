@@ -56,7 +56,7 @@ defmodule PhilomenaWeb.TagChangeControllerTest do
   # Maps each link label in the "Display only:" header to its unescaped href.
   defp display_only_links(response) do
     [header] =
-      Regex.run(~r{Display only:</span>(.*?)<div class="page__pagination">}s, response,
+      Regex.run(~r{Display only:\s*</span>(.*?)<div class="page__pagination">}s, response,
         capture: :all_but_first
       )
 
