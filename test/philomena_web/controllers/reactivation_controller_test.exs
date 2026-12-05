@@ -20,7 +20,7 @@ defmodule PhilomenaWeb.ReactivationControllerTest do
 
       conn = get(conn, ~p"/reactivations/#{token}")
       response = html_response(conn, 200)
-      assert response =~ "<h1>Reactivate Your Account</h1>"
+      assert response =~ ~r{<h1>\s*Reactivate Your Account\s*</h1>}
 
       [_, action, method] =
         Regex.run(
