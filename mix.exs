@@ -54,7 +54,6 @@ defmodule Philomena.MixProject do
       {:slime, "~> 1.3.1"},
       {:phoenix_slime, "~> 0.13",
        github: "slime-lang/phoenix_slime", ref: "ae3b6db721e373f69eab131ad013edf3264b7d09"},
-      {:phoenix_pubsub_redis, "~> 3.0"},
       {:ecto_network, "~> 1.6"},
       {:bcrypt_elixir, "~> 3.3"},
       {:pot, "~> 1.0"},

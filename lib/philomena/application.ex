@@ -30,15 +30,7 @@ defmodule Philomena.Application do
       # Starts a worker by calling: Philomena.Worker.start_link(arg)
       # {Philomena.Worker, arg},
       {Redix, name: :redix, host: Application.get_env(:philomena, :redis_host)},
-      {Phoenix.PubSub,
-       [
-         name: Philomena.PubSub,
-         adapter: Phoenix.PubSub.Redis,
-         node_name: valid_node_name(node()),
-         redis_opts: [
-           host: Application.get_env(:philomena, :redis_host)
-         ]
-       ]},
+      {Phoenix.PubSub, [name: Philomena.PubSub, adapter: Phoenix.PubSub.PG2]},
 
       # Updating certain high-traffic counters on every action is unnecessary
       # and creates a large volume of dead database rows. These server modules
@@ -64,14 +56,6 @@ defmodule Philomena.Application do
     PhilomenaWeb.Endpoint.config_change(changed, removed)
     :ok
   end
-
-  # Redis adapter really really wants you to have a unique node name,
-  # so just fake one if iex is being started
-  # sobelow_skip ["DOS.StringToAtom"]
-  defp valid_node_name(node) when node in [nil, :nonode@nohost],
-    do: String.to_atom(Base.encode16(:crypto.strong_rand_bytes(6)))
-
-  defp valid_node_name(node), do: node
 
   defp configure_logging() do
     # Log filtering design is borrowed from the Rust's `tracing` observability framework.
