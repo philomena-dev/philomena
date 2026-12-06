@@ -538,27 +538,6 @@ defmodule Philomena.Users.User do
     end)
   end
 
-  def totp_qrcode(user) do
-    secret = totp_secret(user)
-
-    provisioning_uri = %URI{
-      scheme: "otpauth",
-      host: "totp",
-      path: "/Derpibooru:" <> user.email,
-      query:
-        URI.encode_query(%{
-          secret: secret,
-          issuer: "Derpibooru"
-        })
-    }
-
-    png =
-      QRCode.to_png(URI.to_string(provisioning_uri))
-      |> Base.encode64()
-
-    "data:image/png;base64," <> png
-  end
-
   def totp_secret(user) do
     Philomena.Users.Encryptor.decrypt_model(
       user.encrypted_otp_secret,
@@ -625,8 +604,12 @@ defmodule Philomena.Users.User do
   defp totp_valid?(user, token) do
     case Integer.parse(token) do
       {int_token, _rest} ->
+        time = System.os_time(:second)
+        secret = Base.decode32!(totp_secret(user))
+
         int_token != user.consumed_timestep and
-          :pot.valid_totp(token, totp_secret(user), window: 1)
+          (NimbleTOTP.valid?(secret, token, time: time) or
+             NimbleTOTP.valid?(secret, token, time: time - 30))
 
       _error ->
         false
