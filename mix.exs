@@ -62,7 +62,6 @@ defmodule Philomena.MixProject do
        github: "krns/scrivener_ecto", ref: "eaad1ddd86a9c8ffa422479417221265a0673777"},
       {:eqrcode, "~> 0.3"},
       {:redix, "~> 1.5"},
-      {:remote_ip, "~> 1.2"},
       {:briefly, "~> 0.5"},
       {:req, "~> 0.7.4"},
       {:exq, "~> 0.21"},
