@@ -60,8 +60,6 @@ defmodule Philomena.MixProject do
       {:nimble_parsec, "~> 1.4"},
       {:scrivener_ecto,
        github: "krns/scrivener_ecto", ref: "eaad1ddd86a9c8ffa422479417221265a0673777"},
-      {:pbkdf2, ">= 0.0.0",
-       github: "basho/erlang-pbkdf2", ref: "7e9bd5fcd3cc3062159e4c9214bb628aa6feb5ca"},
       {:eqrcode, "~> 0.3"},
       {:redix, "~> 1.5"},
       {:remote_ip, "~> 1.2"},
