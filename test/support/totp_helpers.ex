@@ -3,8 +3,7 @@ defmodule Philomena.TotpHelpers do
 
   def valid_totp_code(user) do
     user
-    |> User.totp_secret()
-    |> Base.decode32!()
+    |> User.binary_totp_secret()
     |> NimbleTOTP.verification_code()
   end
 end

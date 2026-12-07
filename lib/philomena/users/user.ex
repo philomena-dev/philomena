@@ -546,6 +546,12 @@ defmodule Philomena.Users.User do
     )
   end
 
+  def binary_totp_secret(user) do
+    user
+    |> totp_secret()
+    |> Base.decode32!(case: :mixed, padding: false)
+  end
+
   def clear_recent_filters_changeset(user) do
     user
     |> change(%{
@@ -605,11 +611,12 @@ defmodule Philomena.Users.User do
     case Integer.parse(token) do
       {int_token, _rest} ->
         time = System.os_time(:second)
-        secret = Base.decode32!(totp_secret(user))
+        secret = binary_totp_secret(user)
 
         int_token != user.consumed_timestep and
           (NimbleTOTP.valid?(secret, token, time: time) or
-             NimbleTOTP.valid?(secret, token, time: time - 30))
+             NimbleTOTP.valid?(secret, token, time: time - 30) or
+             NimbleTOTP.valid?(secret, token, time: time + 30))
 
       _error ->
         false
