@@ -73,7 +73,7 @@ export function setupTagsInput(tagBlock: HTMLDivElement) {
   }
 
   function handleAutocomplete(event: AutocompleteEvent) {
-    insertTag(event.detail, 'verbatim');
+    insertTag(event.detail, 'can-trigger-remove');
     inputField.focus();
   }
 
