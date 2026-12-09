@@ -21,14 +21,13 @@ defmodule Philomena.Images do
 
   alias PhilomenaQuery.Search
   alias Philomena.Workers.ThumbnailJob
-  alias Philomena.Workers.ImagePurgeJob
+  alias Philomena.Workers.ThumbnailVisibilityJob
   alias Philomena.DuplicateReports
   alias Philomena.DnpEntries
   alias Philomena.Images.Image
   alias Philomena.Images.Filtering
   alias Philomena.Images.Uploader
   alias Philomena.Images.Tagging
-  alias Philomena.Images.Thumbnailer
   alias Philomena.Images.Source
   alias Philomena.Images.SourceInputForm
   alias Philomena.Images.SourceDiffer
@@ -186,17 +185,11 @@ defmodule Philomena.Images do
       fn %{tags: tags} -> Enum.map(tags, & &1.id) end,
       -1
     )
-    |> Multi.on_commit(fn %{image: image} ->
-      spawn(fn ->
-        Thumbnailer.hide_thumbnails(image, image.hidden_image_key)
-      end)
+    |> ThumbnailVisibilityJob.put_enqueue(:hide, fn %{image: image} ->
+      {image.id, image.hidden_image_key}
     end)
     |> IndexJob.put_enqueue("Images", :id, fn %{image: image} -> [image.id] end)
     |> IndexJob.put_enqueue("Comments", :image_id, fn %{image: image} -> [image.id] end)
-    |> ImagePurgeJob.put_enqueue(fn %{image: image} ->
-      Thumbnailer.thumbnail_urls(image, image.hidden_image_key) ++
-        Thumbnailer.thumbnail_urls(image, nil)
-    end)
   end
 
   ## Metadata editing
@@ -442,7 +435,7 @@ defmodule Philomena.Images do
   defp try_upload(image, retry_count) when retry_count < 100 do
     try do
       Uploader.persist_upload(image)
-      repair_image(image)
+      repair_image(image, false)
     rescue
       e ->
         Logger.error("Upload failed: #{inspect(e)} [try ##{retry_count}]")
@@ -529,34 +522,15 @@ defmodule Philomena.Images do
     end)
   end
 
-  defp repair_image(%Image{} = image) do
-    Image
-    |> where(id: ^image.id)
-    |> Repo.update_all(set: [thumbnails_generated: false, processed: false])
+  defp repair_image(%Image{} = image, purge?) do
+    image_query = where(Image, id: ^image.id)
 
-    queue_image_repair(image)
-  end
-
-  defp queue_image_repair(image) do
     Multi.new()
-    |> ThumbnailJob.put_enqueue(image.id, image.image_mime_type)
+    |> Multi.update_all(:image, image_query, set: [thumbnails_generated: false, processed: false])
+    |> ThumbnailJob.put_enqueue(image.id, image.image_mime_type, purge?)
     |> Multi.transact()
 
     image
-  end
-
-  defp purge_files(image, hidden_key) do
-    files =
-      if is_nil(hidden_key) do
-        Thumbnailer.thumbnail_urls(image, nil)
-      else
-        Thumbnailer.thumbnail_urls(image, hidden_key) ++
-          Thumbnailer.thumbnail_urls(image, nil)
-      end
-
-    Multi.new()
-    |> ImagePurgeJob.put_enqueue(fn _ -> files end)
-    |> Multi.transact()
   end
 
   ## Bulk operations
@@ -1815,12 +1789,12 @@ defmodule Philomena.Images do
         {"Image.Destroy:create", Paths.image_path(image), "Hard-deleted image #{image.id}"}
       end)
       |> put_reindex_image(:image)
+      |> ThumbnailVisibilityJob.put_enqueue(:destroy, fn %{image: image} ->
+        {image.id, image.hidden_image_key}
+      end)
       |> Multi.transact()
       |> case do
         {:ok, %{image: %Image{} = image}} ->
-          purge_files(image, image.hidden_image_key)
-          Thumbnailer.destroy_thumbnails(image)
-
           {:ok, image}
 
         {:error, :image, %Ecto.Changeset{} = changeset, _changes} ->
@@ -2042,11 +2016,7 @@ defmodule Philomena.Images do
         Paths.image_path(image),
         "Repaired image #{image.id}"
       )
-      |> ThumbnailJob.put_enqueue(image.id, image.image_mime_type)
-      |> ImagePurgeJob.put_enqueue(fn _changes ->
-        Thumbnailer.thumbnail_urls(image, image.hidden_image_key) ++
-          Thumbnailer.thumbnail_urls(image, nil)
-      end)
+      |> ThumbnailJob.put_enqueue(image.id, image.image_mime_type, true)
       |> Multi.transact()
       |> case do
         {:ok, _changes} ->
@@ -2157,12 +2127,12 @@ defmodule Philomena.Images do
       |> ModerationLogs.put_log(:moderation_log, actor, fn %{image: image} ->
         {"Image.Delete:delete", Paths.image_path(image), "Restored image #{image.id}"}
       end)
+      |> ThumbnailVisibilityJob.put_enqueue(:unhide, fn %{image: image, hidden_image_key: key} ->
+        {image.id, key}
+      end)
       |> Multi.transact()
       |> case do
-        {:ok, %{image: %Image{} = image, tags: _tags, hidden_image_key: key}} ->
-          spawn(fn -> Thumbnailer.unhide_thumbnails(image, key) end)
-          purge_files(image, key)
-
+        {:ok, %{image: %Image{} = image, tags: _tags}} ->
           {:ok, image}
 
         {:error, :image, %Ecto.Changeset{} = changeset, _changes} ->
@@ -2520,8 +2490,7 @@ defmodule Philomena.Images do
       |> case do
         {:ok, %{image: %Image{} = image}} ->
           Uploader.persist_upload(image)
-          repair_image(image)
-          purge_files(image, image.hidden_image_key)
+          repair_image(image, true)
 
           {:ok, image}
 
