@@ -19,7 +19,7 @@ defmodule Philomena.Application do
       {PhilomenaQuery.Search.WriteTargets, []},
 
       # Background queueing system
-      {Oban, Application.fetch_env!(:philomena, Oban)},
+      {Philomena.Oban, Application.fetch_env!(:philomena, Oban)},
 
       # Mailer
       {Task.Supervisor, name: Philomena.AsyncEmailSupervisor},
