@@ -7,11 +7,12 @@ defmodule Philomena.WorkerTest do
   import Philomena.ImagesFixtures
 
   alias Philomena.Events
-  alias Philomena.Workers.ImagePurgeJob
+  alias Philomena.Images
   alias Philomena.Images.Image
   alias Philomena.Images.Thumbnailer
   alias Philomena.Workers.IndexJob
   alias Philomena.Workers.ThumbnailJob
+  alias Philomena.Workers.ThumbnailVisibilityJob
   alias Philomena.Workers.UserRenameJob
   alias PhilomenaQuery.Search
 
@@ -80,25 +81,59 @@ defmodule Philomena.WorkerTest do
   end
 
   test "the thumbnail worker generates media and broadcasts completion" do
+    image = image_fixture() |> Repo.reload!()
     patch(Thumbnailer, :generate_thumbnails, :ok)
+    patch(Images, :perform_purge, :ok)
     :ok = Events.subscribe_events()
 
-    assert :ok == ThumbnailJob.perform(%Oban.Job{args: %{"image_id" => 321}})
+    assert :ok ==
+             ThumbnailJob.perform(%Oban.Job{args: %{"image_id" => image.id, "purge?" => false}})
 
-    assert_exact_call(Thumbnailer, :generate_thumbnails, [321])
-    assert_receive %Events.ImageProcess{image_id: 321}
+    assert_exact_call(Thumbnailer, :generate_thumbnails, [image])
+    assert history(Images) == []
+    assert_receive %Events.ImageProcess{image_id: image_id}
+    assert image_id == image.id
   end
 
-  test "the purge worker passes the complete file list to the purge operation" do
-    files = ["/img/1/full.png", "/img/1/thumb.png"]
-    patch(System, :cmd, {"", 0})
+  test "the thumbnail worker purges visible and hidden paths after generating thumbnails" do
+    patch(Thumbnailer, :generate_thumbnails, :ok)
+    patch(Images, :perform_purge, :ok)
 
-    assert :ok = ImagePurgeJob.perform(%Oban.Job{args: %{"files" => files}})
+    for key <- [nil, "hidden-key"] do
+      image = image_fixture(hidden_image_key: key) |> Repo.reload!()
+      visible = Thumbnailer.thumbnail_urls(image, nil)
+      expected = if key, do: Thumbnailer.thumbnail_urls(image, key) ++ visible, else: visible
 
-    assert_exact_call(System, :cmd, [
-      "purge-cache",
-      [JSON.encode!(%{files: files})]
-    ])
+      assert :ok =
+               ThumbnailJob.perform(%Oban.Job{args: %{"image_id" => image.id, "purge?" => true}})
+
+      assert_exact_call(Thumbnailer, :generate_thumbnails, [image])
+      assert_exact_call(Images, :perform_purge, [expected])
+    end
+  end
+
+  test "the thumbnail visibility worker moves thumbnails in the requested direction" do
+    image = image_fixture() |> Repo.reload!()
+    patch(Thumbnailer, :hide_thumbnails, :ok)
+    patch(Thumbnailer, :unhide_thumbnails, :ok)
+    patch(Thumbnailer, :destroy_thumbnails, :ok)
+    patch(Images, :perform_purge, :ok)
+
+    for action <- ["hide", "unhide", "destroy"] do
+      assert :ok =
+               ThumbnailVisibilityJob.perform(%Oban.Job{
+                 args: %{"action" => action, "image_id" => image.id, "key" => "hidden-key"}
+               })
+    end
+
+    assert_exact_call(Thumbnailer, :hide_thumbnails, [image, "hidden-key"])
+    assert_exact_call(Thumbnailer, :unhide_thumbnails, [image, "hidden-key"])
+    assert_exact_call(Thumbnailer, :destroy_thumbnails, [image, "hidden-key"])
+
+    files =
+      Thumbnailer.thumbnail_urls(image, "hidden-key") ++ Thumbnailer.thumbnail_urls(image, nil)
+
+    assert Enum.count(history(Images), &(&1 == {:perform_purge, [files]})) == 3
   end
 
   test "the rename worker updates every index containing a user name" do

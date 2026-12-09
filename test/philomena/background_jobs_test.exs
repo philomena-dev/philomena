@@ -8,7 +8,6 @@ defmodule Philomena.BackgroundJobsTest do
   import Philomena.UsersFixtures
 
   alias Philomena.Images
-  alias Philomena.Images.Thumbnailer
   alias Philomena.Multi
   alias Philomena.Reports
   alias Philomena.Reports.Report
@@ -95,6 +94,49 @@ defmodule Philomena.BackgroundJobsTest do
   end
 
   describe "image processing jobs" do
+    test "destroying a hidden image enqueues removal with its hidden key" do
+      admin = admin_user_fixture()
+      image = image_fixture()
+      moderator = moderator_user_fixture()
+
+      assert {:ok, image} =
+               Images.create_image_hide(actor(moderator), image.id, %{
+                 "deletion_reason" => "Rule #0"
+               })
+
+      assert {:ok, _} = Images.create_image_destroy(actor(admin), image.id)
+
+      assert_enqueued("images", Philomena.Workers.ThumbnailVisibilityJob, %{
+        action: "destroy",
+        image_id: image.id,
+        key: image.hidden_image_key
+      })
+    end
+
+    test "hiding and restoring enqueue thumbnail moves with the original hidden key" do
+      moderator = moderator_user_fixture()
+      image = image_fixture()
+
+      assert {:ok, hidden} =
+               Images.create_image_hide(actor(moderator), image.id, %{
+                 "deletion_reason" => "Rule #0"
+               })
+
+      assert_enqueued("images", Philomena.Workers.ThumbnailVisibilityJob, %{
+        action: "hide",
+        image_id: image.id,
+        key: hidden.hidden_image_key
+      })
+
+      assert {:ok, _} = Images.delete_image_hide(actor(moderator), image.id)
+
+      assert_enqueued("images", Philomena.Workers.ThumbnailVisibilityJob, %{
+        action: "unhide",
+        image_id: image.id,
+        key: hidden.hidden_image_key
+      })
+    end
+
     test "repairs use the image queue for still images and the video queue for WebM" do
       moderator = moderator_user_fixture()
       image = image_fixture()
@@ -106,21 +148,15 @@ defmodule Philomena.BackgroundJobsTest do
       assert repaired_image.id == image.id
       assert repaired_video.id == video.id
 
-      assert_enqueued("images", Philomena.Workers.ThumbnailJob, %{image_id: image_id})
-      assert_enqueued("videos", Philomena.Workers.ThumbnailJob, %{image_id: video_id})
-    end
+      assert_enqueued("images", Philomena.Workers.ThumbnailJob, %{
+        image_id: image_id,
+        purge?: true
+      })
 
-    test "purges every visible and hidden thumbnail path" do
-      moderator = moderator_user_fixture()
-      hidden_key = "hidden-key"
-      image = image_fixture(hidden_image_key: hidden_key)
-
-      expected_files =
-        Thumbnailer.thumbnail_urls(image, hidden_key) ++ Thumbnailer.thumbnail_urls(image, nil)
-
-      assert {:ok, _image} = Images.create_image_repair(actor(moderator), image.id)
-
-      assert_enqueued("indexing", Philomena.Workers.ImagePurgeJob, %{files: expected_files})
+      assert_enqueued("videos", Philomena.Workers.ThumbnailJob, %{
+        image_id: video_id,
+        purge?: true
+      })
     end
   end
 
