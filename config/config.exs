@@ -26,7 +26,7 @@ config :philomena,
 
 config :philomena, Oban,
   repo: Philomena.Repo,
-  plugins: [Oban.Pruner],
+  pruner: [max_age: {7, :day}],
   queues: [videos: 2, images: 4, indexing: 12, notifications: 2]
 
 # Configures the endpoint
