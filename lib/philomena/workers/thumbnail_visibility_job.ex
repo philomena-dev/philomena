@@ -23,9 +23,10 @@ defmodule Philomena.Workers.ThumbnailVisibilityJob do
   def perform(%Oban.Job{args: %{"action" => action, "image_id" => image_id, "key" => key}}) do
     image = Repo.get!(Image, image_id)
 
+    # This is unfortunately prone to race conditions ¯\_(ツ)_/¯
     case action do
-      "hide" -> Thumbnailer.hide_thumbnails(image, key)
-      "unhide" -> Thumbnailer.unhide_thumbnails(image, key)
+      "hide" -> image.hidden_from_users && Thumbnailer.hide_thumbnails(image, key)
+      "unhide" -> not image.hidden_from_users && Thumbnailer.unhide_thumbnails(image, key)
       "destroy" -> Thumbnailer.destroy_thumbnails(image, key)
     end
 
@@ -34,5 +35,7 @@ defmodule Philomena.Workers.ThumbnailVisibilityJob do
         Thumbnailer.thumbnail_urls(image, nil)
 
     Images.perform_purge(files)
+
+    :ok
   end
 end
