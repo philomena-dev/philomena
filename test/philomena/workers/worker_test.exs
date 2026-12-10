@@ -119,16 +119,21 @@ defmodule Philomena.WorkerTest do
     patch(Thumbnailer, :destroy_thumbnails, :ok)
     patch(Images, :perform_purge, :ok)
 
-    for action <- ["hide", "unhide", "destroy"] do
+    for {action, call, state} <- [
+          {"hide", :hide_thumbnails, true},
+          {"unhide", :unhide_thumbnails, false},
+          {"destroy", :destroy_thumbnails, true}
+        ] do
+      Repo.update_all(where(Image, id: ^image.id), set: [hidden_from_users: state])
+      image = Repo.reload!(image)
+
       assert :ok =
                ThumbnailVisibilityJob.perform(%Oban.Job{
                  args: %{"action" => action, "image_id" => image.id, "key" => "hidden-key"}
                })
-    end
 
-    assert_exact_call(Thumbnailer, :hide_thumbnails, [image, "hidden-key"])
-    assert_exact_call(Thumbnailer, :unhide_thumbnails, [image, "hidden-key"])
-    assert_exact_call(Thumbnailer, :destroy_thumbnails, [image, "hidden-key"])
+      assert_exact_call(Thumbnailer, call, [image, "hidden-key"])
+    end
 
     files =
       Thumbnailer.thumbnail_urls(image, "hidden-key") ++ Thumbnailer.thumbnail_urls(image, nil)

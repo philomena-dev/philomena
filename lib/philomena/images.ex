@@ -3082,11 +3082,15 @@ defmodule Philomena.Images do
       :ok
 
   """
-  @spec perform_purge([String.t()]) :: :ok
+  @spec perform_purge([String.t()]) :: :ok | :error
   def perform_purge(files) do
-    {_out, 0} = System.cmd("purge-cache", [JSON.encode!(%{files: files})])
+    case System.cmd("purge-cache", [JSON.encode!(%{files: files})]) do
+      {_out, 0} ->
+        :ok
 
-    :ok
+      _ ->
+        :error
+    end
   end
 
   @doc group: "Background jobs"
