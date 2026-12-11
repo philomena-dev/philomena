@@ -360,25 +360,30 @@ defmodule Philomena.DuplicateReports do
            |> Uploader.analyze_upload(upload)
            |> Ecto.Changeset.apply_action(:create) do
       analysis = SearchQuery.to_analysis(search_query)
-      intensities = PhilomenaMedia.Processors.intensities(analysis, search_query.uploaded_image)
 
-      images =
-        actor
-        |> visible_images_query()
-        |> duplicate_query(
-          {intensities, search_query.image_aspect_ratio},
-          dist: search_query.distance,
-          aspect_dist: search_query.distance,
-          limit: search_query.limit
-        )
-        |> preload([:user, :intensity, :sources, tags: :aliases])
-        |> Repo.paginate(page_size: 50)
+      case PhilomenaMedia.Processors.intensities(analysis, search_query.uploaded_image) do
+        {:ok, intensities} ->
+          images =
+            actor
+            |> visible_images_query()
+            |> duplicate_query(
+              {intensities, search_query.image_aspect_ratio},
+              dist: search_query.distance,
+              aspect_dist: search_query.distance,
+              limit: search_query.limit
+            )
+            |> preload([:user, :intensity, :sources, tags: :aliases])
+            |> Repo.paginate(page_size: 50)
 
-      {:ok,
-       %SearchResult{
-         images: images,
-         changeset: SearchQuery.changeset(search_query)
-       }}
+          {:ok,
+           %SearchResult{
+             images: images,
+             changeset: SearchQuery.changeset(search_query)
+           }}
+
+        :error ->
+          {:error, SearchQuery.processing_error(search_query)}
+      end
     end
   end
 
