@@ -114,6 +114,7 @@ defmodule Philomena.WorkerTest do
 
   test "the thumbnail visibility worker moves thumbnails in the requested direction" do
     image = image_fixture() |> Repo.reload!()
+    image_query = where(Image, id: ^image.id)
     patch(Thumbnailer, :hide_thumbnails, :ok)
     patch(Thumbnailer, :unhide_thumbnails, :ok)
     patch(Thumbnailer, :destroy_thumbnails, :ok)
@@ -124,7 +125,10 @@ defmodule Philomena.WorkerTest do
           {"unhide", :unhide_thumbnails, false},
           {"destroy", :destroy_thumbnails, true}
         ] do
-      Repo.update_all(where(Image, id: ^image.id), set: [hidden_from_users: state])
+      Repo.update_all(image_query,
+        set: [hidden_from_users: state, hidden_image_key: "hidden-key"]
+      )
+
       image = Repo.reload!(image)
 
       assert :ok =

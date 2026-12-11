@@ -25,9 +25,18 @@ defmodule Philomena.Workers.ThumbnailVisibilityJob do
 
     # This is unfortunately prone to race conditions ¯\_(ツ)_/¯
     case action do
-      "hide" -> image.hidden_from_users && Thumbnailer.hide_thumbnails(image, key)
-      "unhide" -> not image.hidden_from_users && Thumbnailer.unhide_thumbnails(image, key)
-      "destroy" -> Thumbnailer.destroy_thumbnails(image, key)
+      "hide" ->
+        if image.hidden_from_users and image.hidden_image_key == key do
+          Thumbnailer.hide_thumbnails(image, key)
+        end
+
+      "unhide" ->
+        if not image.hidden_from_users do
+          Thumbnailer.unhide_thumbnails(image, key)
+        end
+
+      "destroy" ->
+        Thumbnailer.destroy_thumbnails(image, key)
     end
 
     files =
@@ -35,7 +44,5 @@ defmodule Philomena.Workers.ThumbnailVisibilityJob do
         Thumbnailer.thumbnail_urls(image, nil)
 
     Images.perform_purge(files)
-
-    :ok
   end
 end
