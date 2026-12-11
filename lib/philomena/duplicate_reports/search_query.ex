@@ -66,4 +66,11 @@ defmodule Philomena.DuplicateReports.SearchQuery do
       mime_type: search_query.image_mime_type
     }
   end
+
+  @doc false
+  def processing_error(search_query) do
+    search_query
+    |> change()
+    |> add_error(:uploaded_image, "could not be processed")
+  end
 end

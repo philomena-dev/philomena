@@ -38,10 +38,9 @@ defmodule PhilomenaMedia.Processors.Gif do
     [replace_original: optimize(file)]
   end
 
-  @spec intensities(Result.t(), Path.t()) :: Intensities.t()
+  @spec intensities(Result.t(), Path.t()) :: {:ok, Intensities.t()} | :error
   def intensities(analysis, file) do
-    {:ok, intensities} = Intensities.file(preview(analysis.duration, file))
-    intensities
+    Intensities.file(preview(analysis.duration, file))
   end
 
   defp optimize(file) do
