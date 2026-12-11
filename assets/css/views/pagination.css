@@ -17,6 +17,11 @@
   max-width: 100%;
 }
 
+.pagination {
+  display: inline-flex;
+  align-items: center;
+}
+
 .pagination__dropdown {
   min-width: 4em;
 }
