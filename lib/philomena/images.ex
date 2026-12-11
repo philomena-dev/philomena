@@ -3082,14 +3082,14 @@ defmodule Philomena.Images do
       :ok
 
   """
-  @spec perform_purge([String.t()]) :: :ok | :error
+  @spec perform_purge([String.t()]) :: :ok | {:error, :purge_failed}
   def perform_purge(files) do
     case System.cmd("purge-cache", [JSON.encode!(%{files: files})]) do
       {_out, 0} ->
         :ok
 
       _ ->
-        :error
+        {:error, :purge_failed}
     end
   end
 
