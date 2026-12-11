@@ -48,7 +48,11 @@ defmodule Philomena.Posts do
   end
 
   defp notify_post(_repo, %{post: post, locked_topic: topic}) do
-    Notifications.broadcast_forum_post(post.user, topic, post)
+    if post.approved do
+      Notifications.broadcast_forum_post(post.user, topic, post)
+    else
+      {:ok, 0}
+    end
   end
 
   defp broadcast_post_creation(%{forum: forum, topic: topic, post: post}) do
@@ -427,6 +431,19 @@ defmodule Philomena.Posts do
       |> Multi.update(:post, fn %{locked_post: post} ->
         Post.changeset(post, params, DateTime.utc_now(:second))
       end)
+      |> Multi.merge(fn %{locked_post: old, post: new} = changes ->
+        # Refresh the topic and forum last post on change in eligibility
+        # for last post status.
+        if old.approved != new.approved do
+          Multi.new()
+          |> Multi.put(:edited_topic, changes.locked_topic)
+          |> Multi.put(:edited_forum, changes.locked_forum)
+          |> Topics.put_refresh_last_post(:edited_topic)
+          |> Forums.put_refresh_last_post(:edited_forum)
+        else
+          Multi.new()
+        end
+      end)
       |> Versions.record_edit(:version, :locked_post, :post, actor)
       |> put_approval_report(fn %{post: post} -> post end)
       |> put_reindex_post()
@@ -706,6 +723,8 @@ defmodule Philomena.Posts do
         :approve
       )
       |> Multi.update(:post, fn %{locked_post: post} -> Post.approve_changeset(post) end)
+      |> Topics.put_refresh_last_post()
+      |> Forums.put_refresh_last_post()
       |> Reports.put_close_reports(:reports, user, post_id: post_id)
       |> put_reindex_post()
       |> ModerationLogs.put_log(

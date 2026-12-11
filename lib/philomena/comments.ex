@@ -53,7 +53,11 @@ defmodule Philomena.Comments do
   end
 
   defp notify_comment(_repo, %{locked_image: image, comment: comment}) do
-    Notifications.broadcast_image_comment(comment.user, image, comment)
+    if comment.approved do
+      Notifications.broadcast_image_comment(comment.user, image, comment)
+    else
+      {:ok, 0}
+    end
   end
 
   defp broadcast_comment_create(%Comment{} = comment) do
