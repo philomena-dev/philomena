@@ -22,6 +22,7 @@ td.table--communication-list__options {
 span.communication__body__sender-name {
   font-size: 15px;
   font-weight: bold;
+  overflow-wrap: break-word;
 }
 
 .communication__body__text {
@@ -144,7 +145,7 @@ span.communication__sender__stats,
 @media (max-width: $min-desktop-width) {
   .communication__body {
     display: grid;
-    grid-template: auto / auto 1fr;
+    grid-template: auto / auto minmax(0, 1fr);
   }
 
   .communication__content {
