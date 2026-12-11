@@ -12,9 +12,7 @@ defmodule Philomena.Images.Thumbnailer do
   alias Philomena.DuplicateReports
   alias Philomena.ImageIntensities
   alias Philomena.Images
-  alias Philomena.ImagePurgeWorker
   alias Philomena.Images.Image
-  alias Philomena.Repo
 
   require Logger
 
@@ -66,19 +64,17 @@ defmodule Philomena.Images.Thumbnailer do
     bulk_rename(moved_files, source_prefix, target_prefix)
   end
 
-  def destroy_thumbnails(image) do
+  def destroy_thumbnails(image, key) do
     affected_files = all_versions(image)
 
-    hidden_prefix = hidden_image_thumb_prefix(image, image.hidden_image_key)
+    hidden_prefix = hidden_image_thumb_prefix(image, key)
     visible_prefix = visible_image_thumb_prefix(image)
 
     bulk_delete(affected_files, hidden_prefix)
     bulk_delete(affected_files, visible_prefix)
   end
 
-  def generate_thumbnails(image_id) do
-    image = Repo.get!(Image, image_id)
-
+  def generate_thumbnails(image) do
     Logger.debug("Generating thumbnails for the image #{image.id}")
 
     file = download_image_file(image)
@@ -115,9 +111,8 @@ defmodule Philomena.Images.Thumbnailer do
     full = "full.#{image.image_format}"
     upload_file(image, new_file, full)
 
-    Exq.enqueue(Exq, "indexing", ImagePurgeWorker, [
-      Path.join(image_url_base(image, nil), full)
-    ])
+    path = Path.join(image_url_base(image, image.hidden_image_key), full)
+    Images.perform_purge([path])
   end
 
   defp apply_change(image, {:thumbnails, thumbnails}),
