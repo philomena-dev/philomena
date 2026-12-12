@@ -276,6 +276,18 @@ defmodule Philomena.PostsTest do
                "/forums/#{forum.short_name}/topics/#{topic.slug}?post_id=#{post.id}#post_#{post.id}"
     end
 
+    test "only approved replies can be the last post", %{topic: topic, forum: forum} do
+      previous = Repo.reload!(topic)
+      {post, _} = unapproved_post(topic)
+      assert Repo.reload!(topic).last_post_id == previous.last_post_id
+      assert Repo.reload!(topic).last_replied_to_at == previous.last_replied_to_at
+      assert Repo.reload!(forum).last_post_id == previous.last_post_id
+
+      assert {:ok, _} = approve_post(actor(moderator_user_fixture()), post.id)
+      assert Repo.reload!(topic).last_post_id == post.id
+      assert Repo.reload!(forum).last_post_id == post.id
+    end
+
     test "approving increments the author's forum posts_count by one", %{topic: topic} do
       {post, author} = unapproved_post(topic)
       before = Repo.get!(User, author.id).posts_count
@@ -1097,6 +1109,7 @@ defmodule Philomena.PostsTest do
          %{forum: forum, topic: topic} do
       approval_rule!()
       author = confirmed_user_fixture()
+      previous = Repo.reload!(topic).last_post_id
       post = post_fixture(topic, author, %{"body" => "An ordinary reply"})
       before = Repo.get!(User, author.id).posts_count
 
@@ -1105,6 +1118,8 @@ defmodule Philomena.PostsTest do
                  "body" => "Now containing https://spam.example/"
                })
 
+      assert Repo.reload!(topic).last_post_id == previous
+      assert Repo.reload!(forum).last_post_id == previous
       assert Repo.get!(User, author.id).posts_count == before - 1
       assert Repo.aggregate(from(r in Report, where: r.post_id == ^post.id), :count) == 1
 
@@ -1137,6 +1152,8 @@ defmodule Philomena.PostsTest do
                  "body" => "check this out"
                })
 
+      assert Repo.reload!(topic).last_post_id == post.id
+      assert Repo.reload!(forum).last_post_id == post.id
       assert Repo.get!(User, author.id).posts_count == before + 1
     end
 
