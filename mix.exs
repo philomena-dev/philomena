@@ -65,7 +65,7 @@ defmodule Philomena.MixProject do
       {:redix, "~> 1.5"},
       {:briefly, "~> 0.5"},
       {:req, "~> 0.7.4"},
-      {:oban, "~> 2.18"},
+      {:oban, "~> 2.24"},
       {:ex_aws, "~> 2.6"},
       {:ex_aws_s3, "~> 2.5"},
       {:sweet_xml, "~> 0.7"},
