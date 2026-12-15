@@ -1,5 +1,7 @@
 // DOM Utils
 
+import { assertType } from './assert';
+
 type PhilomenaInputElements = HTMLTextAreaElement | HTMLInputElement | HTMLButtonElement;
 
 /**
@@ -126,8 +128,14 @@ export function escapeCss(css: string): string {
   return css.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
 }
 
-export function findFirstTextNode<N extends Node>(of: Node): N {
-  return Array.prototype.filter.call(of.childNodes, el => el.nodeType === Node.TEXT_NODE)[0];
+export function findFirstNonEmptyTextNode(of: Node): Text | null {
+  for (const el of of.childNodes) {
+    if (el.nodeType === Node.TEXT_NODE && el.textContent?.trim() !== '') {
+      return assertType(el, Text);
+    }
+  }
+
+  return null;
 }
 
 export function hideIf(condition: boolean, element: HTMLElement) {

@@ -1,5 +1,5 @@
 import { assertNotNull, assertNotUndefined } from './utils/assert';
-import { $$, makeEl, findFirstTextNode } from './utils/dom';
+import { $$, makeEl, findFirstNonEmptyTextNode } from './utils/dom';
 import { fire, delegate, leftClick } from './utils/events';
 
 const headers = () => ({
@@ -21,7 +21,7 @@ function disable(_event: Event, target: HTMLAnchorElement | HTMLButtonElement | 
   if (target.type === 'submit' && target.closest(':invalid') !== null) return;
 
   // Store what's already there so we don't lose it
-  const label = findFirstTextNode<Text>(target);
+  const label = findFirstNonEmptyTextNode(target);
   if (label) {
     target.dataset.enableWith = assertNotNull(label.nodeValue);
     label.nodeValue = ` ${target.dataset.disableWith}`;
@@ -67,7 +67,7 @@ function formRemote(event: Event, target: HTMLFormElement) {
 
 function formReset(_event: Event | null, target: HTMLElement) {
   $$<HTMLElement>('[disabled][data-disable-with][data-enable-with]', target).forEach(input => {
-    const label = findFirstTextNode(input);
+    const label = findFirstNonEmptyTextNode(input);
     if (label) {
       label.nodeValue = ` ${input.dataset.enableWith}`;
     } else {
