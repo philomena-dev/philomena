@@ -11,5 +11,5 @@
 </div>
 <div class="deactivations__button-container">
   {button_to("Back", ~p"/registrations/edit", class: "button")}
-  {button_to("Confirm", ~p"/deactivations", class: ["button", "button--state-danger", "button--separate-left"], method: :delete, data: [confirm: "Are you sure you want to deactivate your account?"])}
+  {button_to("Confirm", ~p"/deactivations", class: ["button", "button--state-danger"], method: :delete, data: [confirm: "Are you sure you want to deactivate your account?"])}
 </div>
