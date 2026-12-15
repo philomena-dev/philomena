@@ -4,22 +4,16 @@ watch_class = if @watching, do: "hidden", else: ""
 unwatch_path = ~p"/images/#{@image}/subscription"
 unwatch_class = if @watching, do: "", else: "hidden" %>
 <%= if @conn.assigns.current_user do %>
-<span class="js-subscription-target">
-<a class={"js-subscription-link #{watch_class}"} data-method="post" data-remote="true" href={watch_path}>
-<i class="fa fa-bell">
-</i>
-Subscribe
-</a>
-<a class={"js-subscription-link #{unwatch_class}"} data-method="delete" data-remote="true" href={unwatch_path}>
-<i class="fa fa-bell-slash">
-</i>
-Unsubscribe
-</a>
-</span>
+  <span class="js-subscription-target">
+    <a class={"js-subscription-link #{watch_class}"} data-method="post" data-remote="true" href={watch_path}>
+      <i class="fa fa-bell"></i> Subscribe
+    </a>
+    <a class={"js-subscription-link #{unwatch_class}"} data-method="delete" data-remote="true" href={unwatch_path}>
+      <i class="fa fa-bell-slash"></i> Unsubscribe
+    </a>
+  </span>
 <% else %>
-<a href={~p"/sessions/new"}>
-<i class="fa fa-bell">
-</i>
-Subscribe
-</a>
+  <a href={~p"/sessions/new"}>
+    <i class="fa fa-bell"></i> Subscribe
+  </a>
 <% end %>
