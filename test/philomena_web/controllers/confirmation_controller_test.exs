@@ -14,7 +14,7 @@ defmodule PhilomenaWeb.ConfirmationControllerTest do
     test "renders the confirmation page", %{conn: conn} do
       conn = get(conn, ~p"/confirmations/new")
       response = html_response(conn, 200)
-      assert response =~ "<h1>Resend confirmation instructions</h1>"
+      assert response =~ ~r{<h1>\s*Resend confirmation instructions\s*</h1>}
     end
   end
 
@@ -66,7 +66,7 @@ defmodule PhilomenaWeb.ConfirmationControllerTest do
       conn = get(conn, ~p"/confirmations/#{token}")
       response = html_response(conn, 200)
 
-      assert response =~ "<h1>Confirm account</h1>"
+      assert response =~ ~r{<h1>\s*Confirm account\s*</h1>}
       assert response =~ ~s(action="/confirmations/#{token}")
       refute Users.fetch_user_for_worker!(user.id).confirmed_at
       assert Repo.get_by!(Users.UserToken, user_id: user.id).context == "confirm"
@@ -125,7 +125,7 @@ defmodule PhilomenaWeb.ConfirmationControllerTest do
 
       conn = conn |> log_in_user(user) |> get(~p"/confirmations/#{token}")
 
-      assert html_response(conn, 200) =~ "<h1>Confirm account</h1>"
+      assert html_response(conn, 200) =~ ~r{<h1>\s*Confirm account\s*</h1>}
       refute Users.fetch_user_for_worker!(user.id).confirmed_at
       assert get_session(conn, :user_token)
     end

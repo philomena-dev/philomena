@@ -217,7 +217,7 @@ defmodule PhilomenaWeb.ImageControllerTest do
       refute response =~ "interaction--fave"
       refute response =~ "interaction--upvote"
       refute response =~ "interaction--downvote"
-      assert response =~ ~r/class="favorites"[^>]*>7</
+      assert response =~ ~r/class="favorites"[^>]*>\s*7\s*</
       assert response =~ "Unsubscribe"
     end
 
@@ -226,12 +226,12 @@ defmodule PhilomenaWeb.ImageControllerTest do
 
       response = html_response(get(conn, ~p"/images/#{image}"), 200)
 
-      assert response =~ ~r/class="favorites"[^>]*>7</
-      assert response =~ ~r/class="upvotes"[^>]*>5</
-      assert response =~ ~r/class="downvotes"[^>]*>2</
-      assert response =~ ~r/class="score[^"]*"[^>]*>3</
+      assert response =~ ~r/class="favorites"[^>]*>\s*7\s*</
+      assert response =~ ~r/class="upvotes"[^>]*>\s*5\s*</
+      assert response =~ ~r/class="downvotes"[^>]*>\s*2\s*</
+      assert response =~ ~r/class="score[^"]*"[^>]*>\s*3\s*</
       assert response =~ "interaction--fave"
-      assert response =~ ~s(href="/sessions/new"><i class="fa fa-bell">)
+      assert response =~ ~r{href="/sessions/new">\s*<i class="fa fa-bell">}
       assert response =~ "Featured in"
       assert response =~ "Sign in to create a gallery"
     end

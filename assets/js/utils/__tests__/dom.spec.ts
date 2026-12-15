@@ -11,7 +11,7 @@ import {
   showEl,
   toggleEl,
   whenReady,
-  findFirstTextNode,
+  findFirstNonEmptyTextNode,
   disableEl,
   enableEl,
   hideIf,
@@ -537,22 +537,28 @@ describe('DOM Utilities', () => {
     });
   });
 
-  describe('findFirstTextNode', () => {
-    it('should return the first text node child', () => {
-      const mockText = `expected text ${Math.random()}`;
-      const mockNode = document.createElement('div');
-      mockNode.innerHTML = `<strong>bold</strong>${mockText}<em>italic</em>`;
+  describe('findFirstNonEmptyTextNode', () => {
+    it('should skip empty and whitespace-only nodes and return the first non-empty text child', () => {
+      const element = document.createElement('div');
+      const first = document.createTextNode(' first ');
+      element.append(document.createTextNode(''), '\n\t ', first, 'second');
 
-      const result: Node = findFirstTextNode(mockNode);
-      expect(result.nodeValue).toBe(mockText);
+      expect(findFirstNonEmptyTextNode(element)).toBe(first);
+      expect(first.data).toBe(' first ');
     });
 
-    it('should return undefined if there is no text node child', () => {
-      const mockNode = document.createElement('div');
-      mockNode.innerHTML = '<strong>bold</strong><em>italic</em>';
+    it('should return null when all text children are blank', () => {
+      const element = document.createElement('div');
+      element.append(document.createTextNode(''), ' \n\t');
 
-      const result: Node = findFirstTextNode(mockNode);
-      expect(result).toBe(undefined);
+      expect(findFirstNonEmptyTextNode(element)).toBeNull();
+    });
+
+    it('should return null when text is only present inside child elements', () => {
+      const element = document.createElement('div');
+      element.innerHTML = '<strong>bold</strong><em>italic</em>';
+
+      expect(findFirstNonEmptyTextNode(element)).toBeNull();
     });
   });
 

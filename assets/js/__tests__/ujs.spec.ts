@@ -260,6 +260,18 @@ describe('Form utilities', () => {
       expect(button.dataset.enableWith).toEqual(submitText);
     });
 
+    it('should replace and restore the label after an icon with leading whitespace', () => {
+      const [form, button] = createFormAndButton(`\n  <i></i> ${submitText}`, loadingText);
+      const icon = button.firstElementChild;
+
+      fireEvent.click(button);
+      expect(button.textContent?.trim()).toBe(loadingText);
+
+      fireEvent(form, new CustomEvent('reset', { bubbles: true }));
+      expect(button.textContent?.trim()).toBe(submitText);
+      expect(button.firstElementChild).toBe(icon);
+    });
+
     it('should disable submit button containing element children on click', () => {
       const [, button] = createFormAndButton(submitMarkup, loadingMarkup);
       fireEvent.click(button);
