@@ -34,14 +34,14 @@ export class TestContext {
 
   constructor(fakeAutocompleteResponse: Response) {
     this.fakeAutocompleteResponse = fakeAutocompleteResponse;
-    window.booru.autocompleteFileUrl = '/autocomplete/compiled';
+    window.booru.autocompleteFileUrl = '/autocomplete-bin/12345678.bin';
 
     vi.useFakeTimers().setSystemTime(0);
     fetchMock.enableMocks();
 
     // Our mock backend implementation.
     fetchMock.mockResponse(request => {
-      if (request.url.includes('/autocomplete/compiled')) {
+      if (request.url.includes('/autocomplete-bin/12345678.bin')) {
         return this.fakeAutocompleteResponse;
       }
 
@@ -181,8 +181,7 @@ export class TestContext {
   }
 
   snapRequests() {
-    const snapshot = vi.mocked(fetch).mock.calls.map(([input]) => {
-      const request = input as unknown as Request;
+    const snapshot = fetchMock.requests().map(request => {
       const meta: Record<string, unknown> = {};
 
       const url = new URL(request.url);
@@ -288,7 +287,7 @@ export const autocompleteTest = test.extend<{ ctx: TestContext }>({
     expect(ctx.snapRequests()).toMatchInlineSnapshot(`
       [
         {
-          "dest": "GET http://localhost:3000/autocomplete/compiled",
+          "dest": "GET http://localhost:3000/autocomplete-bin/12345678.bin",
           "meta": {
             "cache": "force-cache",
             "credentials": "omit",

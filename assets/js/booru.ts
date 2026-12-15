@@ -84,7 +84,7 @@ export interface BooruObject {
   /**
    * URL to the local autocomplete binary
    */
-  autocompleteFileUrl: string;
+  autocompleteFileUrl?: string;
   /**
    * List of image IDs in the current gallery.
    */

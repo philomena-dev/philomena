@@ -4,7 +4,6 @@ defmodule Philomena.Autocomplete.Uploader do
   """
 
   alias Philomena.Autocomplete.Autocomplete
-  alias Philomena.Multi
   alias PhilomenaMedia.Filename
   alias PhilomenaMedia.Uploader
 
@@ -22,10 +21,8 @@ defmodule Philomena.Autocomplete.Uploader do
     )
   end
 
-  def put_persist_upload(multi, step) do
-    Multi.on_commit(multi, fn %{^step => autocomplete} ->
-      Uploader.persist_upload(autocomplete, autocomplete_file_root(), @field_name)
-    end)
+  def persist_upload(autocomplete) do
+    Uploader.persist_upload(autocomplete, autocomplete_file_root(), @field_name)
   end
 
   def unpersist_upload(autocomplete) do

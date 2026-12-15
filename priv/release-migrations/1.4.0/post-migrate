@@ -1,0 +1,3 @@
+#!/bin/sh
+
+philomena eval 'Philomena.Release.generate_and_prune_autocomplete()'

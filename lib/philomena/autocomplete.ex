@@ -10,7 +10,6 @@ defmodule Philomena.Autocomplete do
   import Ecto.Query, warn: false
 
   alias Philomena.Autocomplete.{Autocomplete, Generator}
-  alias Philomena.Multi
   alias Philomena.Repo
 
   alias Philomena.Autocomplete.Autocomplete
@@ -25,12 +24,11 @@ defmodule Philomena.Autocomplete do
     :ok = File.write!(file, content)
 
     changeset = Uploader.prepare_upload(%Autocomplete{}, file)
+    {:ok, autocomplete} = Ecto.Changeset.apply_action(changeset, :create)
 
-    {:ok, _changes} =
-      Multi.new()
-      |> Multi.insert(:autocomplete, changeset)
-      |> Uploader.put_persist_upload(:autocomplete)
-      |> Multi.transact()
+    # Upload first, then write the row, so missing file isn't observed
+    Uploader.persist_upload(autocomplete)
+    Repo.insert!(autocomplete)
 
     :ok
   end
