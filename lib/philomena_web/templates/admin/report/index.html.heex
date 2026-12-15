@@ -1,0 +1,457 @@
+<% route = fn p -> ~p"/admin/reports?#{p}" end %>
+<% pagination = if @reports, do: render(PhilomenaWeb.PaginationView, "_pagination.html", route: route, page: @reports, conn: @conn, params: [rq: @conn.params["rq"]]) %>
+<h1>
+Reports
+</h1>
+<%= if Enum.any?(@my_reports) do %>
+<div class="block">
+<div class="block__header">
+<span class="block__header__title">
+Your Reports
+</span>
+</div>
+<div class="block__content">
+<%= render PhilomenaWeb.Admin.ReportView, "_reports.html", reports: @my_reports, conn: @conn %>
+</div>
+</div>
+<% end %>
+<%= if Enum.any?(@system_reports) do %>
+<div class="block">
+<div class="block__header block--danger">
+<span class="block__header__title">
+System Reports
+</span>
+</div>
+<div class="block__content">
+<%= render PhilomenaWeb.Admin.ReportView, "_reports.html", reports: @system_reports, conn: @conn %>
+</div>
+</div>
+<% end %>
+<div class="block">
+<div class="block__header page__header flex">
+<span class="block__header__title">
+All Reports
+</span>
+<div class="page__pagination">
+<%= pagination %>
+</div>
+<div class="flex__right page__info hide-mobile">
+<a href={~p"/admin/reports?rq[query]=state:open"}>
+<i class="fa fa-fw fa-exclamation-triangle">
+</i>
+Open
+</a>
+<a href={~p"/admin/reports?rq[query]=state:in_progress"}>
+<i class="fa fa-fw fa-clipboard">
+</i>
+In Progress
+</a>
+<a href={~p"/admin/reports?rq[query]=state:closed"}>
+<i class="fa fa-fw fa-check">
+</i>
+Closed
+</a>
+</div>
+</div>
+<div class="block__content">
+<%= if not is_nil(@reports) and Enum.any?(@reports) do %>
+<%= render PhilomenaWeb.Admin.ReportView, "_reports.html", reports: @reports, conn: @conn %>
+<% else %>
+<p>
+We couldn't find any reports for you, sorry!
+</p>
+<% end %>
+</div>
+<div class="block__header block__header--light">
+<div class="page__pagination">
+<%= pagination %>
+</div>
+</div>
+</div>
+<%= form_for @changeset, ~p"/admin/reports", [as: "rq", method: "get", class: "hform"], fn f -> %>
+<div class="field">
+<%= text_input f, :query,
+      class: "input hform__text",
+      placeholder: "Search reports",
+      autocapitalize: "none",
+      spellcheck: "false",
+      autocomplete: if(@conn.cookies["enable_search_ac"], do: "on", else: "off"),
+      inputmode: "search",
+      data: [ \
+        autocomplete: "properties",
+      ] %>
+<%= submit "Search", class: "hform__button button" %>
+</div>
+<div class="error">
+<%= error_tag f, :query %>
+</div>
+<% end %>
+<h3>
+Allowed fields
+</h3>
+<table class="table">
+<thead>
+<tr>
+<th>
+Field Selector
+</th>
+<th>
+Type
+</th>
+<th>
+Description
+</th>
+<th>
+Example
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+<code>
+admin
+</code>
+</td>
+<td>
+Literal
+</td>
+<td>
+Matches the name of the staff member who last handled this report.
+</td>
+<td>
+<code>
+<%= link "admin:Joey", to: ~p"/admin/reports?#{[rq: [query: "admin:Joey"]]}" %>
+</code>
+</td>
+</tr>
+<tr>
+<td>
+<code>
+admin_id
+</code>
+</td>
+<td>
+Literal
+</td>
+<td>
+Matches the user ID of the staff member who last handled this report.
+</td>
+<td>
+<code>
+<%= link "admin_id:211190", to: ~p"/admin/reports?#{[rq: [query: "admin_id:211190"]]}" %>
+</code>
+</td>
+</tr>
+<tr>
+<td>
+<code>
+created_at
+</code>
+</td>
+<td>
+Date/Time Range
+</td>
+<td>
+Matches the time this report was opened.
+</td>
+<td>
+<code>
+<%= link "created_at.gte:2 weeks ago", to: ~p"/admin/reports?#{[rq: [query: "created_at.gte:2 weeks ago"]]}" %>
+</code>
+</td>
+</tr>
+<tr>
+<td>
+<code>
+fingerprint
+</code>
+</td>
+<td>
+Literal
+</td>
+<td>
+Matches the fingerprint of the report author. Use wildcard to match only part of it.
+</td>
+<td>
+<code>
+<%= link "fingerprint:d04d4199192fce2", to: ~p"/admin/reports?#{[rq: [query: "fingerprint:d04d4199192fce2"]]}" %>
+</code>
+<br />
+<code>
+<%= link "fingerprint:d04d4*", to: ~p"/admin/reports?#{[rq: [query: "fingerprint:d04d4*"]]}" %>
+</code>
+</td>
+</tr>
+<tr>
+<td>
+<code>
+id
+</code>
+</td>
+<td>
+Numeric Range
+</td>
+<td>
+Matches the numeric surrogate key for this report.
+</td>
+<td>
+<code>
+<%= link "id:1000000", to: ~p"/admin/reports?#{[rq: [query: "id:1000000"]]}" %>
+</code>
+</td>
+</tr>
+<tr>
+<td>
+<code>
+image_id
+</code>
+</td>
+<td>
+Literal
+</td>
+<td>
+Matches the numeric surrogate key for the image related to this report.
+</td>
+<td>
+<code>
+<%= link "image_id:1000000", to: ~p"/admin/reports?#{[rq: [query: "image_id:1000000"]]}" %>
+</code>
+</td>
+</tr>
+<tr>
+<td>
+<code>
+ip
+</code>
+</td>
+<td>
+Literal
+</td>
+<td>
+Matches the IP address this report was submitted from. CIDR notation is supported.
+</td>
+<td>
+<code>
+<%= link "ip:195.133.5.9", to: ~p"/admin/reports?#{[rq: [query: "ip:195.133.5.9"]]}" %>
+</code>
+<br />
+<code>
+<%= link "ip:195.133.5.9/16", to: ~p"/admin/reports?#{[rq: [query: "ip:195.133.5.9/16"]]}" %>
+</code>
+</td>
+</tr>
+<tr>
+<td>
+<code>
+open
+</code>
+</td>
+<td>
+Boolean
+</td>
+<td>
+Matches whether this report is still open.
+</td>
+<td>
+<code>
+<%= link "open:true", to: ~p"/admin/reports?#{[rq: [query: "open:true"]]}" %>
+</code>
+</td>
+</tr>
+<tr>
+<td>
+<code>
+reason
+</code>
+</td>
+<td>
+Full Text
+</td>
+<td>
+Matches the reason given in this report. This is the default field.
+</td>
+<td>
+<code>
+<%= link "reason:spam", to: ~p"/admin/reports?#{[rq: [query: "reason:spam"]]}" %>
+</code>
+</td>
+</tr>
+<tr>
+<td>
+<code>
+related
+</code>
+</td>
+<td>
+Literal
+</td>
+<td>
+Matches the name of a user related to the reported content, such as the uploader of a reported image.
+</td>
+<td>
+<code>
+<%= link "related:Joey", to: ~p"/admin/reports?#{[rq: [query: "related:Joey"]]}" %>
+</code>
+</td>
+</tr>
+<tr>
+<td>
+<code>
+related_id
+</code>
+</td>
+<td>
+Literal
+</td>
+<td>
+Matches the user ID of a user related to the reported content.
+</td>
+<td>
+<code>
+<%= link "related_id:211190", to: ~p"/admin/reports?#{[rq: [query: "related_id:211190"]]}" %>
+</code>
+</td>
+</tr>
+<tr>
+<td>
+<code>
+reportable_id
+</code>
+</td>
+<td>
+Literal
+</td>
+<td>
+Matches the numeric surrogate key for the reported content itself.
+</td>
+<td>
+<code>
+<%= link "reportable_id:1000000", to: ~p"/admin/reports?#{[rq: [query: "reportable_id:1000000"]]}" %>
+</code>
+</td>
+</tr>
+<tr>
+<td>
+<code>
+reportable_type
+</code>
+</td>
+<td>
+Literal
+</td>
+<td>
+Matches the type of the reported content. Matching is case-sensitive.
+</td>
+<td>
+<code>
+<%= link "reportable_type:Comment", to: ~p"/admin/reports?#{[rq: [query: "reportable_type:Comment"]]}" %>
+</code>
+<br />
+<code>
+<%= link "reportable_type:Commission", to: ~p"/admin/reports?#{[rq: [query: "reportable_type:Commission"]]}" %>
+</code>
+<br />
+<code>
+<%= link "reportable_type:Conversation", to: ~p"/admin/reports?#{[rq: [query: "reportable_type:Conversation"]]}" %>
+</code>
+<br />
+<code>
+<%= link "reportable_type:Gallery", to: ~p"/admin/reports?#{[rq: [query: "reportable_type:Gallery"]]}" %>
+</code>
+<br />
+<code>
+<%= link "reportable_type:Image", to: ~p"/admin/reports?#{[rq: [query: "reportable_type:Image"]]}" %>
+</code>
+<br />
+<code>
+<%= link "reportable_type:Post", to: ~p"/admin/reports?#{[rq: [query: "reportable_type:Post"]]}" %>
+</code>
+<br />
+<code>
+<%= link "reportable_type:User", to: ~p"/admin/reports?#{[rq: [query: "reportable_type:User"]]}" %>
+</code>
+</td>
+</tr>
+<tr>
+<td>
+<code>
+state
+</code>
+</td>
+<td>
+Literal
+</td>
+<td>
+Matches the state of this report.
+</td>
+<td>
+<code>
+<%= link "state:open", to: ~p"/admin/reports?#{[rq: [query: "state:open"]]}" %>
+</code>
+<br />
+<code>
+<%= link "state:in_progress", to: ~p"/admin/reports?#{[rq: [query: "state:in_progress"]]}" %>
+</code>
+<br />
+<code>
+<%= link "state:closed", to: ~p"/admin/reports?#{[rq: [query: "state:closed"]]}" %>
+</code>
+</td>
+</tr>
+<tr>
+<td>
+<code>
+system
+</code>
+</td>
+<td>
+Boolean
+</td>
+<td>
+Matches whether this report was generated automatically by the system.
+</td>
+<td>
+<code>
+<%= link "system:true", to: ~p"/admin/reports?#{[rq: [query: "system:true"]]}" %>
+</code>
+</td>
+</tr>
+<tr>
+<td>
+<code>
+user
+</code>
+</td>
+<td>
+Literal
+</td>
+<td>
+Matches the name of the user who submitted this report.
+</td>
+<td>
+<code>
+<%= link "user:LightningBolt", to: ~p"/admin/reports?#{[rq: [query: "user:LightningBolt"]]}" %>
+</code>
+</td>
+</tr>
+<tr>
+<td>
+<code>
+user_id
+</code>
+</td>
+<td>
+Literal
+</td>
+<td>
+Matches the user ID of the user who submitted this report.
+</td>
+<td>
+<code>
+<%= link "user_id:217932", to: ~p"/admin/reports?#{[rq: [query: "user_id:217932"]]}" %>
+</code>
+</td>
+</tr>
+</tbody>
+</table>
