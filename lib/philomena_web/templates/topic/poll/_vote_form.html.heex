@@ -9,9 +9,7 @@
     <%= for option <- @poll.options do %>
       <label class="poll-form__options__label">
         <input class="button--separate-right" name={input_name} required={require_answer?} type={input_type} value={option.id} />
-        <span>
-          {option.label}
-        </span>
+        <span>{option.label}</span>
       </label>
     <% end %>
   </div>
