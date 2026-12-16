@@ -352,7 +352,7 @@ defmodule Philomena.DuplicateReports do
               limit: search_query.limit
             )
             |> preload([:user, :intensity, :sources, tags: :aliases])
-            |> Repo.paginate(page_size: 50)
+            |> Repo.paginate(page_size: search_query.limit)
 
           {:ok,
            %SearchResult{

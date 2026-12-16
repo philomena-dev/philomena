@@ -32,7 +32,7 @@ defmodule Philomena.Images.SourceInputForm do
         |> attach_sources_errors(form_changeset)
         |> attach_errors(form_changeset)
 
-      {:error, image_changeset}
+      {:error, %{image_changeset | action: :update}}
     end
   end
 

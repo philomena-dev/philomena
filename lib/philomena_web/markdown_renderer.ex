@@ -2,7 +2,7 @@ defmodule PhilomenaWeb.MarkdownRenderer do
   alias Philomena.Markdown
   alias Philomena.Images
   alias PhilomenaWeb.ImageView
-  import Phoenix.HTML.Link
+  use PhoenixHTMLHelpers
 
   # TODO: collection_renderer pattern is a weird inversion of control
   # that is no longer needed. It should flow one way from context to web

@@ -44,7 +44,9 @@ defmodule PhilomenaWeb do
       import Phoenix.Controller, only: [view_module: 1]
 
       # Use all HTML functionality (forms, tags, etc)
-      use Phoenix.HTML
+      import Phoenix.HTML
+      import Phoenix.HTML.Form
+      use PhoenixHTMLHelpers
       use Gettext, backend: PhilomenaWeb.Gettext
 
       import PhilomenaWeb.ErrorHelpers
