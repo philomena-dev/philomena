@@ -12,7 +12,7 @@
       <div>
         <%= for notification <- notifications do %>
           <div class="block block--fixed flex notification">
-            {render(PhilomenaWeb.NotificationView, notification_template_path(category), notification: notification, conn: @conn)}
+            {render(PhilomenaWeb.NotificationView, "_notification.html", category: category, notification: notification, conn: @conn)}
           </div>
         <% end %>
       </div>
