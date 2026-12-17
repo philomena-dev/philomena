@@ -139,12 +139,12 @@ defmodule Philomena.ConversationsTest do
       hidden = conversation_fixture(confirmed_user_fixture(), user)
       {:ok, _} = Conversations.update_conversation_hide(actor(user), hidden.slug)
 
-      assert {:ok, 1} = Conversations.unread_conversation_count(actor(user))
+      assert Conversations.unread_conversation_count(actor(user)) == 1
       assert unread.id != hidden.id
     end
 
-    test "anonymous actors are unauthorized" do
-      assert Conversations.unread_conversation_count(actor()) == {:error, :unauthorized}
+    test "anonymous actors receive 0" do
+      assert Conversations.unread_conversation_count(actor()) == 0
     end
   end
 

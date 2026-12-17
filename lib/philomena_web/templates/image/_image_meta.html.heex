@@ -121,7 +121,7 @@
   <div class="image-metabar flex flex--wrap block__header--user-credit center--layout" id="extrameta">
     <div>
       Uploaded {pretty_time(@image.created_at)}
-      {render(PhilomenaWeb.ImageView, "_uploader.html", assigns)}
+      {render(PhilomenaWeb.ImageView, "_uploader.html", image: @image, changeset: @changeset, conn: @conn)}
     </div>
     <span class="image-size">
       &nbsp; {@image.image_width}x{@image.image_height}

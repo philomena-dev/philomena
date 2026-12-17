@@ -22,23 +22,11 @@ defmodule PhilomenaWeb.NotificationCountPlug do
   @doc false
   @spec call(Plug.Conn.t(), any()) :: Plug.Conn.t()
   def call(conn, _opts) do
+    notifications = Notifications.total_unread_count(conn.assigns.actor)
+    conversations = Conversations.unread_conversation_count(conn.assigns.actor)
+
     conn
-    |> maybe_assign_notifications(conn.assigns.actor)
-    |> maybe_assign_conversations(conn.assigns.actor)
-  end
-
-  defp maybe_assign_notifications(conn, actor) do
-    notifications = Notifications.total_unread_count(actor)
-
-    Conn.assign(conn, :notification_count, notifications)
-  end
-
-  defp maybe_assign_conversations(conn, %{user: nil}), do: conn
-
-  defp maybe_assign_conversations(conn, actor) do
-    case Conversations.unread_conversation_count(actor) do
-      {:ok, conversations} -> Conn.assign(conn, :conversation_count, conversations)
-      {:error, _reason} -> conn
-    end
+    |> Conn.assign(:notification_count, notifications)
+    |> Conn.assign(:conversation_count, conversations)
   end
 end
