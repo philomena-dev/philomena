@@ -42,7 +42,30 @@
   </div>
 <% end %>
 <%= if can?(@conn, :hide, @image) do %>
-  {render(PhilomenaWeb.ImageView, "show.html", assigns)}
+  {render(PhilomenaWeb.ImageView, "show.html",
+    image: @image,
+    comments: @comments,
+    tag_change_count: @tag_change_count,
+    tag_change_tag_count: @tag_change_tag_count,
+    source_change_count: @source_change_count,
+    comment_changeset: @comment_changeset,
+    description_changeset: @description_changeset,
+    tag_changeset: @tag_changeset,
+    source_changeset: @source_changeset,
+    file_changeset: @file_changeset,
+    hide_changeset: @hide_changeset,
+    feature_changeset: @feature_changeset,
+    repair_changeset: @repair_changeset,
+    hash_changeset: @hash_changeset,
+    uploader_changeset: @uploader_changeset,
+    user_galleries: @user_galleries,
+    description: @description,
+    scratchpad: @scratchpad,
+    interactions: @interactions,
+    watching: @watching,
+    can_interact: @can_interact,
+    conn: @conn
+  )}
 <% else %>
   <p>
     <strong>

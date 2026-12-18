@@ -67,7 +67,7 @@
 </div>
 <%= if can_index_user?(@conn) do %>
   <div class="js-staff-action">
-    {render(PhilomenaWeb.ProfileView, "_admin_block.html", assigns)}
+    {render(PhilomenaWeb.ProfileView, "_admin_block.html", user: @user, filter: @filter, forced: @forced, last_ip: @last_ip, last_fingerprint: @last_fingerprint, conn: @conn)}
   </div>
 <% end %>
 <%= if @forced && (current?(@user, @conn.assigns.current_user) or can_index_user?(@conn)) do %>

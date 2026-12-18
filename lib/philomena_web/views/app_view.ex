@@ -1,5 +1,7 @@
 defmodule PhilomenaWeb.AppView do
-  use Phoenix.HTML
+  import Phoenix.HTML
+  import Phoenix.HTML.Form
+  use PhoenixHTMLHelpers
 
   @time_strings %{
     seconds: "less than a minute",

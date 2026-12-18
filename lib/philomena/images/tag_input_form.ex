@@ -29,7 +29,7 @@ defmodule Philomena.Images.TagInputForm do
           end
         )
 
-      {:error, image_changeset}
+      {:error, %{image_changeset | action: :update}}
     end
   end
 end

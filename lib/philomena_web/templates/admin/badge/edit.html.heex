@@ -1,5 +1,5 @@
 <h2>
   Edit Badge
 </h2>
-{render("_form.html", Map.put(assigns, :action, ~p"/admin/badges/#{@badge}"))}
+{render(PhilomenaWeb.Admin.BadgeView, "_form.html", changeset: @changeset, action: ~p"/admin/badges/#{@badge}")}
 {link("Back", to: ~p"/admin/badges")}

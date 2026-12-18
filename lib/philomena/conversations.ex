@@ -103,31 +103,32 @@ defmodule Philomena.Conversations do
   end
 
   @doc """
-  Returns the authenticated actor's unread, non-hidden conversation count.
+  Returns the actor's unread, non-hidden conversation count.
+
+  Anonymous actors receive zero.
 
   ## Examples
 
       iex> unread_conversation_count(actor)
-      {:ok, 3}
+      3
+
+      iex> unread_conversation_count(anonymous_actor)
+      0
 
   """
-  @spec unread_conversation_count(Actor.t()) ::
-          {:ok, non_neg_integer()} | {:error, :unauthorized}
-  def unread_conversation_count(%Actor{user: user} = actor) do
-    with :ok <- authorize(actor, :index, Conversation) do
-      count =
-        Conversation
-        |> where(
-          [conversation],
-          ((conversation.to_id == ^user.id and not conversation.to_read) or
-             (conversation.from_id == ^user.id and not conversation.from_read)) and
-            not ((conversation.to_id == ^user.id and conversation.to_hidden) or
-                   (conversation.from_id == ^user.id and conversation.from_hidden))
-        )
-        |> Repo.aggregate(:count)
+  @spec unread_conversation_count(Actor.t()) :: non_neg_integer()
+  def unread_conversation_count(%Actor{user: nil}), do: 0
 
-      {:ok, count}
-    end
+  def unread_conversation_count(%Actor{user: user}) do
+    Conversation
+    |> where(
+      [conversation],
+      ((conversation.to_id == ^user.id and not conversation.to_read) or
+         (conversation.from_id == ^user.id and not conversation.from_read)) and
+        not ((conversation.to_id == ^user.id and conversation.to_hidden) or
+               (conversation.from_id == ^user.id and conversation.from_hidden))
+    )
+    |> Repo.aggregate(:count)
   end
 
   @doc """

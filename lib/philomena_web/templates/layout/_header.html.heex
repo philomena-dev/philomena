@@ -82,11 +82,11 @@
             Filters
           </span>
         </a>
-        <%= form_for @user_changeset, ~p"/filters/current", [class: "header__filter-form", id: "filter-quick-form"], fn f -> %>
-          {select(f, :current_filter_id, @available_filters, name: "id", id: "filter-quick-menu", class: "input header__input", data: [change_submit: "#filter-quick-form"], autocomplete: "off")}
+        <%= form_for @filter_selection.user_changeset, ~p"/filters/current", [class: "header__filter-form", id: "filter-quick-form"], fn f -> %>
+          {select(f, :current_filter_id, @filter_selection.available_filters, name: "id", id: "filter-quick-menu", class: "input header__input", data: [change_submit: "#filter-quick-form"], autocomplete: "off")}
         <% end %>
-        <%= form_for @spoiler_changeset, ~p"/filters/spoiler_type", [class: "header__filter-form hide-mobile hide-limited-desktop", id: "spoiler-quick-form"], fn f -> %>
-          {select(f, :spoiler_type, @spoiler_types, id: "spoiler-quick-menu", class: "input header__input", data: [change_submit: "#spoiler-quick-form"], autocomplete: "off")}
+        <%= form_for @filter_selection.spoiler_changeset, ~p"/filters/spoiler_type", [class: "header__filter-form hide-mobile hide-limited-desktop", id: "spoiler-quick-form"], fn f -> %>
+          {select(f, :spoiler_type, @filter_selection.spoiler_types, id: "spoiler-quick-menu", class: "input header__input", data: [change_submit: "#spoiler-quick-form"], autocomplete: "off")}
         <% end %>
         <div class="dropdown header__dropdown">
           <a class="header__link header__link-user" href={~p"/profiles/#{@current_user}"}>
@@ -156,9 +156,9 @@
 </header>
 <nav class="header header--secondary">
   <div class="flex flex--centered flex--spaced-out flex--wrap">
-    {render(PhilomenaWeb.LayoutView, "_header_navigation.html", assigns)}
+    {render(PhilomenaWeb.LayoutView, "_header_navigation.html", conn: @conn)}
     <%= if !is_nil(@current_user) and @current_user.role != "user" do %>
-      {render(PhilomenaWeb.LayoutView, "_header_staff_links.html", assigns)}
+      {render(PhilomenaWeb.LayoutView, "_header_staff_links.html", admin_counters: @admin_counters, conn: @conn)}
     <% end %>
   </div>
 </nav>

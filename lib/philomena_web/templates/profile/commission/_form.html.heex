@@ -29,7 +29,7 @@
   <div class="field">
     {label(f, :categories, "Art Categories:")}
     <br />
-    {collection_checkboxes(f, :categories, categories(), selected: f.data.categories, input_opts: [class: "checkbox spacing-right"], wrapper: &Phoenix.HTML.Tag.content_tag(:span, &1, class: "commission__category"))}
+    {collection_checkboxes(f, :categories, categories(), selected: f.data.categories, input_opts: [class: "checkbox spacing-right"], wrapper: &content_tag(:span, &1, class: "commission__category"))}
     {error_tag(f, :categories)}
   </div>
   <div class="field">

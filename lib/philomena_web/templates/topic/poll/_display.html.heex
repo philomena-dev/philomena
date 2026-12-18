@@ -9,9 +9,9 @@
   <div class="poll">
     <div class="poll-area">
       <%= if @poll_active and not @voted and not is_nil(@conn.assigns.current_user) do %>
-        {render(PhilomenaWeb.Topic.PollView, "_vote_form.html", assigns)}
+        {render(PhilomenaWeb.Topic.PollView, "_vote_form.html", forum: @forum, topic: @topic, poll: @poll)}
       <% else %>
-        {render(PhilomenaWeb.Topic.PollView, "_results.html", assigns)}
+        {render(PhilomenaWeb.Topic.PollView, "_results.html", forum: @forum, topic: @topic, poll: @poll)}
       <% end %>
     </div>
   </div>

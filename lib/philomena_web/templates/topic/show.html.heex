@@ -70,7 +70,7 @@
 <%= if not @topic.hidden_from_users or can?(@conn, :hide, @topic) do %>
   <%!-- Display the poll, if any --%>
   <%= if @topic.poll do %>
-    {render(PhilomenaWeb.Topic.PollView, "_display.html", Map.put(assigns, :poll, @topic.poll))}
+    {render(PhilomenaWeb.Topic.PollView, "_display.html", forum: @forum, topic: @topic, poll: @topic.poll, poll_active: @poll_active, voted: @voted, conn: @conn)}
   <% end %>
   <%!-- The actual posts --%>
   <div class="posts-area">
