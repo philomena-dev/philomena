@@ -7,32 +7,38 @@ defmodule Philomena.AutocompleteTest do
   alias Philomena.Autocomplete.Autocomplete, as: Artifact
   alias Philomena.Repo
 
-  describe "show_compiled_autocomplete/0" do
-    test "returns not-found before an artifact has been generated" do
-      assert Autocomplete.show_compiled_autocomplete() == {:error, :not_found}
+  describe "get_autocomplete/0" do
+    test "returns nil before an artifact has been generated" do
+      assert is_nil(Autocomplete.get_autocomplete())
     end
 
-    test "returns stored bytes unchanged because the artifact is opaque" do
-      artifact = autocomplete_fixture(<<255, 0, 17>>)
+    test "returns the most recently created artifact regardless of insertion order" do
+      latest = autocomplete_fixture("latest.bin")
+      autocomplete_fixture("older.bin", DateTime.add(latest.created_at, -1, :day))
 
-      assert {:ok, loaded} = Autocomplete.show_compiled_autocomplete()
-      assert loaded.created_at == artifact.created_at
-      assert loaded.content == <<255, 0, 17>>
+      assert Autocomplete.get_autocomplete() == latest
     end
   end
 
-  describe "generate_autocomplete!/0" do
-    test "atomically replaces every stale artifact with one generated row" do
-      autocomplete_fixture(<<1>>)
-      autocomplete_fixture(<<2>>)
+  describe "generate_and_prune_autocomplete!/0" do
+    test "records a .bin storage key for the generated artifact" do
+      assert :ok = Autocomplete.generate_and_prune_autocomplete!()
 
-      generated = Autocomplete.generate_autocomplete!()
+      assert %Artifact{file: file} = Autocomplete.get_autocomplete()
+      assert Path.extname(file) == ".bin"
+    end
 
-      assert %Artifact{} = generated
-      assert is_binary(generated.content)
-      assert Repo.aggregate(Artifact, :count) == 1
-      assert {:ok, loaded} = Autocomplete.show_compiled_autocomplete()
-      assert loaded.content == generated.content
+    test "prunes artifacts older than a week and keeps recent ones" do
+      now = DateTime.utc_now(:second)
+      stale = autocomplete_fixture("stale.bin", DateTime.add(now, -8, :day))
+      recent = autocomplete_fixture("recent.bin", DateTime.add(now, -6, :day))
+
+      assert :ok = Autocomplete.generate_and_prune_autocomplete!()
+
+      assert is_nil(Repo.reload(stale))
+      assert Repo.reload(recent) == recent
+      assert Repo.aggregate(Artifact, :count) == 2
+      refute Autocomplete.get_autocomplete().file == recent.file
     end
   end
 end

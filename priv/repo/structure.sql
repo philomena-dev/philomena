@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict jnf3RaDfnJRJfNDC1J7Wt5YoQ4qUDveG3isnMGYiLhcRQye5LHloQdnbrFDukxF
+\restrict FnbXwcN1od9bJXkDngz92hyTlKXzHjYymV3uRwgmHBMHey0b9e2DfcpGHFn8Jfc
 
 -- Dumped from database version 18.7
 -- Dumped by pg_dump version 18.7
@@ -138,8 +138,38 @@ ALTER SEQUENCE public.artist_links_id_seq OWNED BY public.artist_links.id;
 --
 
 CREATE TABLE public.autocomplete (
-    content bytea NOT NULL,
-    created_at timestamp without time zone NOT NULL
+    id bigint NOT NULL,
+    file character varying(255),
+    created_at timestamp without time zone CONSTRAINT autocomplete_created_at_not_null1 NOT NULL
+);
+
+
+--
+-- Name: autocomplete_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.autocomplete_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: autocomplete_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.autocomplete_id_seq OWNED BY public.autocomplete.id;
+
+
+--
+-- Name: autocomplete_old; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.autocomplete_old (
+    content bytea CONSTRAINT autocomplete_content_not_null NOT NULL,
+    created_at timestamp without time zone CONSTRAINT autocomplete_created_at_not_null NOT NULL
 );
 
 
@@ -2474,6 +2504,13 @@ ALTER TABLE ONLY public.artist_links ALTER COLUMN id SET DEFAULT nextval('public
 
 
 --
+-- Name: autocomplete id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.autocomplete ALTER COLUMN id SET DEFAULT nextval('public.autocomplete_id_seq'::regclass);
+
+
+--
 -- Name: badge_awards id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -2851,6 +2888,14 @@ ALTER TABLE ONLY public.adverts
 
 ALTER TABLE ONLY public.artist_links
     ADD CONSTRAINT artist_links_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: autocomplete autocomplete_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.autocomplete
+    ADD CONSTRAINT autocomplete_pkey PRIMARY KEY (id);
 
 
 --
@@ -6123,7 +6168,7 @@ ALTER TABLE ONLY public.users
 -- PostgreSQL database dump complete
 --
 
-\unrestrict jnf3RaDfnJRJfNDC1J7Wt5YoQ4qUDveG3isnMGYiLhcRQye5LHloQdnbrFDukxF
+\unrestrict FnbXwcN1od9bJXkDngz92hyTlKXzHjYymV3uRwgmHBMHey0b9e2DfcpGHFn8Jfc
 
 INSERT INTO public."schema_migrations" (version) VALUES (20200503002523);
 INSERT INTO public."schema_migrations" (version) VALUES (20200607000511);
@@ -6158,6 +6203,7 @@ INSERT INTO public."schema_migrations" (version) VALUES (20250507183410);
 INSERT INTO public."schema_migrations" (version) VALUES (20250617121030);
 INSERT INTO public."schema_migrations" (version) VALUES (20250617122513);
 INSERT INTO public."schema_migrations" (version) VALUES (20251103173014);
+INSERT INTO public."schema_migrations" (version) VALUES (20260523031354);
 INSERT INTO public."schema_migrations" (version) VALUES (20260716190444);
 INSERT INTO public."schema_migrations" (version) VALUES (20260717000000);
 INSERT INTO public."schema_migrations" (version) VALUES (20260718000000);

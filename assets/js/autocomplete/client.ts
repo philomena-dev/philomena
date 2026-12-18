@@ -1,3 +1,4 @@
+import { handleError } from '../utils/requests.ts';
 import { HttpClient } from '../utils/http-client.ts';
 
 export interface TagSuggestion {
@@ -56,17 +57,17 @@ export class AutocompleteClient {
   }
 
   /**
-   * Issues a GET request to fetch the compiled autocomplete index.
+   * Issues a GET request to fetch the compiled autocomplete index from the CDN.
    */
   async getCompiledAutocomplete(): Promise<ArrayBuffer> {
-    const now = new Date();
-    const key = `${now.getUTCFullYear()}-${now.getUTCMonth()}-${now.getUTCDate()}`;
+    if (!window.booru.autocompleteFileUrl) {
+      throw new Error('No compiled autocomplete available');
+    }
 
-    const response = await this.http.fetch(`/autocomplete/compiled`, {
-      query: { vsn: '2', key },
+    const response = await fetch(window.booru.autocompleteFileUrl, {
       credentials: 'omit',
       cache: 'force-cache',
-    });
+    }).then(handleError);
 
     return response.arrayBuffer();
   }

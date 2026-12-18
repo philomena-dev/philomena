@@ -1,22 +1,17 @@
 defmodule Philomena.AutocompleteFixtures do
   @moduledoc """
-  Test helpers for the `Philomena.Autocomplete` context (the pregenerated
-  local autocomplete binary served by `Autocomplete.CompiledController`).
+  Test helpers for the `Philomena.Autocomplete` context.
   """
 
   alias Philomena.Autocomplete.Autocomplete
   alias Philomena.Repo
 
   @doc """
-  Inserts an autocomplete row with the given binary `content`.
-
-  `Autocomplete.generate_autocomplete!/0` builds a real binary from the tag
-  table; controller tests only need a row present whose bytes they can compare
-  against, so this inserts one directly the way the changeset would.
+  Inserts an autocomplete row with a storage key without uploading a file.
   """
-  def autocomplete_fixture(content \\ <<0, 1, 2, 3>>) do
-    %Autocomplete{}
-    |> Autocomplete.changeset(%{content: content})
+  def autocomplete_fixture(file, created_at \\ DateTime.utc_now(:second)) do
+    %Autocomplete{created_at: created_at}
+    |> Autocomplete.changeset(%{file: file})
     |> Repo.insert!()
   end
 end
