@@ -7,9 +7,6 @@ defmodule PhilomenaWeb.FirehosePublisher do
 
   alias Philomena.Events
   alias PhilomenaWeb.Endpoint
-  alias PhilomenaWeb.Api.Json.CommentView
-  alias PhilomenaWeb.Api.Json.ImageView
-  alias PhilomenaWeb.Api.Json.Forum.Topic.PostView
 
   @doc """
   Starts the firehose broadcast server.
@@ -35,11 +32,11 @@ defmodule PhilomenaWeb.FirehosePublisher do
   end
 
   defp event(%Events.CommentCreate{comment: comment}) do
-    broadcast("comment:create", CommentView.render("show.json", %{comment: comment}))
+    broadcast("comment:create", comment(%{comment: comment}))
   end
 
   defp event(%Events.CommentUpdate{comment: comment}) do
-    broadcast("comment:update", CommentView.render("show.json", %{comment: comment}))
+    broadcast("comment:update", comment(%{comment: comment}))
   end
 
   defp event(%Events.ImageBatchUpdate{
@@ -55,7 +52,7 @@ defmodule PhilomenaWeb.FirehosePublisher do
   end
 
   defp event(%Events.ImageCreate{image: image}) do
-    broadcast("image:create", ImageView.render("show.json", %{image: image, interactions: []}))
+    broadcast("image:create", image(%{image: image}))
   end
 
   defp event(%Events.ImageDescriptionUpdate{
@@ -72,8 +69,8 @@ defmodule PhilomenaWeb.FirehosePublisher do
 
   defp event(%Events.ImageMerge{image: image, duplicate_of_image: duplicate_of_image}) do
     broadcast("image:merge", %{
-      image: ImageView.render("image.json", %{image: image}),
-      duplicate_of_image: ImageView.render("image.json", %{image: duplicate_of_image})
+      image: raw_image(%{image: image}),
+      duplicate_of_image: raw_image(%{image: duplicate_of_image})
     })
   end
 
@@ -106,14 +103,11 @@ defmodule PhilomenaWeb.FirehosePublisher do
   end
 
   defp event(%Events.ImageUpdate{image: image}) do
-    broadcast("image:update", ImageView.render("show.json", %{image: image, interactions: []}))
+    broadcast("image:update", image(%{image: image}))
   end
 
   defp event(%Events.PostCreate{forum: forum, topic: topic, post: post}) do
-    broadcast(
-      "post:create",
-      PostView.render("firehose.json", %{forum: forum, topic: topic, post: post})
-    )
+    broadcast("post:create", post(%{forum: forum, topic: topic, post: post}))
   end
 
   defp event(_message) do
@@ -122,5 +116,25 @@ defmodule PhilomenaWeb.FirehosePublisher do
 
   defp broadcast(event, result) when not is_struct(result) do
     Endpoint.broadcast!("firehose", event, result)
+  end
+
+  alias PhilomenaWeb.Api.Json.CommentView
+  alias PhilomenaWeb.Api.Json.ImageView
+  alias PhilomenaWeb.Api.Json.Forum.Topic.PostView
+
+  defp image(%{image: image}) do
+    ImageView.render("show.json", %{image: image, conn: nil, interactions: []})
+  end
+
+  defp raw_image(%{image: image}) do
+    ImageView.render("image.json", %{image: image, conn: nil, interactions: []})
+  end
+
+  defp comment(%{comment: comment}) do
+    CommentView.render("show.json", %{comment: comment})
+  end
+
+  defp post(%{forum: forum, topic: topic, post: post}) do
+    PostView.render("firehose.json", %{forum: forum, topic: topic, post: post})
   end
 end
