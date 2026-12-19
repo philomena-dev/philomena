@@ -22,8 +22,8 @@ defmodule PhilomenaWeb do
   def controller do
     quote do
       use Phoenix.Controller,
-        formats: [json: "View", html: "View"],
-        layouts: [html: PhilomenaWeb.LayoutView]
+        formats: [:json, :html],
+        layouts: [html: PhilomenaWeb.Layouts]
 
       use Gettext, backend: PhilomenaWeb.Gettext
 
@@ -54,6 +54,40 @@ defmodule PhilomenaWeb do
       # Wrong way around for convenience
       import PhilomenaWeb.AppView
 
+      unquote(verified_routes())
+    end
+  end
+
+  def html do
+    quote do
+      use Phoenix.Component
+
+      # Import convenience functions from controllers
+      import Phoenix.Controller,
+        only: [get_csrf_token: 0, view_module: 1, view_template: 1]
+
+      # Include general helpers for rendering HTML
+      unquote(html_helpers())
+    end
+  end
+
+  defp html_helpers do
+    quote do
+      # Translation
+      use Gettext, backend: PhilomenaWeb.Gettext
+
+      # HTML escaping functionality
+      import Phoenix.HTML
+      import Phoenix.HTML.Form
+      use PhoenixHTMLHelpers
+      # Core UI components
+      import PhilomenaWeb.CoreComponents
+      import PhilomenaWeb.ErrorHelpers
+
+      # Common modules used in templates
+      alias PhilomenaWeb.Layouts
+
+      # Routes generation with the ~p sigil
       unquote(verified_routes())
     end
   end
