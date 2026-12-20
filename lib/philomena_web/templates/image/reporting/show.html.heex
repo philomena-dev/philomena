@@ -11,7 +11,7 @@
   <div class="toggle-box-container">
     <div class="toggle-box-container__content">
       <%= if @conn.assigns.current_user do %>
-        {render(PhilomenaWeb.DuplicateReportView, "_form.html", image: @image, conn: @conn, changeset: @changeset)}
+        {render(PhilomenaWeb.ImageView, "_duplicate_report_form.html", image: @image, conn: @conn, changeset: @changeset)}
       <% else %>
         <p>
           You must
