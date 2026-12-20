@@ -21,7 +21,13 @@ defmodule PhilomenaWeb.Image.DescriptionController do
         )
 
       {:error, %Ecto.Changeset{} = changeset} ->
-        render(conn, "_form.html", layout: false, image: changeset.data, changeset: changeset)
+        conn
+        |> put_view(PhilomenaWeb.ImageView)
+        |> render("_description_form.html",
+          layout: false,
+          image: changeset.data,
+          changeset: changeset
+        )
 
       {:error, _} = error ->
         error

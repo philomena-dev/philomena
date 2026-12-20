@@ -8,7 +8,7 @@
   <div class="image-description">
     {render(PhilomenaWeb.ImageView, "_description.html", image: @image, body: @description, changeset: @description_changeset, conn: @conn)}
   </div>
-  {render(PhilomenaWeb.Image.DescriptionView, "_form.html", image: @image, changeset: @description_changeset, conn: @conn)}
+  {render(PhilomenaWeb.ImageView, "_description_form.html", image: @image, changeset: @description_changeset, conn: @conn)}
   {render(PhilomenaWeb.ImageView, "_tags.html", image: @image, tag_change_count: @tag_change_count, tag_change_tag_count: @tag_change_tag_count, changeset: @tag_changeset, conn: @conn)}
   {render(PhilomenaWeb.ImageView, "_source.html", image: @image, source_change_count: @source_change_count, changeset: @source_changeset, conn: @conn)}
   {render(PhilomenaWeb.ImageView, "_options.html", image: @image, scratchpad: @scratchpad, file_changeset: @file_changeset, hide_changeset: @hide_changeset, feature_changeset: @feature_changeset, repair_changeset: @repair_changeset, hash_changeset: @hash_changeset, conn: @conn)}
