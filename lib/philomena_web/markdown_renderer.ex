@@ -1,7 +1,7 @@
 defmodule PhilomenaWeb.MarkdownRenderer do
   alias Philomena.Markdown
   alias Philomena.Images
-  alias PhilomenaWeb.ImageView
+  alias PhilomenaWeb.ImageHTML
   use PhoenixHTMLHelpers
 
   # TODO: collection_renderer pattern is a weird inversion of control
@@ -105,28 +105,28 @@ defmodule PhilomenaWeb.MarkdownRenderer do
         if img != nil do
           case group do
             [_id, "p"] when not img.hidden_from_users and img.approved ->
-              Phoenix.View.render(ImageView, "_image_target.html",
+              ImageHTML.image_target(%{
                 embed_display: true,
                 image: img,
-                size: ImageView.select_version(img, :medium),
+                size: ImageHTML.select_version(img, :medium),
                 conn: conn
-              )
+              })
 
             [_id, "t"] when not img.hidden_from_users and img.approved ->
-              Phoenix.View.render(ImageView, "_image_target.html",
+              ImageHTML.image_target(%{
                 embed_display: true,
                 image: img,
-                size: ImageView.select_version(img, :small),
+                size: ImageHTML.select_version(img, :small),
                 conn: conn
-              )
+              })
 
             [_id, "s"] when not img.hidden_from_users and img.approved ->
-              Phoenix.View.render(ImageView, "_image_target.html",
+              ImageHTML.image_target(%{
                 embed_display: true,
                 image: img,
-                size: ImageView.select_version(img, :thumb_small),
+                size: ImageHTML.select_version(img, :thumb_small),
                 conn: conn
-              )
+              })
 
             [_id, suffix] when not img.approved ->
               ">>#{img.id}#{suffix}#{link_suffix(img)}"

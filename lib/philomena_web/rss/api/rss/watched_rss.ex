@@ -2,7 +2,7 @@ defmodule PhilomenaWeb.Api.Rss.WatchedRSS do
   use PhilomenaWeb, :verified_routes
   import Phoenix.Template, only: [embed_templates: 1]
 
-  alias PhilomenaWeb.ImageView
+  alias PhilomenaWeb.ImageHTML
 
   def last_build_date do
     DateTime.utc_now()
@@ -11,7 +11,7 @@ defmodule PhilomenaWeb.Api.Rss.WatchedRSS do
 
   def medium_url(image) do
     image
-    |> ImageView.thumb_urls(false)
+    |> ImageHTML.thumb_urls(false)
     |> Map.get(:medium)
   end
 

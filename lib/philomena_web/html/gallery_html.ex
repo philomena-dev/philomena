@@ -5,7 +5,6 @@ defmodule PhilomenaWeb.GalleryHTML do
   alias PhilomenaWeb.ImageScope
   alias PhilomenaWeb.PaginationHTML
   alias PhilomenaWeb.UserAttributionHTML
-  alias ImageScope
 
   def scope(conn), do: ImageScope.scope(conn)
 

@@ -6,8 +6,7 @@ defmodule PhilomenaWeb.StatsUpdater do
     body =
       SiteStatistics.calculate()
       |> Map.from_struct()
-      |> Map.to_list()
-      |> then(&Phoenix.View.render(PhilomenaWeb.StatView, "index.html", &1))
+      |> PhilomenaWeb.StatHTML.index()
       |> Phoenix.HTML.Safe.to_iodata()
       |> IO.iodata_to_binary()
 

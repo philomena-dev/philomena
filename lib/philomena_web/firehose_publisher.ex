@@ -118,23 +118,23 @@ defmodule PhilomenaWeb.FirehosePublisher do
     Endpoint.broadcast!("firehose", event, result)
   end
 
-  alias PhilomenaWeb.Api.Json.CommentView
-  alias PhilomenaWeb.Api.Json.ImageView
-  alias PhilomenaWeb.Api.Json.Forum.Topic.PostView
+  alias PhilomenaWeb.Api.Json.CommentJSON
+  alias PhilomenaWeb.Api.Json.ImageJSON
+  alias PhilomenaWeb.Api.Json.Forum.Topic.PostJSON
 
   defp image(%{image: image}) do
-    ImageView.render("show.json", %{image: image, conn: nil, interactions: []})
+    ImageJSON.show(%{image: image, conn: nil, interactions: []})
   end
 
   defp raw_image(%{image: image}) do
-    ImageView.render("image.json", %{image: image, conn: nil, interactions: []})
+    ImageJSON.image(%{image: image, conn: nil, interactions: []})
   end
 
   defp comment(%{comment: comment}) do
-    CommentView.render("show.json", %{comment: comment})
+    CommentJSON.show(%{comment: comment})
   end
 
   defp post(%{forum: forum, topic: topic, post: post}) do
-    PostView.render("firehose.json", %{forum: forum, topic: topic, post: post})
+    PostJSON.firehose(%{forum: forum, topic: topic, post: post})
   end
 end

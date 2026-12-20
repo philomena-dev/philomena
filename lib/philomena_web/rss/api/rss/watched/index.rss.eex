@@ -8,10 +8,10 @@
 
     <%= for image <- @images do %>
         <item>
-          <title>#<%= image.id %> - <%= ImageView.tag_list(image) %></title>
+          <title>#<%= image.id %> - <%= ImageHTML.tag_list(image) %></title>
           <description>
             <![CDATA[
-              <% mouseovertext = "Size: #{image.image_width}x#{image.image_height} | Tagged: #{ImageView.tag_list(image)}" %>
+              <% mouseovertext = "Size: #{image.image_width}x#{image.image_height} | Tagged: #{ImageHTML.tag_list(image)}" %>
               <a href="<%= url(~p"/images/#{image}") %>">
                 <img src="<%= medium_url(image) %>" alt="<%= mouseovertext %>" title="<%= mouseovertext %>"/>
               </a>

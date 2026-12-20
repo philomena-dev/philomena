@@ -13,7 +13,7 @@ defmodule PhilomenaWeb.FallbackController do
   `case`/`with else` clause in the controller instead of routing through here.
   """
 
-  use Phoenix.Controller, formats: [json: "View", html: "View"]
+  use Phoenix.Controller, formats: [:json, :html]
 
   @spec call(
           Plug.Conn.t(),

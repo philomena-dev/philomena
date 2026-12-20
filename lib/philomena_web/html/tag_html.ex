@@ -7,7 +7,6 @@ defmodule PhilomenaWeb.TagHTML do
   alias PhilomenaWeb.SearchHTML
   alias Philomena.Tags
   alias Philomena.Tags.Tag
-  alias ImageScope
 
   def scope(conn), do: ImageScope.scope(conn)
 
