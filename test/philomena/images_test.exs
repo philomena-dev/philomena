@@ -1463,6 +1463,20 @@ defmodule Philomena.ImagesTest do
   end
 
   describe "create_image_approve/2" do
+    test "broadcasts the image creation" do
+      uploader = confirmed_user_fixture()
+
+      image =
+        image_fixture(approved: false, user_id: uploader.id, sources: ["https://example.test"])
+
+      :ok = Events.subscribe_events()
+
+      assert {:ok, _} = Images.create_image_approve(actor(moderator_user_fixture()), image.id)
+
+      image_id = image.id
+      assert_receive %Events.ImageCreate{image: %Image{id: ^image_id}}
+    end
+
     test "queues the image's comments for reindexing with the approved image" do
       image = image_fixture(approved: false)
 
@@ -2729,7 +2743,7 @@ defmodule Philomena.ImagesTest do
   end
 
   describe "update_image_description/3" do
-    test "broadcasts the description and rendered image after persistence" do
+    test "broadcasts the description and rendered approved image after persistence" do
       uploader = confirmed_user_fixture()
       image = image_fixture(user_id: uploader.id, description: "Old")
       :ok = Events.subscribe_events()
@@ -2747,6 +2761,21 @@ defmodule Philomena.ImagesTest do
       }
 
       assert_receive %Events.ImageUpdate{image: %Image{id: ^image_id}}
+    end
+
+    test "does not broadcast for an unapproved image" do
+      uploader = confirmed_user_fixture()
+      image = image_fixture(user_id: uploader.id, approved: false)
+      :ok = Events.subscribe_events()
+      image_id = image.id
+
+      assert {:ok, {_image, _old}} =
+               Images.update_image_description(actor(uploader), image.id, %{
+                 "description" => "New description"
+               })
+
+      refute_receive %Events.ImageDescriptionUpdate{image_id: ^image_id}
+      refute_receive %Events.ImageUpdate{image: %Image{id: ^image_id}}
     end
 
     test "the uploader edits its own image, persisting the new description" do
@@ -4005,7 +4034,7 @@ defmodule Philomena.ImagesTest do
   end
 
   describe "update_image_sources/3" do
-    test "broadcasts source and rendered image updates after persistence" do
+    test "broadcasts source and rendered image updates after persistence for an approved image" do
       user = confirmed_user_fixture()
       image = image_fixture()
       :ok = Events.subscribe_events()
@@ -4025,6 +4054,23 @@ defmodule Philomena.ImagesTest do
       }
 
       assert_receive %Events.ImageUpdate{image: %Image{id: ^image_id}}
+    end
+
+    test "does not broadcast source and rendered image updates for an unapproved image" do
+      user = confirmed_user_fixture()
+      image = image_fixture(approved: false)
+      :ok = Events.subscribe_events()
+      image_id = image.id
+
+      assert {:ok, _result} =
+               Images.update_image_sources(
+                 actor(user),
+                 image.id,
+                 add_source_attrs("https://example.test/source")
+               )
+
+      refute_receive %Events.ImageSourceUpdate{image_id: ^image_id}
+      refute_receive %Events.ImageUpdate{image: %Image{id: ^image_id}}
     end
 
     test "a signed-in actor adds a source, recording an attributed change and bumping stats" do
@@ -4280,7 +4326,7 @@ defmodule Philomena.ImagesTest do
       assert Repo.aggregate(TagChange, :count) == 0
     end
 
-    test "broadcasts tag and rendered image updates after persistence" do
+    test "broadcasts tag and rendered image updates after persistence for an approved image" do
       user = confirmed_user_fixture()
       image = image_fixture()
       :ok = Events.subscribe_events()
@@ -4308,6 +4354,24 @@ defmodule Philomena.ImagesTest do
                "broadcast tag",
                "safe"
              ]
+    end
+
+    test "does not broadcast tag and rendered image updates after persistence for an unapproved image" do
+      user = confirmed_user_fixture()
+      image = image_fixture(approved: false)
+      :ok = Events.subscribe_events()
+      image_id = image.id
+
+      assert {:ok, _result} =
+               Images.update_image_tags(
+                 actor(user),
+                 image.id,
+                 tag_attrs("safe", "safe, broadcast tag, another broadcast tag")
+               )
+
+      refute_receive %Events.ImageTagUpdate{image_id: ^image_id}
+
+      refute_receive %Events.ImageUpdate{image: %Image{id: ^image_id}}
     end
 
     test "a signed-in actor changes tags, recording an attributed change and bumping stats" do
@@ -4897,6 +4961,22 @@ defmodule Philomena.ImagesTest do
 
       assert Repo.get(Image, image.id)
       assert source_urls(image) == []
+
+      image_id = image.id
+      refute_receive %Events.ImageCreate{image: %Image{id: ^image_id}}
+      await_async_upload()
+    end
+
+    test "broadcasts create event when a verified actor uploads an image" do
+      actor = actor(verified_user_fixture())
+      :ok = Events.subscribe_events()
+
+      assert {:ok, %Image{} = image} =
+               Images.create_image(
+                 actor,
+                 %{"tag_input" => "safe, solo, pony"},
+                 media_png_upload()
+               )
 
       image_id = image.id
       assert_receive %Events.ImageCreate{image: %Image{id: ^image_id}}

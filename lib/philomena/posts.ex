@@ -55,7 +55,11 @@ defmodule Philomena.Posts do
     end
   end
 
-  defp broadcast_post_creation(%{forum: forum, topic: topic, post: post}) do
+  defp maybe_broadcast_post_creation(%{
+         forum: forum,
+         topic: topic,
+         post: %Post{approved: true} = post
+       }) do
     if forum.access_level == "normal" do
       Events.broadcast(%Events.PostCreate{
         forum: forum,
@@ -64,6 +68,8 @@ defmodule Philomena.Posts do
       })
     end
   end
+
+  defp maybe_broadcast_post_creation(_), do: :ok
 
   defp put_reindex_post(%Multi{} = multi, step \\ :post) do
     IndexJob.put_enqueue(multi, "Posts", :id, fn %{^step => post} -> [post.id] end)
@@ -323,7 +329,7 @@ defmodule Philomena.Posts do
       |> case do
         {:ok, %{locked_forum: %Forum{} = forum, post: %Post{} = post}} ->
           # The firehose representation includes the topic author.
-          broadcast_post_creation(%{
+          maybe_broadcast_post_creation(%{
             post: post,
             topic: Repo.preload(post.topic, :user),
             forum: forum

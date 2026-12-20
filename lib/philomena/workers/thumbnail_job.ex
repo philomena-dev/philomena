@@ -36,7 +36,9 @@ defmodule Philomena.Workers.ThumbnailJob do
       Images.perform_purge(files)
     end
 
-    Events.broadcast(%Events.ImageProcess{image_id: image_id})
+    if image.approved do
+      Events.broadcast(%Events.ImageProcess{image_id: image_id})
+    end
 
     :ok
   end

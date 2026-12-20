@@ -95,6 +95,20 @@ defmodule Philomena.WorkerTest do
     assert image_id == image.id
   end
 
+  test "the thumbnail worker does not broadcast completion for unapproved images" do
+    image = image_fixture(approved: false) |> Repo.reload!()
+    patch(Thumbnailer, :generate_thumbnails, :ok)
+    patch(Images, :perform_purge, :ok)
+    :ok = Events.subscribe_events()
+
+    assert :ok ==
+             ThumbnailJob.perform(%Oban.Job{args: %{"image_id" => image.id, "purge?" => false}})
+
+    assert_exact_call(Thumbnailer, :generate_thumbnails, [image])
+    assert history(Images) == []
+    refute_receive %Events.ImageProcess{image_id: _}
+  end
+
   test "the thumbnail worker purges visible and hidden paths after generating thumbnails" do
     patch(Thumbnailer, :generate_thumbnails, :ok)
     patch(Images, :perform_purge, :ok)
