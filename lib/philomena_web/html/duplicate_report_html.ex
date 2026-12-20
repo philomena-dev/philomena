@@ -58,5 +58,6 @@ defmodule PhilomenaWeb.DuplicateReportHTML do
   defdelegate mergeable?(report), to: Comparison
   defdelegate source_approved?(report), to: Comparison
   defdelegate target_approved?(report), to: Comparison
+
   embed_templates "duplicate_report/*"
 end

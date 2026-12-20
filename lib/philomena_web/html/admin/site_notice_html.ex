@@ -15,5 +15,6 @@ defmodule PhilomenaWeb.Admin.SiteNoticeHTML do
 
   def live_text(%{live: true}), do: "Yes"
   def live_text(_site_notice), do: "No"
+
   embed_templates "site_notice/*"
 end

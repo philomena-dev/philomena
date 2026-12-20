@@ -4,5 +4,6 @@ defmodule PhilomenaWeb.Notification.CategoryHTML do
   alias PhilomenaWeb.NotificationHTML
   alias PhilomenaWeb.PaginationHTML
   defdelegate name_of_category(category), to: NotificationHTML
+
   embed_templates "category/*"
 end

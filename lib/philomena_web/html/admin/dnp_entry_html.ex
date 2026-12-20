@@ -17,5 +17,6 @@ defmodule PhilomenaWeb.Admin.DnpEntryHTML do
 
   def state_param(states) when is_list(states), do: states
   def state_param(_states), do: []
+
   embed_templates "dnp_entry/*"
 end

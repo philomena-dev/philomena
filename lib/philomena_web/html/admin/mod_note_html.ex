@@ -32,5 +32,6 @@ defmodule PhilomenaWeb.Admin.ModNoteHTML do
   def target_label(%ModNote{report_id: id}) when not is_nil(id), do: "Report #{id}"
   def target_label(%ModNote{dnp_entry_id: id}) when not is_nil(id), do: "DNP entry #{id}"
   def target_label(%ModNote{}), do: "unknown target"
+
   embed_templates "mod_note/*"
 end

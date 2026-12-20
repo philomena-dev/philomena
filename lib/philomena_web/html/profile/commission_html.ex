@@ -9,5 +9,6 @@ defmodule PhilomenaWeb.Profile.CommissionHTML do
 
   def current?(%{id: id}, %{id: id}), do: true
   def current?(_user1, _user2), do: false
+
   embed_templates "commission/*"
 end

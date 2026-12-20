@@ -18,5 +18,6 @@ defmodule PhilomenaWeb.Profile.ArtistLinkHTML do
 
   def tag_name(%{tag: nil}), do: nil
   def tag_name(%{tag: tag}), do: tag.name
+
   embed_templates "artist_link/*"
 end

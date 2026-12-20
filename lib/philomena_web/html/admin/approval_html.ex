@@ -29,5 +29,6 @@ defmodule PhilomenaWeb.Admin.ApprovalHTML do
   def warning_text(%{image_format: "svg"}), do: "(svg)"
   def warning_text(%{image_format: f}) when f in ["webm", "gif"], do: "(video)"
   def warning_text(_), do: ""
+
   embed_templates "approval/*"
 end

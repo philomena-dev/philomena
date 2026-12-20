@@ -1,12 +1,11 @@
 defmodule PhilomenaWeb.Layouts do
   use PhilomenaWeb, :html
 
-  alias PhilomenaWeb.Config
-  alias PhilomenaWeb.FrontendAssets
+  import PhilomenaWeb.Config
+  import PhilomenaWeb.FrontendAssets
+
   alias PhilomenaWeb.ImageHTML
   alias PhilomenaWeb.UserAttributionHTML
-  import Config
-  import FrontendAssets
   alias Philomena.Autocomplete
   alias Philomena.Config
   alias Philomena.Users.User

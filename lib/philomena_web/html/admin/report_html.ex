@@ -53,5 +53,6 @@ defmodule PhilomenaWeb.Admin.ReportHTML do
   end
 
   def reported_image(_conn, _target), do: nil
+
   embed_templates "report/*"
 end

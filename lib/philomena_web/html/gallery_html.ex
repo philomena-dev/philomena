@@ -23,5 +23,6 @@ defmodule PhilomenaWeb.GalleryHTML do
 
   def show_subscription_link?(%{id: id}, %{id: id}), do: false
   def show_subscription_link?(_user1, _user2), do: true
+
   embed_templates "gallery/*"
 end

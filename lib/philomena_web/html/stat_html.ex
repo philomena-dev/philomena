@@ -37,5 +37,6 @@ defmodule PhilomenaWeb.StatHTML do
 
   defp safe_div(_n, 0), do: 0
   defp safe_div(n, d), do: n / d
+
   embed_templates "stat/*"
 end

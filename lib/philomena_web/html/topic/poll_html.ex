@@ -36,5 +36,6 @@ defmodule PhilomenaWeb.Topic.PollHTML do
     do: "poll-bar__fill poll-bar__fill--top"
 
   def poll_bar_class(_option, _top_option, _winners?), do: "poll-bar__fill"
+
   embed_templates "poll/*"
 end
