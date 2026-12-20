@@ -1,13 +1,13 @@
 defmodule PhilomenaWeb.Api.Json.ForumJSON do
-  def index(%{forums: forums, total: total} = assigns) do
+  def index(%{forums: forums, total: total}) do
     %{
-      forums: Enum.map(forums, fn f -> Map.merge(assigns, %{forum: f}) |> forum() end),
+      forums: Enum.map(forums, &forum(%{forum: &1})),
       total: total
     }
   end
 
-  def show(%{forum: forum} = assigns) do
-    %{forum: Map.merge(assigns, %{forum: forum}) |> forum()}
+  def show(%{forum: forum}) do
+    %{forum: forum(%{forum: forum})}
   end
 
   def forum(%{forum: %{access_level: "normal"} = forum}) do

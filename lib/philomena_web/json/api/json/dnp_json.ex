@@ -1,13 +1,13 @@
 defmodule PhilomenaWeb.Api.Json.DnpJSON do
-  def index(%{dnps: dnp, total: total} = assigns) do
+  def index(%{dnps: dnp, total: total}) do
     %{
-      dnps: Enum.map(dnp, fn d -> Map.merge(assigns, %{dnp: d}) |> dnp() end),
+      dnps: Enum.map(dnp, &dnp(%{dnp: &1})),
       total: total
     }
   end
 
-  def show(%{dnp: dnp} = assigns) do
-    %{dnp: Map.merge(assigns, %{dnp: dnp}) |> dnp()}
+  def show(%{dnp: dnp}) do
+    %{dnp: dnp(%{dnp: dnp})}
   end
 
   def dnp(%{dnp: dnp}) do

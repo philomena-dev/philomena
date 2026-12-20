@@ -1,13 +1,13 @@
 defmodule PhilomenaWeb.Api.Json.GalleryJSON do
-  def index(%{galleries: galleries, total: total} = assigns) do
+  def index(%{galleries: galleries, total: total}) do
     %{
-      galleries: Enum.map(galleries, fn g -> Map.merge(assigns, %{gallery: g}) |> gallery() end),
+      galleries: Enum.map(galleries, &gallery(%{gallery: &1})),
       total: total
     }
   end
 
-  def show(%{gallery: gallery} = assigns) do
-    %{gallery: Map.merge(assigns, %{gallery: gallery}) |> gallery()}
+  def show(%{gallery: gallery}) do
+    %{gallery: gallery(%{gallery: gallery})}
   end
 
   def gallery(%{gallery: gallery}) do

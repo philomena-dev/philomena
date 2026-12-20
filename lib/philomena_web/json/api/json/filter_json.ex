@@ -1,13 +1,13 @@
 defmodule PhilomenaWeb.Api.Json.FilterJSON do
-  def index(%{filters: filters, total: total} = assigns) do
+  def index(%{filters: filters, total: total}) do
     %{
-      filters: Enum.map(filters, fn f -> Map.merge(assigns, %{filter: f}) |> filter() end),
+      filters: Enum.map(filters, &filter(%{filter: &1})),
       total: total
     }
   end
 
-  def show(%{filter: filter} = assigns) do
-    %{filter: Map.merge(assigns, %{filter: filter}) |> filter()}
+  def show(%{filter: filter}) do
+    %{filter: filter(%{filter: filter})}
   end
 
   def filter(%{filter: filter}) do

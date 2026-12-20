@@ -1,18 +1,18 @@
 defmodule PhilomenaWeb.Api.Json.TagJSON do
   alias PhilomenaWeb.Api.Json.DnpJSON
 
-  def index(%{tags: tags, total: total} = assigns) do
+  def index(%{tags: tags, total: total}) do
     %{
-      tags: Enum.map(tags, fn t -> Map.merge(assigns, %{tag: t}) |> tag() end),
+      tags: Enum.map(tags, &tag(%{tag: &1})),
       total: total
     }
   end
 
-  def show(%{tag: tag} = assigns) do
-    %{tag: Map.merge(assigns, %{tag: tag}) |> tag()}
+  def show(%{tag: tag}) do
+    %{tag: tag(%{tag: tag})}
   end
 
-  def tag(%{tag: tag} = assigns) do
+  def tag(%{tag: tag}) do
     %{
       id: tag.id,
       name: tag.name,
@@ -28,8 +28,7 @@ defmodule PhilomenaWeb.Api.Json.TagJSON do
       aliases: Enum.map(tag.aliases, & &1.slug),
       implied_tags: Enum.map(tag.implied_tags, & &1.slug),
       implied_by_tags: Enum.map(tag.implied_by_tags, & &1.slug),
-      dnp_entries:
-        Enum.map(tag.dnp_entries, fn d -> Map.merge(assigns, %{dnp: d}) |> DnpJSON.dnp() end)
+      dnp_entries: Enum.map(tag.dnp_entries, &DnpJSON.dnp(%{dnp: &1}))
     }
   end
 

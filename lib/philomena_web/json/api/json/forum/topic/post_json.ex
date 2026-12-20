@@ -1,23 +1,24 @@
 defmodule PhilomenaWeb.Api.Json.Forum.Topic.PostJSON do
   alias PhilomenaWeb.Api.Json.ForumJSON
+  alias PhilomenaWeb.Api.Json.Forum.TopicJSON
   alias Philomena.Attribution.AnonymousName
 
-  def index(%{posts: posts, total: total} = assigns) do
+  def index(%{posts: posts, total: total}) do
     %{
-      posts: Enum.map(posts, fn p -> Map.merge(assigns, %{post: p}) |> post() end),
+      posts: Enum.map(posts, &post(%{post: &1})),
       total: total
     }
   end
 
-  def show(%{post: post} = assigns) do
-    %{post: Map.merge(assigns, %{post: post}) |> post()}
+  def show(%{post: post}) do
+    %{post: post(%{post: post})}
   end
 
-  def firehose(%{post: post, topic: topic, forum: forum} = assigns) do
+  def firehose(%{post: post, topic: topic, forum: forum}) do
     %{
-      post: Map.merge(assigns, %{post: post}) |> post(),
-      topic: Map.merge(assigns, %{topic: topic}) |> PhilomenaWeb.Api.Json.Forum.TopicJSON.topic(),
-      forum: Map.merge(assigns, %{forum: forum}) |> ForumJSON.forum()
+      post: post(%{post: post}),
+      topic: TopicJSON.topic(%{topic: topic}),
+      forum: ForumJSON.forum(%{forum: forum})
     }
   end
 

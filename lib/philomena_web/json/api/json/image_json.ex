@@ -1,17 +1,17 @@
 defmodule PhilomenaWeb.Api.Json.ImageJSON do
   alias Philomena.Images
 
-  def index(%{images: images, interactions: interactions, total: total} = assigns) do
+  def index(%{conn: conn, images: images, interactions: interactions, total: total}) do
     %{
-      images: Enum.map(images, fn i -> Map.merge(assigns, %{image: i}) |> image() end),
+      images: Enum.map(images, &image(%{conn: conn, image: &1})),
       interactions: interactions,
       total: total
     }
   end
 
-  def show(%{image: image, interactions: interactions} = assigns) do
+  def show(%{conn: conn, image: image, interactions: interactions}) do
     %{
-      image: Map.merge(assigns, %{image: image}) |> image(),
+      image: image(%{conn: conn, image: image}),
       interactions: interactions
     }
   end

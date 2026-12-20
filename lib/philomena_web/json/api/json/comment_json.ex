@@ -1,15 +1,15 @@
 defmodule PhilomenaWeb.Api.Json.CommentJSON do
   alias Philomena.Attribution.AnonymousName
 
-  def index(%{comments: comments, total: total} = assigns) do
+  def index(%{comments: comments, total: total}) do
     %{
-      comments: Enum.map(comments, fn c -> Map.merge(assigns, %{comment: c}) |> comment() end),
+      comments: Enum.map(comments, &comment(%{comment: &1})),
       total: total
     }
   end
 
-  def show(%{comment: comment} = assigns) do
-    %{comment: Map.merge(assigns, %{comment: comment}) |> comment()}
+  def show(%{comment: comment}) do
+    %{comment: comment(%{comment: comment})}
   end
 
   def comment(%{comment: %{destroyed_content: true}}) do

@@ -2,11 +2,11 @@ defmodule PhilomenaWeb.Api.Json.ProfileJSON do
   alias PhilomenaWeb.Api.Json.ArtistLinkJSON
   alias PhilomenaWeb.Api.Json.AwardJSON
 
-  def show(%{user: user} = assigns) do
-    %{user: Map.merge(assigns, %{profile: user}) |> profile()}
+  def show(%{user: user}) do
+    %{user: profile(%{profile: user})}
   end
 
-  def profile(%{user: user} = assigns) do
+  def profile(%{profile: user}) do
     %{
       id: user.id,
       name: user.name,
@@ -19,12 +19,8 @@ defmodule PhilomenaWeb.Api.Json.ProfileJSON do
       uploads_count: user.images_count,
       posts_count: user.posts_count,
       topics_count: user.topics_count,
-      links:
-        Enum.map(user.public_links, fn a ->
-          Map.merge(assigns, %{artist_link: a}) |> ArtistLinkJSON.artist_link()
-        end),
-      awards:
-        Enum.map(user.awards, fn a -> Map.merge(assigns, %{award: a}) |> AwardJSON.award() end)
+      links: Enum.map(user.public_links, &ArtistLinkJSON.artist_link(%{artist_link: &1})),
+      awards: Enum.map(user.awards, &AwardJSON.award(%{award: &1}))
     }
   end
 

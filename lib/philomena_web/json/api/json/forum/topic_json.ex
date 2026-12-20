@@ -1,15 +1,15 @@
 defmodule PhilomenaWeb.Api.Json.Forum.TopicJSON do
   alias Philomena.Attribution.AnonymousName
 
-  def index(%{topics: topics, total: total} = assigns) do
+  def index(%{topics: topics, total: total}) do
     %{
-      topics: Enum.map(topics, fn t -> Map.merge(assigns, %{topic: t}) |> topic() end),
+      topics: Enum.map(topics, &topic(%{topic: &1})),
       total: total
     }
   end
 
-  def show(%{topic: topic} = assigns) do
-    %{topic: Map.merge(assigns, %{topic: topic}) |> topic()}
+  def show(%{topic: topic}) do
+    %{topic: topic(%{topic: topic})}
   end
 
   def topic(%{topic: %{hidden_from_users: true}}) do
