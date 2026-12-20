@@ -62,7 +62,7 @@ other = other_party(@current_user, @conversation) %>
   <% @conn.assigns.current_ban -> %>
     {render(PhilomenaWeb.BanView, "_ban_reason.html", conn: @conn)}
   <% @messages.total_entries < 1_000 -> %>
-    {render(PhilomenaWeb.Conversation.MessageView, "_form.html", conversation: @conversation, changeset: @changeset, conn: @conn)}
+    {render(PhilomenaWeb.ConversationView, "_message_form.html", conversation: @conversation, changeset: @changeset, conn: @conn)}
   <% true -> %>
     <div>
       <h2>
