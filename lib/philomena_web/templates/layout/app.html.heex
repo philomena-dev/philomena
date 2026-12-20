@@ -30,7 +30,14 @@
       <script async="async" src={~p"/js/app.js"} type="text/javascript">
       </script>
     <% end %>
-    {render(PhilomenaWeb.LayoutView, "_opengraph.html", conn: @conn)}
+    <meta content={generator_name()} name="generator" />
+    <meta content="#618fc3" name="theme-color" />
+    <meta content="telephone=no" name="format-detection" />
+    <%= if image_opengraph?(@conn) do %>
+      {render(PhilomenaWeb.ImageView, "_opengraph.html", image: @conn.assigns.image, conn: @conn)}
+    <% else %>
+      <meta content="Derpibooru is a linear imagebooru which lets you share, find and discover new art and media surrounding the show My Little Pony: Friendship is Magic" name="description" />
+    <% end %>
   </head>
   <body data-hide-staff-tools={hide_staff_tools_attribute(@conn)} data-theme={theme_name(@current_user)} data-vite-reload={to_string(vite_hmr?())}>
     {render(PhilomenaWeb.LayoutView, "_burger.html", [])}

@@ -3,7 +3,6 @@ defmodule PhilomenaWeb.LayoutView do
 
   import PhilomenaWeb.Config
   import PhilomenaWeb.FrontendAssets
-  alias PhilomenaWeb.ImageView
   alias Philomena.Autocomplete
   alias Philomena.Config
   alias Philomena.Users.User
@@ -101,13 +100,12 @@ defmodule PhilomenaWeb.LayoutView do
   def hide_staff_tools_attribute(conn),
     do: if(conn.cookies["hide_staff_tools"] == "true", do: "true", else: "false")
 
-  def artist_tags(tags),
-    do: Enum.filter(tags, &(&1.namespace == "artist"))
+  def image_opengraph?(%{assigns: %{image: image}}) when not is_nil(image) do
+    image.__meta__.state == :loaded and is_list(image.tags)
+  end
 
-  def opengraph?(conn),
-    do:
-      !is_nil(conn.assigns[:image]) and conn.assigns.image.__meta__.state == :loaded and
-        is_list(conn.assigns.image.tags)
+  def image_opengraph?(_conn),
+    do: false
 
   def staff?(conn) do
     case conn.assigns.current_user do
