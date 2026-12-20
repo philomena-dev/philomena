@@ -9,4 +9,4 @@
   <% true -> %>
     {render(PhilomenaWeb.ImageView, "index.html", conn: @conn, tags: @tags, images: @images, header: "Searching for #{@conn.params["q"]}", route: fn p -> ~p"/search?#{p}" end, scope: scope(@conn))}
 <% end %>
-{render(PhilomenaWeb.SearchView, "_form.html", conn: @conn)}
+{render(PhilomenaWeb.SearchView, "_search.html", conn: @conn)}
