@@ -47,7 +47,6 @@ defmodule Philomena.MixProject do
       {:postgrex, ">= 0.0.0"},
       {:phoenix_html, "~> 4.4"},
       {:phoenix_html_helpers, "~> 1.0"},
-      {:phoenix_view, "~> 2.0"},
       {:phoenix_live_reload, "~> 1.6", only: :dev},
       {:phoenix_live_view, "~> 1.2"},
       {:gettext, "~> 1.0"},
