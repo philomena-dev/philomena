@@ -1,22 +1,22 @@
-defmodule PhilomenaWeb.ProfileViewTest do
+defmodule PhilomenaWeb.ProfileHTMLTest do
   use PhilomenaWeb.ConnCase, async: true
 
   import Philomena.UsersFixtures
 
   alias Philomena.ArtistLinks.ArtistLink
-  alias PhilomenaWeb.ProfileView
+  alias PhilomenaWeb.ProfileHTML
 
   defp visibility(conn, user, target) do
     conn = viewer_conn(conn, user)
 
     %{
-      awards: ProfileView.manages_awards?(conn),
-      links: ProfileView.manages_links?(conn, target),
-      ban: ProfileView.can_ban?(conn),
-      index_user: ProfileView.can_index_user?(conn),
-      mod_notes: ProfileView.can_read_mod_notes?(conn, target),
-      name_changes: ProfileView.can_see_user_name_changes?(conn, target),
-      reveal_anon: ProfileView.can_reveal_anon?(conn)
+      awards: ProfileHTML.manages_awards?(conn),
+      links: ProfileHTML.manages_links?(conn, target),
+      ban: ProfileHTML.can_ban?(conn),
+      index_user: ProfileHTML.can_index_user?(conn),
+      mod_notes: ProfileHTML.can_read_mod_notes?(conn, target),
+      name_changes: ProfileHTML.can_see_user_name_changes?(conn, target),
+      reveal_anon: ProfileHTML.can_reveal_anon?(conn)
     }
   end
 
@@ -97,9 +97,9 @@ defmodule PhilomenaWeb.ProfileViewTest do
     test "public links are visible to everyone", %{conn: conn, owner: owner, other: other} do
       link = %ArtistLink{user_id: owner.id, public: true}
 
-      assert ProfileView.should_see_link?(viewer_conn(conn, nil), owner, link)
+      assert ProfileHTML.should_see_link?(viewer_conn(conn, nil), owner, link)
 
-      assert ProfileView.should_see_link?(
+      assert ProfileHTML.should_see_link?(
                viewer_conn(conn, other),
                other,
                link
@@ -109,7 +109,7 @@ defmodule PhilomenaWeb.ProfileViewTest do
     test "private links are visible to their profile owner", %{conn: conn, owner: owner} do
       link = %ArtistLink{user_id: owner.id, public: false}
 
-      assert ProfileView.should_see_link?(viewer_conn(conn, owner), owner, link)
+      assert ProfileHTML.should_see_link?(viewer_conn(conn, owner), owner, link)
     end
 
     test "private links are visible to moderators but not other regular users", %{
@@ -119,13 +119,13 @@ defmodule PhilomenaWeb.ProfileViewTest do
     } do
       link = %ArtistLink{user_id: owner.id, public: false}
 
-      assert ProfileView.should_see_link?(
+      assert ProfileHTML.should_see_link?(
                viewer_conn(conn, moderator_user_fixture()),
                owner,
                link
              )
 
-      refute ProfileView.should_see_link?(
+      refute ProfileHTML.should_see_link?(
                viewer_conn(conn, confirmed_user_fixture()),
                other,
                link

@@ -1,10 +1,10 @@
-defmodule PhilomenaWeb.Image.ComparisonViewTest do
+defmodule PhilomenaWeb.Image.ComparisonHTMLTest do
   use PhilomenaWeb.ConnCase, async: true
 
   import Philomena.ImagesFixtures
   import Philomena.UsersFixtures
 
-  alias PhilomenaWeb.Image.ComparisonView
+  alias PhilomenaWeb.Image.ComparisonHTML
 
   describe "comparison_url/2" do
     test "uses the public thumbnail path for viewers without hidden-image access", %{
@@ -12,7 +12,7 @@ defmodule PhilomenaWeb.Image.ComparisonViewTest do
     } do
       image = image_fixture(hidden_from_users: true, hidden_image_key: "comparison-secret")
 
-      url = ComparisonView.comparison_url(viewer_conn(conn, nil), image)
+      url = ComparisonHTML.comparison_url(viewer_conn(conn, nil), image)
 
       assert url =~ "/#{image.id}/full.png"
       refute url =~ image.hidden_image_key
@@ -22,7 +22,7 @@ defmodule PhilomenaWeb.Image.ComparisonViewTest do
       image = image_fixture(hidden_from_users: true, hidden_image_key: "comparison-secret")
       moderator_conn = viewer_conn(conn, moderator_user_fixture())
 
-      url = ComparisonView.comparison_url(moderator_conn, image)
+      url = ComparisonHTML.comparison_url(moderator_conn, image)
 
       assert url =~ "#{image.id}-#{image.hidden_image_key}/full.png"
     end

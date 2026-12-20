@@ -1,10 +1,11 @@
-defmodule PhilomenaWeb.TagViewTest do
+defmodule PhilomenaWeb.TagHTMLTest do
   use PhilomenaWeb.ConnCase, async: true
 
   import Philomena.UsersFixtures
+  import Phoenix.LiveViewTest
 
   alias Philomena.Tags.Tag
-  alias PhilomenaWeb.TagView
+  alias PhilomenaWeb.TagHTML
 
   defp tag_fixture do
     alias_tag = %Tag{id: 2, slug: "artist-alias", name: "artist:alias"}
@@ -39,15 +40,11 @@ defmodule PhilomenaWeb.TagViewTest do
   end
 
   defp render_tag_info(conn, user, {tag, dnp_entries}) do
-    Phoenix.View.render_to_string(
-      TagView,
-      "_tag_info_row.html",
-      %{
-        conn: viewer_conn(conn, user),
-        tag: tag,
-        body: "",
-        dnp_entries: dnp_entries
-      }
+    render_component(&TagHTML.tag_info_row/1,
+      conn: viewer_conn(conn, user),
+      tag: tag,
+      body: "",
+      dnp_entries: dnp_entries
     )
   end
 

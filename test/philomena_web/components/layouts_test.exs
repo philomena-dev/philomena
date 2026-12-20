@@ -1,34 +1,32 @@
-defmodule PhilomenaWeb.LayoutViewTest do
+defmodule PhilomenaWeb.LayoutsTest do
   use PhilomenaWeb.ConnCase, async: true
 
   import Philomena.UsersFixtures
-  alias PhilomenaWeb.LayoutView
+  import Phoenix.LiveViewTest
+  alias PhilomenaWeb.Layouts
 
   defp staff_links(conn, user) do
     conn = viewer_conn(conn, user)
+    assigns = Map.put(conn.assigns, :conn, conn)
 
-    Phoenix.View.render_to_string(
-      LayoutView,
-      "_header_staff_links.html",
-      Map.put(conn.assigns, :conn, conn)
-    )
+    render_component(&Layouts.header_staff_links/1, assigns)
   end
 
   defp tool_visibility(conn, user) do
     conn = viewer_conn(conn, user)
 
     %{
-      hidden_images: LayoutView.hides_images?(conn),
-      site_notices: LayoutView.manages_site_notices?(conn),
-      tags: LayoutView.manages_tags?(conn),
-      users: LayoutView.manages_users?(conn),
-      forums: LayoutView.manages_forums?(conn),
-      adverts: LayoutView.manages_ads?(conn),
-      badges: LayoutView.manages_badges?(conn),
-      static_pages: LayoutView.manages_static_pages?(conn),
-      mod_notes: LayoutView.manages_mod_notes?(conn),
-      bans: LayoutView.manages_bans?(conn),
-      moderation_log: LayoutView.can_see_moderation_log?(conn)
+      hidden_images: Layouts.hides_images?(conn),
+      site_notices: Layouts.manages_site_notices?(conn),
+      tags: Layouts.manages_tags?(conn),
+      users: Layouts.manages_users?(conn),
+      forums: Layouts.manages_forums?(conn),
+      adverts: Layouts.manages_ads?(conn),
+      badges: Layouts.manages_badges?(conn),
+      static_pages: Layouts.manages_static_pages?(conn),
+      mod_notes: Layouts.manages_mod_notes?(conn),
+      bans: Layouts.manages_bans?(conn),
+      moderation_log: Layouts.can_see_moderation_log?(conn)
     }
   end
 

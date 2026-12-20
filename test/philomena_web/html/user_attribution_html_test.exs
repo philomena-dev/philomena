@@ -1,7 +1,8 @@
-defmodule PhilomenaWeb.UserAttributionViewTest do
+defmodule PhilomenaWeb.UserAttributionHTMLTest do
   use PhilomenaWeb.ConnCase, async: true
 
   import Philomena.UsersFixtures
+  import Phoenix.LiveViewTest
 
   alias Philomena.Comments.Comment
   alias Philomena.Comments.CommentVersion
@@ -14,10 +15,9 @@ defmodule PhilomenaWeb.UserAttributionViewTest do
   alias Philomena.Topics.Topic
 
   defp render_anon_user(conn, object) do
-    Phoenix.View.render_to_string(
-      PhilomenaWeb.UserAttributionView,
-      "_anon_user.html",
-      %{conn: conn, object: object}
+    render_component(&PhilomenaWeb.UserAttributionHTML.anon_user/1,
+      conn: conn,
+      object: object
     )
   end
 
