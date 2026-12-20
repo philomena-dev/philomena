@@ -1,16 +1,7 @@
 <div class="column-layout">
   <%= if @show_sidebar do %>
     <aside class="column-layout__left" id="activity-side">
-      <%= if not is_nil(@featured_image) and not PhilomenaWeb.ImageView.filter_or_spoiler_hits?(@conn, @featured_image) do %>
-        <div class="center">
-          <h4 class="remove-top-margin">
-            Featured Image
-          </h4>
-          <div class="media--featured">
-            {render(PhilomenaWeb.ImageView, "_image_box.html", image: @featured_image, size: :medium, conn: @conn)}
-          </div>
-        </div>
-      <% end %>
+      {render(PhilomenaWeb.ImageView, "_featured_image.html", featured_image: @featured_image, conn: @conn)}
       <div class="block block--fixed block--fixed--sub block--success center hide-mobile">
         Enjoy the site?
         <a href="/pages/donations">
