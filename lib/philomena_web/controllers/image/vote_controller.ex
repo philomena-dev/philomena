@@ -15,6 +15,7 @@ defmodule PhilomenaWeb.Image.VoteController do
       {:error, %Ecto.Changeset{} = changeset} ->
         conn
         |> put_status(400)
+        |> put_format(:json)
         |> put_view(ImageView)
         |> render("error.json", changeset: changeset)
 
