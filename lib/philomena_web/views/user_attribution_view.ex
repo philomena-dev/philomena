@@ -21,7 +21,7 @@ defmodule PhilomenaWeb.UserAttributionView do
   def anonymous_name(object, reveal_anon? \\ false),
     do: AnonymousName.generate(object, reveal_anon?)
 
-  def user_avatar(object, opts \\ []) do
+  def user_avatar_tag(object, opts \\ []) do
     class = Keyword.get(opts, :class) || "avatar--100px"
     no_profile_link = Keyword.get(opts, :no_profile_link) || false
 
