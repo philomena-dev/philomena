@@ -16,13 +16,26 @@ info = render(PhilomenaWeb.PaginationView, "_pagination_info.html", page: @image
       {pagination}
     </div>
     <div class="flex__right page__info">
-      {random_button(@conn, params)}
-      {hidden_toggle(@conn, route, params)}
-      {deleted_toggle(@conn, route, params)}
-      {quick_tag(@conn)}
+      {render(PhilomenaWeb.ImageView, "_random_button.html", params: params, conn: @conn)}
+      <%= if not is_nil(@conn.assigns.current_user) do %>
+        {render(PhilomenaWeb.ImageView, "_hidden_toggle.html", route: route, params: params, conn: @conn)}
+      <% end %>
+      <%= if hides_images?(@conn) do %>
+        {render(PhilomenaWeb.ImageView, "_deleted_toggle.html", route: route, params: params, conn: @conn)}
+      <% end %>
+      <%= if can?(@conn, :batch_update, Tag) do %>
+        {render(PhilomenaWeb.ImageView, "_quick_tag.html", conn: @conn)}
+      <% end %>
     </div>
   </section>
-  {info_row(@conn, tags)}
+  <%= case tags do %>
+    <% {:tag_info, tag_info} -> %>
+      {render(PhilomenaWeb.TagView, "_tag_info_row.html", tag: tag_info.tag, body: tag_info.description, mod_notes: tag_info.mod_notes, dnp_entries: tag_info.dnp_entries, conn: @conn)}
+    <% {:tag_list, tags} when tags != [] -> %>
+      {render(PhilomenaWeb.TagView, "_tags_row.html", tags: tags, conn: @conn)}
+    <% _ -> %>
+      <%!-- No tags --%>
+  <% end %>
   <div class="block__content media-list">
     <%= for record <- @images do %>
       <%= case record do %>

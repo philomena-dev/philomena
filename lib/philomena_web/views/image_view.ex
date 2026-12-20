@@ -220,28 +220,6 @@ defmodule PhilomenaWeb.ImageView do
 
   def scope(conn), do: PhilomenaWeb.ImageScope.scope(conn)
 
-  def info_row(conn, {:tag_info, tag_info}) do
-    render(PhilomenaWeb.TagView, "_tag_info_row.html",
-      conn: conn,
-      tag: tag_info.tag,
-      body: tag_info.description,
-      mod_notes: tag_info.mod_notes,
-      dnp_entries: tag_info.dnp_entries
-    )
-  end
-
-  def info_row(conn, {:tag_list, tags}) when tags != [] do
-    render(PhilomenaWeb.TagView, "_tags_row.html", conn: conn, tags: tags)
-  end
-
-  def info_row(_conn, _tags), do: []
-
-  def quick_tag(conn) do
-    if can?(conn, :batch_update, Tag) do
-      render(PhilomenaWeb.ImageView, "_quick_tag.html", conn: conn)
-    end
-  end
-
   def deleter(%{deleter: %{name: name}}), do: name
   def deleter(_image), do: "System"
 
@@ -249,30 +227,6 @@ defmodule PhilomenaWeb.ImageView do
   def scaled_value(_user), do: "true"
 
   def hides_images?(conn), do: can?(conn, :hide, %Philomena.Images.Image{})
-
-  def random_button(conn, params) do
-    render(PhilomenaWeb.ImageView, "_random_button.html", conn: conn, params: params)
-  end
-
-  def hidden_toggle(%{assigns: %{current_user: nil}}, _route, _params), do: nil
-
-  def hidden_toggle(conn, route, params) do
-    render(PhilomenaWeb.ImageView, "_hidden_toggle.html",
-      route: route,
-      params: params,
-      conn: conn
-    )
-  end
-
-  def deleted_toggle(conn, route, params) do
-    if hides_images?(conn) do
-      render(PhilomenaWeb.ImageView, "_deleted_toggle.html",
-        route: route,
-        params: params,
-        conn: conn
-      )
-    end
-  end
 
   defp thumb_format("svg", _name, false), do: "png"
   defp thumb_format(_, :rendered, _download), do: "png"
