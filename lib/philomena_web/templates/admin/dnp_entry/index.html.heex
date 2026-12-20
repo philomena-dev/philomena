@@ -60,7 +60,7 @@
         <%= for {body, request} <- @dnp_entries do %>
           <tr>
             <td>
-              {render(PhilomenaWeb.TagView, "_tag.html", tag: request.tag, conn: @conn)}
+              {render(PhilomenaWeb.TagView, "_tag_with_count.html", tag: request.tag, conn: @conn)}
             </td>
             <td>
               {link(request.requesting_user.name, to: ~p"/profiles/#{request.requesting_user}")}

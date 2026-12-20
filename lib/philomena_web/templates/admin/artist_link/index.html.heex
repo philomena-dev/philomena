@@ -77,7 +77,7 @@
               {link(String.slice(link.uri, 0, 100), to: link.uri)}
               <%= if link.tag do %>
                 <br />
-                {render(PhilomenaWeb.TagView, "_tag.html", tag: link.tag, conn: @conn)}
+                {render(PhilomenaWeb.TagView, "_tag_with_count.html", tag: link.tag, conn: @conn)}
               <% end %>
             </td>
             <td>

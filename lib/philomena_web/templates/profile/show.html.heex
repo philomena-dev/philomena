@@ -117,7 +117,7 @@
           <div class="center">
             <%= if link.tag do %>
               <div>
-                {render(PhilomenaWeb.TagView, "_tag.html", tag: link.tag, conn: @conn)}
+                {render(PhilomenaWeb.TagView, "_tag_with_count.html", tag: link.tag, conn: @conn)}
               </div>
             <% end %>
             {link(link.uri, to: link.uri)}

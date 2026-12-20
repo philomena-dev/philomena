@@ -88,7 +88,7 @@
 </h3>
 <%= if @artist_link.tag do %>
   <div class="tag-list">
-    {render(PhilomenaWeb.TagView, "_tag.html", tag: @artist_link.tag, conn: @conn)}
+    {render(PhilomenaWeb.TagView, "_tag_with_count.html", tag: @artist_link.tag, conn: @conn)}
   </div>
 <% else %>
   <p>

@@ -44,7 +44,7 @@
     </h5>
     <div class="tag-list">
       <%= for tag <- @spoilered_tags do %>
-        {render(PhilomenaWeb.TagView, "_tag.html", tag: tag, conn: @conn)}
+        {render(PhilomenaWeb.TagView, "_tag_with_count.html", tag: tag, conn: @conn)}
       <% end %>
     </div>
     <pre class="spoiler-filter-code"><%= @filter.spoilered_complex_str %></pre>
@@ -59,7 +59,7 @@
     </h5>
     <div class="tag-list">
       <%= for tag <- @hidden_tags do %>
-        {render(PhilomenaWeb.TagView, "_tag.html", tag: tag, conn: @conn)}
+        {render(PhilomenaWeb.TagView, "_tag_with_count.html", tag: tag, conn: @conn)}
       <% end %>
     </div>
     <pre class="spoiler-filter-code"><%= @filter.hidden_complex_str %></pre>
