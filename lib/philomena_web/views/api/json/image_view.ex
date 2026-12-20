@@ -101,7 +101,8 @@ defmodule PhilomenaWeb.Api.Json.ImageView do
 
   def render("error.json", %{changeset: changeset}) do
     %{
-      errors: Ecto.Changeset.traverse_errors(changeset, &translate_error/1)
+      errors:
+        Ecto.Changeset.traverse_errors(changeset, &PhilomenaWeb.ErrorHelpers.translate_error/1)
     }
   end
 
