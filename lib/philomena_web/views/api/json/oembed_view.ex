@@ -10,9 +10,9 @@ defmodule PhilomenaWeb.Api.Json.OembedView do
     %{
       type: "photo",
       version: "1.0",
-      title: "##{image.id} - #{tag_list(image)} - Derpibooru",
+      title: "##{image.id} - #{ImageView.tag_list(image)} - Derpibooru",
       author_name: artist_tags(image.tags),
-      author_url: image_first_source(image),
+      author_url: ImageView.image_first_source(image),
       provider_name: "Derpibooru",
       provider_url: PhilomenaWeb.Endpoint.url(),
       # 2 hours

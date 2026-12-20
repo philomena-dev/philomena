@@ -9,7 +9,7 @@
   <% {thumb_large, {large_width, large_height}} = ImageView.thumb_url_size(image, false, :large) %>
   <% thumb_rendered = ImageView.thumb_url(image, false, :rendered) %>
   <% rendered_type = "image/png" %>
-  <meta content={tag_list(image)} name="keywords" />
+  <meta content={ImageView.tag_list(image)} name="keywords" />
   <meta content={title} name="description" />
   <meta content="Derpibooru" property="og:site_name" />
   <meta content={title} property="og:title" />
@@ -21,8 +21,8 @@
   <%= for tag <- artist_tags(image.tags) do %>
     <meta content={tag.name_in_namespace} property="dc:creator" />
   <% end %>
-  <%= if image_has_sources(image) do %>
-    <meta content={image_first_source(image)} property="foaf:primaryTopic" />
+  <%= if ImageView.image_has_sources(image) do %>
+    <meta content={ImageView.image_first_source(image)} property="foaf:primaryTopic" />
   <% end %>
   <link href={url(~p"/api/v1/json/oembed?#{[url: ~p"/images/#{image}"]}")} rel="alternate" title="oEmbed JSON Profile" type="application/json+oembed" />
   <link href={url(~p"/images/#{image}")} rel="canonical" />

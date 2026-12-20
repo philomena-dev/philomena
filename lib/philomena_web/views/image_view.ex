@@ -8,6 +8,16 @@ defmodule PhilomenaWeb.ImageView do
   def show_vote_counts?(%{settings: %{hide_vote_counts: true}}), do: false
   def show_vote_counts?(_user), do: true
 
+  def tag_list(image) do
+    Philomena.Images.tag_list(image)
+  end
+
+  def image_has_sources(image), do: Enum.count(image.sources) > 0
+
+  def image_first_source(image) do
+    if image_has_sources(image), do: Enum.at(image.sources, 0).source, else: ""
+  end
+
   def title_text(image) do
     tags = Tag.display_order(image.tags) |> Enum.map_join(", ", & &1.name)
 

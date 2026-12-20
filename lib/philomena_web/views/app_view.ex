@@ -86,10 +86,6 @@ defmodule PhilomenaWeb.AppView do
     end
   end
 
-  def tag_list(image) do
-    Philomena.Images.tag_list(image)
-  end
-
   def can?(conn, action, model) do
     Canada.Can.can?(conn.assigns.current_user, action, model)
   end
@@ -219,12 +215,6 @@ defmodule PhilomenaWeb.AppView do
       tag(:input, input_opts),
       label(form, field, "#{label_content}", label_opts)
     ]
-  end
-
-  def image_has_sources(image), do: Enum.count(image.sources) > 0
-
-  def image_first_source(image) do
-    if image_has_sources(image), do: Enum.at(image.sources, 0).source, else: ""
   end
 
   def get_flash(%{assigns: %{flash: nil}}), do: %{}
