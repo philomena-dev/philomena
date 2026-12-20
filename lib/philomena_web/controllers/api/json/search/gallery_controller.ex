@@ -7,8 +7,8 @@ defmodule PhilomenaWeb.Api.Json.Search.GalleryController do
     case Galleries.query_galleries(conn.assigns.actor, params["q"], conn.assigns.pagination) do
       {:ok, galleries} ->
         conn
-        |> put_view(PhilomenaWeb.Api.Json.GalleryView)
-        |> render("index.json", galleries: galleries, total: galleries.total_entries)
+        |> put_view(PhilomenaWeb.Api.Json.GalleryJSON)
+        |> render(:index, galleries: galleries, total: galleries.total_entries)
 
       {:error, msg} ->
         conn

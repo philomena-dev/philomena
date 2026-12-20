@@ -16,13 +16,13 @@ defmodule PhilomenaWeb.Admin.ModNoteController do
              renderer,
              conn.assigns.scrivener
            ) do
-      render(conn, "index.html", title: "Admin - Mod Notes", mod_notes: mod_notes)
+      render(conn, :index, title: "Admin - Mod Notes", mod_notes: mod_notes)
     end
   end
 
   def new(conn, params) do
     with {:ok, changeset} <- ModNotes.new_mod_note(conn.assigns.actor, params) do
-      render(conn, "new.html", title: "New Mod Note", changeset: changeset)
+      render(conn, :new, title: "New Mod Note", changeset: changeset)
     end
   end
 
@@ -34,7 +34,7 @@ defmodule PhilomenaWeb.Admin.ModNoteController do
         |> redirect(to: ~p"/admin/mod_notes")
 
       {:error, %Ecto.Changeset{} = changeset} ->
-        render(conn, "new.html", changeset: changeset)
+        render(conn, :new, changeset: changeset)
 
       {:error, _} = error ->
         error
@@ -44,7 +44,7 @@ defmodule PhilomenaWeb.Admin.ModNoteController do
   def edit(conn, %{"id" => id}) do
     with {:ok, {mod_note, changeset}} <-
            ModNotes.edit_mod_note(conn.assigns.actor, id) do
-      render(conn, "edit.html",
+      render(conn, :edit,
         title: "Editing Mod Note",
         mod_note: mod_note,
         changeset: changeset
@@ -60,7 +60,7 @@ defmodule PhilomenaWeb.Admin.ModNoteController do
         |> redirect(to: ~p"/admin/mod_notes")
 
       {:error, %Ecto.Changeset{} = changeset} ->
-        render(conn, "edit.html", mod_note: changeset.data, changeset: changeset)
+        render(conn, :edit, mod_note: changeset.data, changeset: changeset)
 
       {:error, _} = error ->
         error

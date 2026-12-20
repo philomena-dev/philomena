@@ -8,7 +8,7 @@ defmodule PhilomenaWeb.Profile.DescriptionController do
   def edit(conn, %{"profile_id" => slug}) do
     with {:ok, %Ecto.Changeset{} = changeset} <-
            Users.edit_profile_description(conn.assigns.actor, slug) do
-      render(conn, "edit.html",
+      render(conn, :edit,
         title: "Editing Profile Description",
         changeset: changeset,
         user: changeset.data
@@ -24,7 +24,7 @@ defmodule PhilomenaWeb.Profile.DescriptionController do
         |> redirect(to: ~p"/profiles/#{user}")
 
       {:error, %Ecto.Changeset{} = changeset} ->
-        render(conn, "edit.html", changeset: changeset, user: changeset.data)
+        render(conn, :edit, changeset: changeset, user: changeset.data)
 
       {:error, _} = error ->
         error

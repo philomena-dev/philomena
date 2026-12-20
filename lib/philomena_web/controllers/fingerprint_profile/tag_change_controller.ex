@@ -17,8 +17,8 @@ defmodule PhilomenaWeb.FingerprintProfile.TagChangeController do
         path = ~p"/fingerprint_profiles/#{fingerprint}/tag_changes"
 
         conn
-        |> put_view(PhilomenaWeb.TagChangeView)
-        |> render("index.html",
+        |> put_view(PhilomenaWeb.TagChangeHTML)
+        |> render(:index,
           title: "Tag Changes for Fingerprint `#{fingerprint}'",
           path: path,
           pagination_route: fn query -> "#{path}?#{Plug.Conn.Query.encode(query)}" end,

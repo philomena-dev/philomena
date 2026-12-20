@@ -9,7 +9,7 @@ defmodule PhilomenaWeb.Admin.UserController do
   def index(conn, params) do
     case Users.query_users(conn.assigns.actor, query_param(params, "uq"), conn.assigns.pagination) do
       {:ok, users, changeset} ->
-        render(conn, "index.html",
+        render(conn, :index,
           title: "Admin - Users",
           layout_class: "layout--medium",
           users: users,
@@ -17,7 +17,7 @@ defmodule PhilomenaWeb.Admin.UserController do
         )
 
       {:error, %Ecto.Changeset{} = changeset} ->
-        render(conn, "index.html",
+        render(conn, :index,
           title: "Admin - Users",
           layout_class: "layout--medium",
           users: nil,
@@ -32,7 +32,7 @@ defmodule PhilomenaWeb.Admin.UserController do
   def edit(conn, %{"id" => slug}) do
     with {:ok, %AdminUserForm{} = form} <-
            Users.edit_user(conn.assigns.actor, slug) do
-      render(conn, "edit.html",
+      render(conn, :edit,
         title: "Editing User",
         user: form.changeset.data,
         changeset: form.changeset,
@@ -48,7 +48,7 @@ defmodule PhilomenaWeb.Admin.UserController do
       |> redirect(to: ~p"/profiles/#{user}")
     else
       {:error, %AdminUserForm{} = form} ->
-        render(conn, "edit.html",
+        render(conn, :edit,
           user: form.changeset.data,
           changeset: form.changeset,
           roles: form.roles

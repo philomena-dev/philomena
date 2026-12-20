@@ -1,0 +1,18 @@
+<table class="table">
+  <thead>
+    <tr>
+      <th>Resource</th>
+      <th>Rule</th>
+      <th>Reason</th>
+      <th>User</th>
+      <th class="hide-mobile">Opened</th>
+      <th>State</th>
+      <th>Options</th>
+    </tr>
+  </thead>
+  <tbody>
+    <%= for report <- @reports do %>
+      <.report report={report} conn={@conn} />
+    <% end %>
+  </tbody>
+</table>

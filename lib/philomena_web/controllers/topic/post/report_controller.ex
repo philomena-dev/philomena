@@ -2,7 +2,6 @@ defmodule PhilomenaWeb.Topic.Post.ReportController do
   use PhilomenaWeb, :controller
 
   alias PhilomenaWeb.ReportController
-  alias PhilomenaWeb.ReportView
   alias Philomena.Reports
 
   plug PhilomenaWeb.CaptchaPlug
@@ -19,8 +18,8 @@ defmodule PhilomenaWeb.Topic.Post.ReportController do
       action = ~p"/forums/#{topic.forum}/topics/#{topic}/posts/#{post}/reports"
 
       conn
-      |> put_view(ReportView)
-      |> render("new.html",
+      |> put_view(PhilomenaWeb.ReportHTML)
+      |> render(:new,
         subject: post,
         changeset: form.changeset,
         rules: form.rules,

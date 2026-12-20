@@ -8,7 +8,7 @@ defmodule PhilomenaWeb.Admin.User.ForceFilterController do
   def new(conn, %{"user_id" => slug}) do
     with {:ok, %Ecto.Changeset{} = changeset} <-
            Users.new_user_force_filter(conn.assigns.actor, slug) do
-      render(conn, "new.html",
+      render(conn, :new,
         title: "Forcing filter for user",
         user: changeset.data,
         changeset: changeset
@@ -24,7 +24,7 @@ defmodule PhilomenaWeb.Admin.User.ForceFilterController do
         |> redirect(to: ~p"/profiles/#{user}")
 
       {:error, %Ecto.Changeset{} = changeset} ->
-        render(conn, "new.html",
+        render(conn, :new,
           title: "Forcing filter for user",
           user: changeset.data,
           changeset: changeset

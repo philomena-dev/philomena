@@ -7,7 +7,7 @@ defmodule PhilomenaWeb.Api.Json.TagController do
   def show(conn, %{"id" => slug}) do
     case Tags.show_tag(conn.assigns.actor, slug) do
       {:ok, tag} ->
-        render(conn, "show.json", tag: tag)
+        render(conn, :show, tag: tag)
 
       {:error, :not_found} ->
         not_found(conn)

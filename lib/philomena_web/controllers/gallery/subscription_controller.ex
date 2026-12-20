@@ -8,10 +8,10 @@ defmodule PhilomenaWeb.Gallery.SubscriptionController do
   def create(conn, params) do
     case Galleries.create_gallery_subscription(conn.assigns.actor, params["gallery_id"]) do
       {:ok, gallery} ->
-        render(conn, "_subscription.html", gallery: gallery, watching: true, layout: false)
+        render(conn, :subscription, gallery: gallery, watching: true, layout: false)
 
       {:error, %Ecto.Changeset{}} ->
-        render(conn, "_error.html", layout: false)
+        render(conn, :error, layout: false)
 
       {:error, _} = error ->
         error
@@ -21,7 +21,7 @@ defmodule PhilomenaWeb.Gallery.SubscriptionController do
   def delete(conn, params) do
     with {:ok, gallery} <-
            Galleries.delete_gallery_subscription(conn.assigns.actor, params["gallery_id"]) do
-      render(conn, "_subscription.html", gallery: gallery, watching: false, layout: false)
+      render(conn, :subscription, gallery: gallery, watching: false, layout: false)
     end
   end
 end

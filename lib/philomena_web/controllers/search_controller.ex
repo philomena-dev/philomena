@@ -11,7 +11,7 @@ defmodule PhilomenaWeb.SearchController do
       {:ok, %{images: images, tags: tags}} ->
         interactions = Interactions.user_interactions(conn.assigns.actor, images)
 
-        render(conn, "index.html",
+        render(conn, :index,
           title: "Searching for #{params["q"]}",
           images: images,
           tags: TagInfoRenderer.render_tag_info(tags, conn),
@@ -22,7 +22,7 @@ defmodule PhilomenaWeb.SearchController do
         )
 
       {:error, msg} ->
-        render(conn, "index.html",
+        render(conn, :index,
           title: "Searching for #{params["q"]}",
           images: [],
           tags: [],

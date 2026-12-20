@@ -9,7 +9,7 @@ defmodule PhilomenaWeb.Tag.DetailController do
     with {:ok, detail} <- Tags.list_tag_details(conn.assigns.actor, params["tag_id"]) do
       render(
         conn,
-        "index.html",
+        :index,
         title: "Tag Usage for Tag `#{detail.tag.name}'",
         tag: detail.tag,
         filters_spoilering: detail.filters_spoilering,

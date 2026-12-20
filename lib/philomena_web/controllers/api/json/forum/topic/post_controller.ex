@@ -14,7 +14,7 @@ defmodule PhilomenaWeb.Api.Json.Forum.Topic.PostController do
            conn.assigns.pagination
          ) do
       {:ok, posts} ->
-        render(conn, "index.json", posts: posts.entries, total: posts.total_entries)
+        render(conn, :index, posts: posts.entries, total: posts.total_entries)
 
       {:error, reason} when reason in [:not_found, :unauthorized] ->
         not_found(conn)
@@ -23,7 +23,7 @@ defmodule PhilomenaWeb.Api.Json.Forum.Topic.PostController do
 
   def show(conn, %{"forum_id" => forum_id, "topic_id" => topic_id, "id" => id}) do
     case Posts.show_topic_post(conn.assigns.actor, forum_id, topic_id, id) do
-      {:ok, post} -> render(conn, "show.json", post: post)
+      {:ok, post} -> render(conn, :show, post: post)
       {:error, reason} when reason in [:not_found, :unauthorized] -> not_found(conn)
     end
   end

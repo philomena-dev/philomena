@@ -1,0 +1,2 @@
+<ImageHTML.index conn={@conn} tags={@tags} images={@images} header={"Images tagged #{@tag.name}"} scope={scope(@conn)} route={fn p -> ~p"/tags/#{@tag}?#{p}" end} />
+<SearchHTML.search conn={@conn} />

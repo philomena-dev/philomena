@@ -2,7 +2,6 @@ defmodule PhilomenaWeb.Conversation.MessageController do
   use PhilomenaWeb, :controller
 
   alias Philomena.Conversations
-  alias PhilomenaWeb.ConversationView
   alias PhilomenaWeb.MarkdownRenderer
 
   action_fallback PhilomenaWeb.FallbackController
@@ -41,8 +40,8 @@ defmodule PhilomenaWeb.Conversation.MessageController do
       messages = %{page.messages | entries: Enum.zip(page.messages.entries, rendered)}
 
       conn
-      |> put_view(ConversationView)
-      |> render("show.html",
+      |> put_view(PhilomenaWeb.ConversationHTML)
+      |> render(:show,
         title: "Showing Conversation",
         conversation: page.conversation,
         messages: messages,

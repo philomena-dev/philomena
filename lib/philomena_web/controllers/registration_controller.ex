@@ -12,7 +12,7 @@ defmodule PhilomenaWeb.RegistrationController do
 
   def new(conn, _params) do
     with {:ok, changeset} <- Users.new_registration(conn.assigns.actor, %User{}) do
-      render(conn, "new.html", changeset: changeset)
+      render(conn, :new, changeset: changeset)
     end
   end
 
@@ -35,7 +35,7 @@ defmodule PhilomenaWeb.RegistrationController do
         |> redirect(to: "/")
 
       {:error, %Ecto.Changeset{} = changeset} ->
-        render(conn, "new.html", changeset: changeset)
+        render(conn, :new, changeset: changeset)
 
       error ->
         error
@@ -47,7 +47,7 @@ defmodule PhilomenaWeb.RegistrationController do
 
     render(
       conn,
-      "edit.html",
+      :edit,
       title: "Account Settings",
       email_changeset: Users.change_user_email(user),
       password_changeset: Users.edit_password(user)

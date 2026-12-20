@@ -11,7 +11,7 @@ defmodule PhilomenaWeb.AvatarController do
   def edit(conn, _params) do
     with {:ok, %Ecto.Changeset{} = changeset} <-
            Users.edit_avatar(conn.assigns.actor) do
-      render(conn, "edit.html", title: "Editing Avatar", changeset: changeset)
+      render(conn, :edit, title: "Editing Avatar", changeset: changeset)
     end
   end
 
@@ -25,7 +25,7 @@ defmodule PhilomenaWeb.AvatarController do
         |> redirect(to: ~p"/avatar/edit")
 
       {:error, %Ecto.Changeset{} = changeset} ->
-        render(conn, "edit.html", changeset: changeset)
+        render(conn, :edit, changeset: changeset)
 
       {:error, _} = error ->
         error

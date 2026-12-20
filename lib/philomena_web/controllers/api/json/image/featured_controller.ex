@@ -11,8 +11,8 @@ defmodule PhilomenaWeb.Api.Json.Image.FeaturedController do
         interactions = Interactions.user_interactions(conn.assigns.actor, [image])
 
         conn
-        |> put_view(PhilomenaWeb.Api.Json.ImageView)
-        |> render("show.json", image: image, interactions: interactions)
+        |> put_view(PhilomenaWeb.Api.Json.ImageJSON)
+        |> render(:show, image: image, interactions: interactions)
 
       {:error, :not_found} ->
         not_found(conn)

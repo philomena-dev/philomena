@@ -13,7 +13,7 @@ defmodule PhilomenaWeb.Admin.ReportController do
            conn.assigns.pagination
          ) do
       {:ok, page, query_changeset} ->
-        render(conn, "index.html",
+        render(conn, :index,
           title: "Admin - Reports",
           layout_class: "layout--wide",
           reports: page.reports,
@@ -23,7 +23,7 @@ defmodule PhilomenaWeb.Admin.ReportController do
         )
 
       {:error, %Ecto.Changeset{} = changeset} ->
-        render(conn, "index.html",
+        render(conn, :index,
           title: "Admin - Reports",
           layout_class: "layout--wide",
           reports: nil,
@@ -41,7 +41,7 @@ defmodule PhilomenaWeb.Admin.ReportController do
     with {:ok, report} <- Reports.show_report(conn.assigns.actor, report_id) do
       body = MarkdownRenderer.render_one(%{body: report.reason}, conn)
 
-      render(conn, "show.html",
+      render(conn, :show,
         title: "Showing Report",
         report: report,
         body: body,

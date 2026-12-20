@@ -1,14 +1,13 @@
 defmodule PhilomenaWeb.Session.TotpController do
   use PhilomenaWeb, :controller
 
-  alias PhilomenaWeb.LayoutView
   alias PhilomenaWeb.UserAuth
   alias Philomena.Users
 
   def new(conn, _params) do
     changeset = Users.totp_changeset(conn.assigns.current_user)
 
-    render(conn, "new.html", layout: {LayoutView, "two_factor.html"}, changeset: changeset)
+    render(conn, :new, layout: {PhilomenaWeb.Layouts, "two_factor.html"}, changeset: changeset)
   end
 
   def create(conn, %{"user" => user_params} = params) when is_map(user_params) do

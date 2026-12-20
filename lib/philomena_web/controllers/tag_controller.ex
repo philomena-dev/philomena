@@ -12,11 +12,11 @@ defmodule PhilomenaWeb.TagController do
 
     case Tags.query_tags(conn.assigns.actor, %{query: params["tq"] || "*"}, pagination) do
       {:ok, tags, _changeset} ->
-        render(conn, "index.html", title: "Tags", tags: tags)
+        render(conn, :index, title: "Tags", tags: tags)
 
       {:error, %Ecto.Changeset{} = changeset} ->
         {message, _options} = Keyword.fetch!(changeset.errors, :query)
-        render(conn, "index.html", title: "Tags", tags: [], error: message)
+        render(conn, :index, title: "Tags", tags: [], error: message)
 
       error ->
         error
@@ -32,7 +32,7 @@ defmodule PhilomenaWeb.TagController do
 
         render(
           conn,
-          "show.html",
+          :show,
           tag: tag,
           tags: tags,
           ignored_tag_list: [tag.id],
@@ -59,7 +59,7 @@ defmodule PhilomenaWeb.TagController do
   def edit(conn, params) do
     with {:ok, {tag, changeset}} <-
            Tags.edit_tag(conn.assigns.actor, params["id"]) do
-      render(conn, "edit.html", title: "Editing Tag", tag: tag, changeset: changeset)
+      render(conn, :edit, title: "Editing Tag", tag: tag, changeset: changeset)
     end
   end
 
@@ -71,7 +71,7 @@ defmodule PhilomenaWeb.TagController do
         |> redirect(to: ~p"/tags/#{tag}")
 
       {:error, %Ecto.Changeset{} = changeset} ->
-        render(conn, "edit.html", tag: changeset.data, changeset: changeset)
+        render(conn, :edit, tag: changeset.data, changeset: changeset)
 
       {:error, _} = error ->
         error

@@ -8,10 +8,10 @@ defmodule PhilomenaWeb.Channel.SubscriptionController do
   def create(conn, params) do
     case Channels.create_channel_subscription(conn.assigns.actor, params["channel_id"]) do
       {:ok, channel} ->
-        render(conn, "_subscription.html", channel: channel, watching: true, layout: false)
+        render(conn, :subscription, channel: channel, watching: true, layout: false)
 
       {:error, %Ecto.Changeset{}} ->
-        render(conn, "_error.html", layout: false)
+        render(conn, :error, layout: false)
 
       {:error, _} = error ->
         error
@@ -21,7 +21,7 @@ defmodule PhilomenaWeb.Channel.SubscriptionController do
   def delete(conn, params) do
     with {:ok, channel} <-
            Channels.delete_channel_subscription(conn.assigns.actor, params["channel_id"]) do
-      render(conn, "_subscription.html", channel: channel, watching: false, layout: false)
+      render(conn, :subscription, channel: channel, watching: false, layout: false)
     end
   end
 end

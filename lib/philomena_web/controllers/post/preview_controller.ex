@@ -13,6 +13,6 @@ defmodule PhilomenaWeb.Post.PreviewController do
     post = %Post{user: user, body: body, anonymous: anonymous}
     rendered = MarkdownRenderer.render_one(post, conn)
 
-    render(conn, "create.html", layout: false, post: post, body: rendered)
+    render(conn, :create, layout: false, post: post, body: rendered)
   end
 end

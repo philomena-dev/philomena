@@ -8,7 +8,7 @@ defmodule PhilomenaWeb.Profile.IpHistoryController do
   def index(conn, %{"profile_id" => slug}) do
     with {:ok, history} <-
            Profiles.list_profile_ip_history(conn.assigns.actor, slug, conn.assigns.scrivener) do
-      render(conn, "index.html",
+      render(conn, :index,
         title: "IP History for `#{history.user.name}'",
         user: history.user,
         user_ips: history.user_ips,

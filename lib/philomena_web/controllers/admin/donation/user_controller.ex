@@ -8,7 +8,7 @@ defmodule PhilomenaWeb.Admin.Donation.UserController do
   def show(conn, %{"id" => slug}) do
     with {:ok, {user, changeset}} <-
            Donations.show_user_donations(conn.assigns.actor, slug) do
-      render(conn, "index.html",
+      render(conn, :index,
         title: "Donations for User `#{user.name}'",
         user: user,
         donations: user.donations,

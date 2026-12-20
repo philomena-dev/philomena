@@ -11,8 +11,8 @@ defmodule PhilomenaWeb.Api.Json.Search.PostController do
          ) do
       {:ok, posts} ->
         conn
-        |> put_view(PhilomenaWeb.Api.Json.Forum.Topic.PostView)
-        |> render("index.json", posts: posts, total: posts.total_entries)
+        |> put_view(PhilomenaWeb.Api.Json.Forum.Topic.PostJSON)
+        |> render(:index, posts: posts, total: posts.total_entries)
 
       {:error, msg} ->
         conn

@@ -8,7 +8,7 @@ defmodule PhilomenaWeb.ReportController do
 
   def index(conn, _params) do
     with {:ok, reports} <- Reports.list_user_reports(conn.assigns.actor, conn.assigns.scrivener) do
-      render(conn, "index.html", title: "My Reports", reports: reports)
+      render(conn, :index, title: "My Reports", reports: reports)
     end
   end
 
@@ -43,8 +43,8 @@ defmodule PhilomenaWeb.ReportController do
         # so Phoenix's default view - derived from the caller's name - does
         # not exist. Name the shared one explicitly.
         conn
-        |> put_view(PhilomenaWeb.ReportView)
-        |> render("new.html",
+        |> put_view(PhilomenaWeb.ReportHTML)
+        |> render(:new,
           subject: target,
           changeset: changeset,
           rules: rules,

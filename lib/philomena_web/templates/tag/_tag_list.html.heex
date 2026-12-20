@@ -1,5 +1,0 @@
-<div class="tag-list">
-  <%= for tag <- @tags do %>
-    {render(PhilomenaWeb.TagView, "_tag_with_count.html", tag: tag, conn: @conn)}
-  <% end %>
-</div>

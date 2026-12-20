@@ -7,7 +7,7 @@ defmodule PhilomenaWeb.Api.Json.ProfileController do
   def show(conn, %{"id" => id}) do
     case Users.show_profile(conn.assigns.actor, id) do
       {:ok, user} ->
-        render(conn, "show.json", user: user)
+        render(conn, :show, user: user)
 
       {:error, :not_found} ->
         not_found(conn)

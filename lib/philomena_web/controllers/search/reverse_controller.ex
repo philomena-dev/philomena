@@ -20,7 +20,7 @@ defmodule PhilomenaWeb.Search.ReverseController do
       {:ok, %SearchResult{} = result} ->
         interactions = Interactions.user_interactions(conn.assigns.actor, result.images)
 
-        render(conn, "index.html",
+        render(conn, :index,
           title: "Reverse Search",
           layout_class: "layout--wide",
           images: result.images,
@@ -29,7 +29,7 @@ defmodule PhilomenaWeb.Search.ReverseController do
         )
 
       {:error, changeset} ->
-        render(conn, "index.html",
+        render(conn, :index,
           title: "Reverse Search",
           layout_class: "layout--wide",
           images: nil,
@@ -41,7 +41,7 @@ defmodule PhilomenaWeb.Search.ReverseController do
   def create(conn, _params) do
     with {:ok, %SearchResult{} = result} <-
            DuplicateReports.create_reverse_search(conn.assigns.actor) do
-      render(conn, "index.html",
+      render(conn, :index,
         title: "Reverse Search",
         layout_class: "layout--wide",
         images: result.images,

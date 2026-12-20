@@ -20,10 +20,10 @@ defmodule PhilomenaWeb.PostController do
 
     posts = %{posts | entries: Enum.zip(rendered, posts.entries)}
 
-    render(conn, "index.html", title: "Posts", posts: posts)
+    render(conn, :index, title: "Posts", posts: posts)
   end
 
   defp render_index({:error, msg}, conn) do
-    render(conn, "index.html", title: "Posts", error: msg, posts: [])
+    render(conn, :index, title: "Posts", error: msg, posts: [])
   end
 end

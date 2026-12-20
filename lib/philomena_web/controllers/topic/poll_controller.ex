@@ -8,7 +8,7 @@ defmodule PhilomenaWeb.Topic.PollController do
   def edit(conn, %{"forum_id" => forum_slug, "topic_id" => topic_slug}) do
     with {:ok, %Ecto.Changeset{data: poll} = changeset} <-
            Polls.edit_poll(conn.assigns.actor, forum_slug, topic_slug) do
-      render(conn, "edit.html",
+      render(conn, :edit,
         title: "Editing Poll",
         forum: poll.topic.forum,
         topic: poll.topic,
@@ -26,7 +26,7 @@ defmodule PhilomenaWeb.Topic.PollController do
         |> redirect(to: ~p"/forums/#{poll.topic.forum}/topics/#{poll.topic}")
 
       {:error, %Ecto.Changeset{data: poll} = changeset} ->
-        render(conn, "edit.html",
+        render(conn, :edit,
           forum: poll.topic.forum,
           topic: poll.topic,
           poll: poll,

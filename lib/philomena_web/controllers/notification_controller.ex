@@ -8,7 +8,7 @@ defmodule PhilomenaWeb.NotificationController do
   def index(conn, _params) do
     with {:ok, notifications} <-
            Notifications.list_unread_notifications(conn.assigns.actor, page_size: 10) do
-      render(conn, "index.html", title: "Notification Area", notifications: notifications)
+      render(conn, :index, title: "Notification Area", notifications: notifications)
     end
   end
 end

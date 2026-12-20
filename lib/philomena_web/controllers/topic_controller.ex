@@ -30,7 +30,7 @@ defmodule PhilomenaWeb.TopicController do
       conn
       |> assign(:forum, page.forum)
       |> assign(:topic, page.topic)
-      |> render("show.html",
+      |> render(:show,
         title: "#{page.topic.title} - #{page.forum.name} - Forums",
         posts: posts,
         changeset: page.post_changeset,
@@ -46,7 +46,7 @@ defmodule PhilomenaWeb.TopicController do
     with {:ok, {forum, changeset}} <- Topics.new_topic(conn.assigns.actor, forum_id) do
       conn
       |> assign(:forum, forum)
-      |> render("new.html", title: "New Topic", changeset: changeset)
+      |> render(:new, title: "New Topic", changeset: changeset)
     end
   end
 
@@ -60,7 +60,7 @@ defmodule PhilomenaWeb.TopicController do
       {:error, %Forum{} = forum, changeset} ->
         conn
         |> assign(:forum, forum)
-        |> render("new.html", changeset: changeset)
+        |> render(:new, changeset: changeset)
 
       {:error, :rate_limited} ->
         RateLimitedResponse.call(conn, "You may only make a new topic once every 5 minutes.")

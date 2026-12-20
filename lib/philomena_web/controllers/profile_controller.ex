@@ -47,7 +47,7 @@ defmodule PhilomenaWeb.ProfileController do
           title: "#{user.name}'s profile"
         ] ++ admin_assigns(conn, user)
 
-      render(conn, "show.html", assigns)
+      render(conn, :show, assigns)
     end
   end
 

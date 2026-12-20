@@ -11,8 +11,8 @@ defmodule PhilomenaWeb.Image.UploaderController do
         changeset = Images.change_image(image)
 
         conn
-        |> put_view(PhilomenaWeb.ImageView)
-        |> render("_uploader.html", layout: false, image: image, changeset: changeset)
+        |> put_view(PhilomenaWeb.ImageHTML)
+        |> render(:uploader, layout: false, image: image, changeset: changeset)
 
       {:error, %Ecto.Changeset{}} ->
         update_failed(conn)

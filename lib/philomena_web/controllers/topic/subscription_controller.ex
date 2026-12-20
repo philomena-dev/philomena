@@ -12,7 +12,7 @@ defmodule PhilomenaWeb.Topic.SubscriptionController do
            params["topic_id"]
          ) do
       {:ok, {forum, topic}} ->
-        render(conn, "_subscription.html",
+        render(conn, :subscription,
           forum: forum,
           topic: topic,
           watching: true,
@@ -20,7 +20,7 @@ defmodule PhilomenaWeb.Topic.SubscriptionController do
         )
 
       {:error, %Ecto.Changeset{}} ->
-        render(conn, "_error.html", layout: false)
+        render(conn, :error, layout: false)
 
       {:error, _} = error ->
         error
@@ -34,7 +34,7 @@ defmodule PhilomenaWeb.Topic.SubscriptionController do
              params["forum_id"],
              params["topic_id"]
            ) do
-      render(conn, "_subscription.html",
+      render(conn, :subscription,
         forum: forum,
         topic: topic,
         watching: false,

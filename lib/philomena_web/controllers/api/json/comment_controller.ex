@@ -7,7 +7,7 @@ defmodule PhilomenaWeb.Api.Json.CommentController do
   def show(conn, %{"id" => id}) do
     case Comments.show_comment(conn.assigns.actor, id) do
       {:ok, comment} ->
-        render(conn, "show.json", comment: comment)
+        render(conn, :show, comment: comment)
 
       {:error, :not_found} ->
         not_found(conn)

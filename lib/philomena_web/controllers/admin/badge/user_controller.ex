@@ -8,7 +8,7 @@ defmodule PhilomenaWeb.Admin.Badge.UserController do
   def index(conn, %{"badge_id" => id}) do
     with {:ok, {badge, users}} <-
            Badges.list_badge_users(conn.assigns.actor, id, conn.assigns.scrivener) do
-      render(conn, "index.html",
+      render(conn, :index,
         title: "Users with badge #{badge.title}",
         badge: badge,
         users: users

@@ -18,7 +18,7 @@ defmodule PhilomenaWeb.DnpEntryController do
 
     dnp_entries = %{listing.dnp_entries | entries: Enum.zip(bodies, listing.dnp_entries.entries)}
 
-    render(conn, "index.html",
+    render(conn, :index,
       title: "Do-Not-Post List",
       layout_class: "layout--medium",
       dnp_entries: dnp_entries,
@@ -52,14 +52,14 @@ defmodule PhilomenaWeb.DnpEntryController do
 
       assigns = if is_nil(mod_notes), do: assigns, else: [{:mod_notes, mod_notes} | assigns]
 
-      render(conn, "show.html", assigns)
+      render(conn, :show, assigns)
     end
   end
 
   def new(conn, params) do
     with {:ok, %DnpEntryForm{changeset: changeset, selectable_tags: selectable_tags}} <-
            DnpEntries.new_dnp_entry(conn.assigns.actor, params) do
-      render(conn, "new.html",
+      render(conn, :new,
         title: "New DNP Listing",
         changeset: changeset,
         selectable_tags: selectable_tags
@@ -75,7 +75,7 @@ defmodule PhilomenaWeb.DnpEntryController do
         |> redirect(to: ~p"/dnp/#{dnp_entry}")
 
       {:error, %DnpEntryForm{changeset: changeset, selectable_tags: selectable_tags}} ->
-        render(conn, "new.html", changeset: changeset, selectable_tags: selectable_tags)
+        render(conn, :new, changeset: changeset, selectable_tags: selectable_tags)
 
       {:error, _} = error ->
         error
@@ -90,7 +90,7 @@ defmodule PhilomenaWeb.DnpEntryController do
             selectable_tags: selectable_tags
           }} <-
            DnpEntries.edit_dnp_entry(conn.assigns.actor, id) do
-      render(conn, "edit.html",
+      render(conn, :edit,
         title: "Editing DNP Listing",
         dnp_entry: dnp_entry,
         changeset: changeset,
@@ -112,7 +112,7 @@ defmodule PhilomenaWeb.DnpEntryController do
          changeset: changeset,
          selectable_tags: selectable_tags
        }} ->
-        render(conn, "edit.html",
+        render(conn, :edit,
           dnp_entry: dnp_entry,
           changeset: changeset,
           selectable_tags: selectable_tags

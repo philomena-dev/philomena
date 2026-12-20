@@ -35,7 +35,7 @@ defmodule PhilomenaWeb.Topic.PostController do
   def edit(conn, %{"forum_id" => forum_id, "topic_id" => topic_id, "id" => id}) do
     with {:ok, changeset} <-
            Posts.edit_post(conn.assigns.actor, forum_id, topic_id, id) do
-      render(conn, "edit.html", title: "Editing Post", post: changeset.data, changeset: changeset)
+      render(conn, :edit, title: "Editing Post", post: changeset.data, changeset: changeset)
     end
   end
 
@@ -51,7 +51,7 @@ defmodule PhilomenaWeb.Topic.PostController do
         )
 
       {:error, %Ecto.Changeset{} = changeset} ->
-        render(conn, "edit.html", post: changeset.data, changeset: changeset)
+        render(conn, :edit, post: changeset.data, changeset: changeset)
 
       error ->
         error

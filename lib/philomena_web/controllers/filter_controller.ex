@@ -8,17 +8,17 @@ defmodule PhilomenaWeb.FilterController do
   def index(conn, %{"fq" => fq}) do
     case Filters.query_filters(conn.assigns.actor, fq, conn.assigns.pagination) do
       {:ok, filters} ->
-        render(conn, "index.html", title: "Filters", filters: filters)
+        render(conn, :index, title: "Filters", filters: filters)
 
       {:error, msg} ->
-        render(conn, "index.html", title: "Filters", error: msg, filters: [])
+        render(conn, :index, title: "Filters", error: msg, filters: [])
     end
   end
 
   def index(conn, _params) do
     with {:ok, {my_filters, system_filters}} <-
            Filters.list_filters(conn.assigns.actor, conn.assigns.scrivener) do
-      render(conn, "index.html",
+      render(conn, :index,
         title: "Filters",
         my_filters: my_filters,
         system_filters: system_filters
@@ -28,7 +28,7 @@ defmodule PhilomenaWeb.FilterController do
 
   def show(conn, %{"id" => id}) do
     with {:ok, page} <- Filters.show_filter_page(conn.assigns.actor, id) do
-      render(conn, "show.html",
+      render(conn, :show,
         title: "Showing Filter",
         filter: page.filter,
         spoilered_tags: page.spoilered_tags,
@@ -39,7 +39,7 @@ defmodule PhilomenaWeb.FilterController do
 
   def new(conn, params) do
     with {:ok, changeset} <- Filters.new_filter(conn.assigns.actor, params["based_on"]) do
-      render(conn, "new.html", title: "New Filter", changeset: changeset)
+      render(conn, :new, title: "New Filter", changeset: changeset)
     end
   end
 
@@ -51,7 +51,7 @@ defmodule PhilomenaWeb.FilterController do
         |> redirect(to: ~p"/filters/#{filter}")
 
       {:error, %Ecto.Changeset{} = changeset} ->
-        render(conn, "new.html", changeset: changeset)
+        render(conn, :new, changeset: changeset)
 
       error ->
         error
@@ -60,7 +60,7 @@ defmodule PhilomenaWeb.FilterController do
 
   def edit(conn, %{"id" => id}) do
     with {:ok, {filter, changeset}} <- Filters.edit_filter(conn.assigns.actor, id) do
-      render(conn, "edit.html", title: "Editing Filter", filter: filter, changeset: changeset)
+      render(conn, :edit, title: "Editing Filter", filter: filter, changeset: changeset)
     end
   end
 
@@ -72,7 +72,7 @@ defmodule PhilomenaWeb.FilterController do
         |> redirect(to: ~p"/filters/#{filter}")
 
       {:error, %Ecto.Changeset{} = changeset} ->
-        render(conn, "edit.html", filter: changeset.data, changeset: changeset)
+        render(conn, :edit, filter: changeset.data, changeset: changeset)
 
       error ->
         error

@@ -7,8 +7,8 @@ defmodule PhilomenaWeb.Api.Json.Search.FilterController do
     case Filters.query_filters(conn.assigns.actor, params["q"], conn.assigns.pagination) do
       {:ok, filters} ->
         conn
-        |> put_view(PhilomenaWeb.Api.Json.FilterView)
-        |> render("index.json", filters: filters, total: filters.total_entries)
+        |> put_view(PhilomenaWeb.Api.Json.FilterJSON)
+        |> render(:index, filters: filters, total: filters.total_entries)
 
       {:error, msg} ->
         conn

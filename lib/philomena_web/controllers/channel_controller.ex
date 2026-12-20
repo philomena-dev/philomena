@@ -10,7 +10,7 @@ defmodule PhilomenaWeb.ChannelController do
 
     case Channels.list_channels(conn.assigns.actor, show_nsfw?, params, conn.assigns.scrivener) do
       {:ok, channels, subscriptions, changeset} ->
-        render(conn, "index.html",
+        render(conn, :index,
           title: "Livestreams",
           layout_class: "layout--wide",
           channels: channels,
@@ -19,7 +19,7 @@ defmodule PhilomenaWeb.ChannelController do
         )
 
       {:error, %Ecto.Changeset{} = changeset} ->
-        render(conn, "index.html",
+        render(conn, :index,
           title: "Livestreams",
           layout_class: "layout--wide",
           channels: nil,
@@ -37,7 +37,7 @@ defmodule PhilomenaWeb.ChannelController do
 
   def new(conn, _params) do
     with {:ok, changeset} <- Channels.new_channel(conn.assigns.actor) do
-      render(conn, "new.html", title: "New Channel", changeset: changeset)
+      render(conn, :new, title: "New Channel", changeset: changeset)
     end
   end
 
@@ -49,7 +49,7 @@ defmodule PhilomenaWeb.ChannelController do
         |> redirect(to: ~p"/channels")
 
       {:error, %Ecto.Changeset{} = changeset} ->
-        render(conn, "new.html", changeset: changeset)
+        render(conn, :new, changeset: changeset)
 
       {:error, _} = error ->
         error
@@ -59,7 +59,7 @@ defmodule PhilomenaWeb.ChannelController do
   def edit(conn, params) do
     with {:ok, {channel, changeset}} <-
            Channels.edit_channel(conn.assigns.actor, params["id"]) do
-      render(conn, "edit.html", title: "Editing Channel", channel: channel, changeset: changeset)
+      render(conn, :edit, title: "Editing Channel", channel: channel, changeset: changeset)
     end
   end
 
@@ -71,7 +71,7 @@ defmodule PhilomenaWeb.ChannelController do
         |> redirect(to: ~p"/channels")
 
       {:error, %Ecto.Changeset{} = changeset} ->
-        render(conn, "edit.html", channel: changeset.data, changeset: changeset)
+        render(conn, :edit, channel: changeset.data, changeset: changeset)
 
       {:error, _} = error ->
         error

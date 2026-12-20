@@ -14,7 +14,7 @@ defmodule PhilomenaWeb.CommissionController do
            ) do
       conn
       |> assign(:current_user, directory.current_user)
-      |> render("index.html",
+      |> render(:index,
         title: "Commissions",
         commissions: directory.commissions,
         changeset: directory.changeset,

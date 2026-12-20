@@ -8,13 +8,13 @@ defmodule PhilomenaWeb.Admin.SiteNoticeController do
   def index(conn, _params) do
     with {:ok, site_notices} <-
            SiteNotices.list_site_notices(conn.assigns.actor, conn.assigns.scrivener) do
-      render(conn, "index.html", title: "Admin - Site Notices", admin_site_notices: site_notices)
+      render(conn, :index, title: "Admin - Site Notices", admin_site_notices: site_notices)
     end
   end
 
   def new(conn, _params) do
     with {:ok, changeset} <- SiteNotices.new_site_notice(conn.assigns.actor) do
-      render(conn, "new.html", title: "New Site Notice", changeset: changeset)
+      render(conn, :new, title: "New Site Notice", changeset: changeset)
     end
   end
 
@@ -26,7 +26,7 @@ defmodule PhilomenaWeb.Admin.SiteNoticeController do
         |> redirect(to: ~p"/admin/site_notices")
 
       {:error, %Ecto.Changeset{} = changeset} ->
-        render(conn, "new.html", changeset: changeset)
+        render(conn, :new, changeset: changeset)
 
       {:error, reason} = error when reason in [:ban, :unauthorized] ->
         error
@@ -36,7 +36,7 @@ defmodule PhilomenaWeb.Admin.SiteNoticeController do
   def edit(conn, params) do
     with {:ok, {site_notice, changeset}} <-
            SiteNotices.edit_site_notice(conn.assigns.actor, params["id"]) do
-      render(conn, "edit.html",
+      render(conn, :edit,
         title: "Editing Site Notices",
         site_notice: site_notice,
         changeset: changeset
@@ -52,7 +52,7 @@ defmodule PhilomenaWeb.Admin.SiteNoticeController do
         |> redirect(to: ~p"/admin/site_notices")
 
       {:error, %Ecto.Changeset{} = changeset} ->
-        render(conn, "edit.html", site_notice: changeset.data, changeset: changeset)
+        render(conn, :edit, site_notice: changeset.data, changeset: changeset)
 
       {:error, _} = error ->
         error

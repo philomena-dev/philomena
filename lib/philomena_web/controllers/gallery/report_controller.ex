@@ -2,7 +2,6 @@ defmodule PhilomenaWeb.Gallery.ReportController do
   use PhilomenaWeb, :controller
 
   alias PhilomenaWeb.ReportController
-  alias PhilomenaWeb.ReportView
   alias Philomena.Reports
 
   plug PhilomenaWeb.CaptchaPlug
@@ -16,8 +15,8 @@ defmodule PhilomenaWeb.Gallery.ReportController do
       action = ~p"/galleries/#{gallery}/reports"
 
       conn
-      |> put_view(ReportView)
-      |> render("new.html",
+      |> put_view(PhilomenaWeb.ReportHTML)
+      |> render(:new,
         title: "Reporting Gallery",
         subject: gallery,
         changeset: form.changeset,

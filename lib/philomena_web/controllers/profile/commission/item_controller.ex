@@ -8,7 +8,7 @@ defmodule PhilomenaWeb.Profile.Commission.ItemController do
   def new(conn, %{"profile_id" => slug}) do
     with {:ok, %Ecto.Changeset{data: item} = changeset} <-
            Commissions.new_item(conn.assigns.actor, slug) do
-      render(conn, "new.html",
+      render(conn, :new,
         title: "New Commission Item",
         user: item.commission.user,
         commission: item.commission,
@@ -25,7 +25,7 @@ defmodule PhilomenaWeb.Profile.Commission.ItemController do
         |> redirect(to: ~p"/profiles/#{item.commission.user}/commission")
 
       {:error, %Ecto.Changeset{data: item} = changeset} ->
-        render(conn, "new.html",
+        render(conn, :new,
           user: item.commission.user,
           commission: item.commission,
           changeset: changeset
@@ -39,7 +39,7 @@ defmodule PhilomenaWeb.Profile.Commission.ItemController do
   def edit(conn, %{"profile_id" => slug, "id" => id}) do
     with {:ok, %Ecto.Changeset{data: item} = changeset} <-
            Commissions.edit_item(conn.assigns.actor, slug, id) do
-      render(conn, "edit.html",
+      render(conn, :edit,
         title: "Editing Commission Item",
         user: item.commission.user,
         commission: item.commission,
@@ -57,7 +57,7 @@ defmodule PhilomenaWeb.Profile.Commission.ItemController do
         |> redirect(to: ~p"/profiles/#{item.commission.user}/commission")
 
       {:error, %Ecto.Changeset{data: item} = changeset} ->
-        render(conn, "edit.html",
+        render(conn, :edit,
           user: item.commission.user,
           commission: item.commission,
           item: item,

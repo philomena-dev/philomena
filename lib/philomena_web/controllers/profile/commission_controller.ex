@@ -39,7 +39,7 @@ defmodule PhilomenaWeb.Profile.CommissionController do
 
       items = Enum.zip([item_descriptions, item_add_ons, commission.items])
 
-      render(conn, "show.html",
+      render(conn, :show,
         title: "Showing Commission",
         user: commission.user,
         rendered: rendered,
@@ -53,7 +53,7 @@ defmodule PhilomenaWeb.Profile.CommissionController do
   def new(conn, %{"profile_id" => slug}) do
     case Commissions.new_commission(conn.assigns.actor, slug) do
       {:ok, %Ecto.Changeset{data: commission} = changeset} ->
-        render(conn, "new.html",
+        render(conn, :new,
           title: "New Commission",
           user: commission.user,
           changeset: changeset
@@ -75,7 +75,7 @@ defmodule PhilomenaWeb.Profile.CommissionController do
         |> redirect(to: ~p"/profiles/#{user}/commission")
 
       {:error, %Ecto.Changeset{data: commission} = changeset} ->
-        render(conn, "new.html", user: commission.user, changeset: changeset)
+        render(conn, :new, user: commission.user, changeset: changeset)
 
       {:error, :no_verified_links} ->
         require_verified_link(conn)
@@ -88,7 +88,7 @@ defmodule PhilomenaWeb.Profile.CommissionController do
   def edit(conn, %{"profile_id" => slug}) do
     case Commissions.edit_commission(conn.assigns.actor, slug) do
       {:ok, %Ecto.Changeset{data: commission} = changeset} ->
-        render(conn, "edit.html",
+        render(conn, :edit,
           title: "Editing Commission",
           user: commission.user,
           changeset: changeset
@@ -107,7 +107,7 @@ defmodule PhilomenaWeb.Profile.CommissionController do
         |> redirect(to: ~p"/profiles/#{user}/commission")
 
       {:error, %Ecto.Changeset{data: commission} = changeset} ->
-        render(conn, "edit.html", user: commission.user, changeset: changeset)
+        render(conn, :edit, user: commission.user, changeset: changeset)
 
       error ->
         error

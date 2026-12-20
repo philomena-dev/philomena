@@ -20,8 +20,8 @@ defmodule PhilomenaWeb.Image.TagController do
         changeset = Images.change_image(image)
 
         conn
-        |> put_view(PhilomenaWeb.ImageView)
-        |> render("_tags.html",
+        |> put_view(PhilomenaWeb.ImageHTML)
+        |> render(:tags,
           layout: false,
           tag_change_count: tag_change_count,
           tag_change_tag_count: tag_change_tag_count,
@@ -31,8 +31,8 @@ defmodule PhilomenaWeb.Image.TagController do
 
       {:error, %Ecto.Changeset{} = changeset} ->
         conn
-        |> put_view(PhilomenaWeb.ImageView)
-        |> render("_tags.html",
+        |> put_view(PhilomenaWeb.ImageHTML)
+        |> render(:tags,
           layout: false,
           tag_change_count: 0,
           tag_change_tag_count: 0,

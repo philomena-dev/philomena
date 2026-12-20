@@ -17,8 +17,8 @@ defmodule PhilomenaWeb.Profile.TagChangeController do
         path = ~p"/profiles/#{user}/tag_changes"
 
         conn
-        |> put_view(PhilomenaWeb.TagChangeView)
-        |> render("index.html",
+        |> put_view(PhilomenaWeb.TagChangeHTML)
+        |> render(:index,
           title: "Tag Changes for User `#{user.name}'",
           path: path,
           pagination_route: fn query -> "#{path}?#{Plug.Conn.Query.encode(query)}" end,

@@ -11,7 +11,7 @@ defmodule PhilomenaWeb.Image.TagLockController do
              preload: :locked_tags
            ) do
       changeset = Images.change_image(image)
-      render(conn, "show.html", title: "Locking image tags", image: image, changeset: changeset)
+      render(conn, :show, title: "Locking image tags", image: image, changeset: changeset)
     end
   end
 

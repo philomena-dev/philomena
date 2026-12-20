@@ -14,8 +14,8 @@ defmodule PhilomenaWeb.Admin.Batch.TagController do
         conn
         |> put_status(:bad_request)
         |> put_format(:json)
-        |> put_view(PhilomenaWeb.Api.Json.ImageView)
-        |> render("error.json", changeset: changeset)
+        |> put_view(PhilomenaWeb.Api.Json.ImageJSON)
+        |> render(:error, changeset: changeset)
 
       error ->
         error

@@ -18,8 +18,8 @@ defmodule PhilomenaWeb.Image.SourceController do
           |> Images.change_image()
 
         conn
-        |> put_view(PhilomenaWeb.ImageView)
-        |> render("_source.html",
+        |> put_view(PhilomenaWeb.ImageHTML)
+        |> render(:source,
           layout: false,
           source_change_count: count,
           image: image,
@@ -28,8 +28,8 @@ defmodule PhilomenaWeb.Image.SourceController do
 
       {:error, %Ecto.Changeset{} = changeset} ->
         conn
-        |> put_view(PhilomenaWeb.ImageView)
-        |> render("_source.html",
+        |> put_view(PhilomenaWeb.ImageHTML)
+        |> render(:source,
           layout: false,
           source_change_count: 0,
           image: changeset.data,

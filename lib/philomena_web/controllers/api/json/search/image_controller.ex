@@ -15,8 +15,8 @@ defmodule PhilomenaWeb.Api.Json.Search.ImageController do
         interactions = Interactions.user_interactions(conn.assigns.actor, images)
 
         conn
-        |> put_view(PhilomenaWeb.Api.Json.ImageView)
-        |> render("index.json",
+        |> put_view(PhilomenaWeb.Api.Json.ImageJSON)
+        |> render(:index,
           images: images,
           total: images.total_entries,
           interactions: interactions

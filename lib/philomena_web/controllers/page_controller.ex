@@ -8,7 +8,7 @@ defmodule PhilomenaWeb.PageController do
 
   def index(conn, _params) do
     with {:ok, static_pages} <- StaticPages.list_pages(conn.assigns.actor) do
-      render(conn, "index.html", title: "Pages", static_pages: static_pages)
+      render(conn, :index, title: "Pages", static_pages: static_pages)
     end
   end
 
@@ -16,7 +16,7 @@ defmodule PhilomenaWeb.PageController do
     with {:ok, static_page} <- StaticPages.show_page(conn.assigns.actor, slug) do
       rendered = MarkdownRenderer.render_unsafe(static_page.body, conn)
 
-      render(conn, "show.html",
+      render(conn, :show,
         title: static_page.title,
         static_page: static_page,
         rendered: rendered
@@ -26,7 +26,7 @@ defmodule PhilomenaWeb.PageController do
 
   def new(conn, _params) do
     with {:ok, changeset} <- StaticPages.new_page(conn.assigns.actor) do
-      render(conn, "new.html", title: "New Page", changeset: changeset)
+      render(conn, :new, title: "New Page", changeset: changeset)
     end
   end
 
@@ -38,7 +38,7 @@ defmodule PhilomenaWeb.PageController do
         |> redirect(to: ~p"/pages/#{static_page}")
 
       {:error, %Ecto.Changeset{} = changeset} ->
-        render(conn, "new.html", changeset: changeset)
+        render(conn, :new, changeset: changeset)
 
       error ->
         error
@@ -48,7 +48,7 @@ defmodule PhilomenaWeb.PageController do
   def edit(conn, %{"id" => slug}) do
     with {:ok, {static_page, changeset}} <-
            StaticPages.edit_page(conn.assigns.actor, slug) do
-      render(conn, "edit.html",
+      render(conn, :edit,
         title: "Editing Page",
         static_page: static_page,
         changeset: changeset
@@ -64,7 +64,7 @@ defmodule PhilomenaWeb.PageController do
         |> redirect(to: ~p"/pages/#{static_page}")
 
       {:error, %Ecto.Changeset{} = changeset} ->
-        render(conn, "edit.html", static_page: changeset.data, changeset: changeset)
+        render(conn, :edit, static_page: changeset.data, changeset: changeset)
 
       error ->
         error

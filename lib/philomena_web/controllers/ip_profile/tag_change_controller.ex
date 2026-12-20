@@ -13,8 +13,8 @@ defmodule PhilomenaWeb.IpProfile.TagChangeController do
         path = ~p"/ip_profiles/#{ip}/tag_changes"
 
         conn
-        |> put_view(PhilomenaWeb.TagChangeView)
-        |> render("index.html",
+        |> put_view(PhilomenaWeb.TagChangeHTML)
+        |> render(:index,
           title: "Tag Changes for IP `#{ip}'",
           path: path,
           pagination_route: fn query -> "#{path}?#{Plug.Conn.Query.encode(query)}" end,

@@ -7,7 +7,7 @@ defmodule PhilomenaWeb.Admin.Badge.ImageController do
 
   def edit(conn, %{"badge_id" => id}) do
     with {:ok, {badge, changeset}} <- Badges.edit_badge(conn.assigns.actor, id) do
-      render(conn, "edit.html", title: "Editing Badge", badge: badge, changeset: changeset)
+      render(conn, :edit, title: "Editing Badge", badge: badge, changeset: changeset)
     end
   end
 
@@ -21,7 +21,7 @@ defmodule PhilomenaWeb.Admin.Badge.ImageController do
         |> redirect(to: ~p"/admin/badges")
 
       {:error, %Ecto.Changeset{} = changeset} ->
-        render(conn, "edit.html", badge: changeset.data, changeset: changeset)
+        render(conn, :edit, badge: changeset.data, changeset: changeset)
 
       error ->
         error

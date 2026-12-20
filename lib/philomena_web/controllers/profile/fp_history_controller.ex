@@ -12,7 +12,7 @@ defmodule PhilomenaWeb.Profile.FpHistoryController do
              slug,
              conn.assigns.scrivener
            ) do
-      render(conn, "index.html",
+      render(conn, :index,
         title: "Fingerprint History for `#{history.user.name}'",
         user: history.user,
         user_fingerprints: history.user_fingerprints,

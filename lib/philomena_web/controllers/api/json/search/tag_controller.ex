@@ -11,8 +11,8 @@ defmodule PhilomenaWeb.Api.Json.Search.TagController do
          ) do
       {:ok, tags, _changeset} ->
         conn
-        |> put_view(PhilomenaWeb.Api.Json.TagView)
-        |> render("index.json", tags: tags, total: tags.total_entries)
+        |> put_view(PhilomenaWeb.Api.Json.TagJSON)
+        |> render(:index, tags: tags, total: tags.total_entries)
 
       {:error, %Ecto.Changeset{} = changeset} ->
         {message, _options} = Keyword.fetch!(changeset.errors, :query)

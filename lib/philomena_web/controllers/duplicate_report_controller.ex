@@ -15,7 +15,7 @@ defmodule PhilomenaWeb.DuplicateReportController do
            ) do
       duplicate_reports = DuplicateReportRenderer.render(duplicate_reports, conn)
 
-      render(conn, "index.html",
+      render(conn, :index,
         title: "Duplicate Reports",
         duplicate_reports: duplicate_reports,
         changeset: changeset,
