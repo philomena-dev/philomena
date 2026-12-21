@@ -1,12 +1,10 @@
 defmodule PhilomenaWeb.Admin.ApprovalHTML do
   use PhilomenaWeb, :html
 
+  alias PhilomenaWeb.ImageHTML
   alias PhilomenaWeb.PaginationHTML
-  def truncated_ip_link(ip), do: PhilomenaWeb.Admin.ReportHTML.truncated_ip_link(ip)
 
-  def image_thumb(conn, image) do
-    PhilomenaWeb.ImageHTML.image_container(%{image: image, size: :thumb_tiny, conn: conn})
-  end
+  def truncated_ip_link(ip), do: PhilomenaWeb.Admin.ReportHTML.truncated_ip_link(ip)
 
   def class_for_image(%{processed: false}), do: "block--warning"
   def class_for_image(%{thumbnails_generated: false}), do: "block--warning"
