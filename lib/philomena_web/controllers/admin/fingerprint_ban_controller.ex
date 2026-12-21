@@ -8,7 +8,7 @@ defmodule PhilomenaWeb.Admin.FingerprintBanController do
   def index(conn, params) do
     case Bans.list_fingerprint_bans(conn.assigns.actor, params, conn.assigns.scrivener) do
       {:ok, fingerprint_bans, changeset} ->
-        render(conn, "index.html",
+        render(conn, :index,
           title: "Admin - Fingerprint Bans",
           layout_class: "layout--wide",
           fingerprint_bans: fingerprint_bans,
@@ -16,7 +16,7 @@ defmodule PhilomenaWeb.Admin.FingerprintBanController do
         )
 
       {:error, %Ecto.Changeset{} = changeset} ->
-        render(conn, "index.html",
+        render(conn, :index,
           title: "Admin - Fingerprint Bans",
           layout_class: "layout--wide",
           fingerprint_bans: nil,
@@ -31,7 +31,7 @@ defmodule PhilomenaWeb.Admin.FingerprintBanController do
   def new(conn, params) do
     with {:ok, changeset} <-
            Bans.new_fingerprint_ban(conn.assigns.actor, params["fingerprint"]) do
-      render(conn, "new.html", title: "New Fingerprint Ban", changeset: changeset)
+      render(conn, :new, title: "New Fingerprint Ban", changeset: changeset)
     end
   end
 
@@ -43,7 +43,7 @@ defmodule PhilomenaWeb.Admin.FingerprintBanController do
         |> redirect(to: ~p"/admin/fingerprint_bans")
 
       {:error, %Ecto.Changeset{} = changeset} ->
-        render(conn, "new.html", changeset: changeset)
+        render(conn, :new, changeset: changeset)
 
       error ->
         error
@@ -53,7 +53,7 @@ defmodule PhilomenaWeb.Admin.FingerprintBanController do
   def edit(conn, params) do
     with {:ok, {fingerprint_ban, changeset}} <-
            Bans.edit_fingerprint_ban(conn.assigns.actor, params["id"]) do
-      render(conn, "edit.html",
+      render(conn, :edit,
         title: "Editing Fingerprint Ban",
         fingerprint_ban: fingerprint_ban,
         changeset: changeset
@@ -69,7 +69,7 @@ defmodule PhilomenaWeb.Admin.FingerprintBanController do
         |> redirect(to: ~p"/admin/fingerprint_bans")
 
       {:error, %Ecto.Changeset{} = changeset} ->
-        render(conn, "edit.html", fingerprint_ban: changeset.data, changeset: changeset)
+        render(conn, :edit, fingerprint_ban: changeset.data, changeset: changeset)
 
       error ->
         error

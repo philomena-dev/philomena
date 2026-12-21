@@ -8,7 +8,7 @@ defmodule PhilomenaWeb.Admin.SubnetBanController do
   def index(conn, params) do
     case Bans.list_subnet_bans(conn.assigns.actor, params, conn.assigns.scrivener) do
       {:ok, subnet_bans, changeset} ->
-        render(conn, "index.html",
+        render(conn, :index,
           title: "Admin - Subnet Bans",
           layout_class: "layout--wide",
           subnet_bans: subnet_bans,
@@ -16,7 +16,7 @@ defmodule PhilomenaWeb.Admin.SubnetBanController do
         )
 
       {:error, %Ecto.Changeset{} = changeset} ->
-        render(conn, "index.html",
+        render(conn, :index,
           title: "Admin - Subnet Bans",
           layout_class: "layout--wide",
           subnet_bans: nil,
@@ -39,7 +39,7 @@ defmodule PhilomenaWeb.Admin.SubnetBanController do
   end
 
   defp render_new(conn, changeset) do
-    render(conn, "new.html", title: "New Subnet Ban", changeset: changeset)
+    render(conn, :new, title: "New Subnet Ban", changeset: changeset)
   end
 
   def create(conn, %{"subnet" => subnet_ban_params}) do
@@ -50,7 +50,7 @@ defmodule PhilomenaWeb.Admin.SubnetBanController do
         |> redirect(to: ~p"/admin/subnet_bans")
 
       {:error, %Ecto.Changeset{} = changeset} ->
-        render(conn, "new.html", changeset: changeset)
+        render(conn, :new, changeset: changeset)
 
       error ->
         error
@@ -60,7 +60,7 @@ defmodule PhilomenaWeb.Admin.SubnetBanController do
   def edit(conn, params) do
     with {:ok, {subnet, changeset}} <-
            Bans.edit_subnet_ban(conn.assigns.actor, params["id"]) do
-      render(conn, "edit.html", title: "Editing Subnet Ban", subnet: subnet, changeset: changeset)
+      render(conn, :edit, title: "Editing Subnet Ban", subnet: subnet, changeset: changeset)
     end
   end
 
@@ -72,7 +72,7 @@ defmodule PhilomenaWeb.Admin.SubnetBanController do
         |> redirect(to: ~p"/admin/subnet_bans")
 
       {:error, %Ecto.Changeset{} = changeset} ->
-        render(conn, "edit.html", subnet: changeset.data, changeset: changeset)
+        render(conn, :edit, subnet: changeset.data, changeset: changeset)
 
       error ->
         error

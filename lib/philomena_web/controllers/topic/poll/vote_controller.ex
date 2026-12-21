@@ -11,7 +11,7 @@ defmodule PhilomenaWeb.Topic.Poll.VoteController do
   def index(conn, %{"forum_id" => forum_slug, "topic_id" => topic_slug}) do
     with {:ok, options} <-
            PollVotes.list_votes(conn.assigns.actor, forum_slug, topic_slug) do
-      render(conn, "index.html", layout: false, options: options)
+      render(conn, :index, layout: false, options: options)
     end
   end
 

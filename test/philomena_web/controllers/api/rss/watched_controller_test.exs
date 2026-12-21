@@ -26,10 +26,9 @@ defmodule PhilomenaWeb.Api.Rss.WatchedControllerTest do
   describe "GET /api/v1/rss/watched" do
     test "renders an RSS feed of images matching the user's watched tags", %{conn: conn} do
       user = confirmed_user_fixture()
-      image = image_fixture()
-      [tag] = image.tags
+      image = image_fixture(tags: "safe, <>&\"")
       _unwatched = image_fixture(tags: "solo")
-      watch_tag(user, tag)
+      watch_tag(user, List.first(image.tags))
       SearchHelpers.reindex_all!(Image)
 
       conn = get(conn, ~p"/api/v1/rss/watched?key=#{user.authentication_token}")
@@ -38,8 +37,9 @@ defmodule PhilomenaWeb.Api.Rss.WatchedControllerTest do
 
       assert response_content_type(conn, :"rss+xml")
       assert response =~ "<title>Derpibooru Watchlist</title>"
-      assert response =~ "<title>##{image.id} - safe</title>"
+      assert response =~ "<title>##{image.id} - &lt;&gt;&amp;&quot;, safe</title>"
       assert response =~ "/images/#{image.id}</link>"
+      refute response =~ "<>&\""
       refute response =~ "solo"
     end
 

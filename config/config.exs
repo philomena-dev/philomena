@@ -34,7 +34,10 @@ config :philomena, PhilomenaWeb.Endpoint,
   adapter: Bandit.PhoenixAdapter,
   url: [host: "localhost"],
   secret_key_base: "xZYTon09JNRrj8snd7KL31wya4x71jmo5aaSSRmw1dGjWLRmEwWMTccwxgsGFGjM",
-  render_errors: [view: PhilomenaWeb.ErrorView, accepts: ~w(html json)],
+  render_errors: [
+    formats: [html: PhilomenaWeb.ErrorHTML, json: PhilomenaWeb.ErrorJSON],
+    layout: false
+  ],
   pubsub_server: Philomena.PubSub
 
 # Configure only SMTP for mailing, not HTTP
@@ -57,6 +60,9 @@ config :logger, :console,
 
 # Use Elixir's built-in module for JSON parsing in Phoenix
 config :phoenix, :json_library, JSON
+
+# Enable HTML escaping in RSS templates
+config :phoenix_template, :format_encoders, rss: Phoenix.HTML.Engine
 
 # Import environment specific config. This must remain at the bottom
 # of this file so it overrides the configuration defined above.

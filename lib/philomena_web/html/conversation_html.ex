@@ -1,0 +1,49 @@
+defmodule PhilomenaWeb.ConversationHTML do
+  use PhilomenaWeb, :html
+
+  alias PhilomenaWeb.BanHTML
+  alias PhilomenaWeb.MarkdownHTML
+  alias PhilomenaWeb.MessageHTML
+  alias PhilomenaWeb.PaginationHTML
+  alias PhilomenaWeb.UserAttributionHTML
+
+  def other_party(%{id: user_id}, %{to_id: user_id} = conversation),
+    do: conversation.from
+
+  def other_party(_user, conversation),
+    do: conversation.to
+
+  def read_by?(%{id: user_id}, %{to_id: user_id} = conversation),
+    do: conversation.to_read
+
+  def read_by?(%{id: user_id}, %{from_id: user_id} = conversation),
+    do: conversation.from_read
+
+  def read_by?(_user, _conversation),
+    do: false
+
+  def hidden_by?(%{id: user_id}, %{to_id: user_id} = conversation),
+    do: conversation.to_hidden
+
+  def hidden_by?(%{id: user_id}, %{from_id: user_id} = conversation),
+    do: conversation.from_hidden
+
+  def hidden_by?(_user, _conversation),
+    do: false
+
+  def conversation_class(user, conversation) do
+    if read_by?(user, conversation) do
+      nil
+    else
+      "warning"
+    end
+  end
+
+  def last_message_path(conversation, count) do
+    page = trunc(Float.ceil(count / 25))
+
+    ~p"/conversations/#{conversation}?#{[page: page]}"
+  end
+
+  embed_templates "conversation/*"
+end

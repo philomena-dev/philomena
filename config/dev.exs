@@ -69,8 +69,7 @@ config :philomena, PhilomenaWeb.Endpoint,
     patterns: [
       ~r"priv/static/.*(js|css|png|jpeg|jpg|gif|svg)$",
       ~r"priv/gettext/.*(po)$",
-      ~r"lib/philomena_web/{live,views}/.*(ex)$",
-      ~r"lib/philomena_web/templates/.*\.h?eex$"
+      ~r"lib/philomena_web/(components|html|json|rss)/.*\.(ex|heex|eex)$"
     ]
   ]
 

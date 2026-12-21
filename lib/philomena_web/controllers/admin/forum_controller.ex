@@ -7,13 +7,13 @@ defmodule PhilomenaWeb.Admin.ForumController do
 
   def index(conn, _params) do
     with {:ok, forums} <- Forums.list_admin_forums(conn.assigns.actor) do
-      render(conn, "index.html", title: "Admin - Forums", forums: forums)
+      render(conn, :index, title: "Admin - Forums", forums: forums)
     end
   end
 
   def new(conn, _params) do
     with {:ok, changeset} <- Forums.new_forum(conn.assigns.actor) do
-      render(conn, "new.html", title: "New Forum", changeset: changeset)
+      render(conn, :new, title: "New Forum", changeset: changeset)
     end
   end
 
@@ -25,7 +25,7 @@ defmodule PhilomenaWeb.Admin.ForumController do
         |> redirect(to: ~p"/admin/forums")
 
       {:error, %Ecto.Changeset{} = changeset} ->
-        render(conn, "new.html", changeset: changeset)
+        render(conn, :new, changeset: changeset)
 
       {:error, reason} = error when reason in [:ban, :unauthorized] ->
         error
@@ -35,7 +35,7 @@ defmodule PhilomenaWeb.Admin.ForumController do
   def edit(conn, params) do
     with {:ok, {forum, changeset}} <-
            Forums.edit_forum(conn.assigns.actor, params["id"]) do
-      render(conn, "edit.html", title: "Editing Forum", forum: forum, changeset: changeset)
+      render(conn, :edit, title: "Editing Forum", forum: forum, changeset: changeset)
     end
   end
 
@@ -47,7 +47,7 @@ defmodule PhilomenaWeb.Admin.ForumController do
         |> redirect(to: ~p"/admin/forums")
 
       {:error, %Ecto.Changeset{} = changeset} ->
-        render(conn, "edit.html", forum: changeset.data, changeset: changeset)
+        render(conn, :edit, forum: changeset.data, changeset: changeset)
 
       {:error, _} = error ->
         error

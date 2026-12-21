@@ -10,7 +10,7 @@ defmodule PhilomenaWeb.Image.ScratchpadController do
            Images.load_hidable_image(conn.assigns.actor, params["image_id"]) do
       changeset = Images.change_image(image)
 
-      render(conn, "edit.html",
+      render(conn, :edit,
         title: "Editing Moderation Notes",
         image: image,
         changeset: changeset

@@ -8,7 +8,7 @@ defmodule PhilomenaWeb.Profile.AwardController do
   def new(conn, %{"profile_id" => slug}) do
     with {:ok, {user, changeset, badges}} <-
            Badges.new_award(conn.assigns.actor, slug) do
-      render(conn, "new.html",
+      render(conn, :new,
         title: "New Award",
         user: user,
         changeset: changeset,
@@ -25,7 +25,7 @@ defmodule PhilomenaWeb.Profile.AwardController do
         |> redirect(to: ~p"/profiles/#{user}")
 
       {:error, {user, changeset, badges}} ->
-        render(conn, "new.html",
+        render(conn, :new,
           user: user,
           changeset: changeset,
           badges: badges
@@ -39,7 +39,7 @@ defmodule PhilomenaWeb.Profile.AwardController do
   def edit(conn, %{"profile_id" => slug, "id" => id}) do
     with {:ok, {user, award, changeset, badges}} <-
            Badges.edit_award(conn.assigns.actor, slug, id) do
-      render(conn, "edit.html",
+      render(conn, :edit,
         title: "Editing Award",
         user: user,
         award: award,
@@ -57,7 +57,7 @@ defmodule PhilomenaWeb.Profile.AwardController do
         |> redirect(to: ~p"/profiles/#{user}")
 
       {:error, {user, award, changeset, badges}} ->
-        render(conn, "edit.html",
+        render(conn, :edit,
           user: user,
           award: award,
           changeset: changeset,

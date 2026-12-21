@@ -25,7 +25,7 @@ defmodule PhilomenaWeb.ImageController do
 
     interactions = Interactions.user_interactions(conn.assigns.actor, images)
 
-    render(conn, "index.html",
+    render(conn, :index,
       title: "Images",
       layout_class: "layout--wide",
       images: images,
@@ -84,15 +84,15 @@ defmodule PhilomenaWeb.ImageController do
     ]
 
     if image.hidden_from_users do
-      render(conn, "deleted.html", assigns)
+      render(conn, :deleted, assigns)
     else
-      render(conn, "show.html", assigns)
+      render(conn, :show, assigns)
     end
   end
 
   def new(conn, _params) do
     with {:ok, changeset} <- Images.new_image(conn.assigns.actor) do
-      render(conn, "new.html", title: "New Image", changeset: changeset)
+      render(conn, :new, title: "New Image", changeset: changeset)
     end
   end
 
@@ -106,7 +106,7 @@ defmodule PhilomenaWeb.ImageController do
         |> redirect(to: ~p"/images/#{image}")
 
       {:error, %Ecto.Changeset{} = changeset} ->
-        render(conn, "new.html", changeset: changeset)
+        render(conn, :new, changeset: changeset)
 
       {:error, :rate_limited} ->
         RateLimitedResponse.call(conn, "You may only upload images once every 5 seconds.")

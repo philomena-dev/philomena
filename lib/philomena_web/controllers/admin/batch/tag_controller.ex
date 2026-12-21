@@ -13,8 +13,9 @@ defmodule PhilomenaWeb.Admin.Batch.TagController do
       {:error, %Ecto.Changeset{} = changeset} ->
         conn
         |> put_status(:bad_request)
-        |> put_view(PhilomenaWeb.Api.Json.ImageView)
-        |> render("error.json", changeset: changeset)
+        |> put_format(:json)
+        |> put_view(PhilomenaWeb.Api.Json.ImageJSON)
+        |> render(:error, changeset: changeset)
 
       error ->
         error

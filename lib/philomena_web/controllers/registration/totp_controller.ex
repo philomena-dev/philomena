@@ -20,7 +20,7 @@ defmodule PhilomenaWeb.Registration.TotpController do
         secret = User.totp_secret(user)
         qrcode = totp_qrcode(user)
 
-        render(conn, "edit.html",
+        render(conn, :edit,
           title: "Two Factor Authentication",
           changeset: changeset,
           totp_secret: secret,
@@ -51,7 +51,7 @@ defmodule PhilomenaWeb.Registration.TotpController do
     do: redirect(conn, to: ~p"/registrations/totp/edit")
 
   defp render_edit(conn, user, changeset) do
-    render(conn, "edit.html",
+    render(conn, :edit,
       changeset: changeset,
       totp_secret: User.totp_secret(user),
       totp_qrcode: totp_qrcode(user)

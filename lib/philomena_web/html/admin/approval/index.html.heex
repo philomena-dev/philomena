@@ -1,0 +1,20 @@
+<% route = fn p -> ~p"/admin/approvals?#{p}" end %>
+<% pagination = PaginationHTML.pagination(%{page: @images, route: route}) %>
+<h1>Approval Queue</h1>
+<div class="block">
+  <div class="block__header">
+    <div class="page__pagination">
+      {pagination}
+    </div>
+  </div>
+  <%= if Enum.any?(@images) do %>
+    <.approvals images={@images} conn={@conn} />
+  <% else %>
+    No images are pending approval. Good job!
+  <% end %>
+  <div class="block__header block__header--light">
+    <div class="page__pagination">
+      {pagination}
+    </div>
+  </div>
+</div>

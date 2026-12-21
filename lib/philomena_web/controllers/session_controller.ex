@@ -8,7 +8,7 @@ defmodule PhilomenaWeb.SessionController do
   plug PhilomenaWeb.CheckCaptchaPlug when action in [:create]
 
   def new(conn, _params) do
-    render(conn, "new.html", error_message: nil)
+    render(conn, :new, error_message: nil)
   end
 
   def create(conn, %{"user" => user_params}) do
@@ -31,12 +31,12 @@ defmodule PhilomenaWeb.SessionController do
       {:error, :unconfirmed} ->
         render(
           conn,
-          "new.html",
+          :new,
           error_message: "You must confirm your account before logging in."
         )
 
       {:error, :not_found} ->
-        render(conn, "new.html", error_message: "Invalid email or password.")
+        render(conn, :new, error_message: "Invalid email or password.")
     end
   end
 

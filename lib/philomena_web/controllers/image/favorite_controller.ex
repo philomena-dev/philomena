@@ -8,7 +8,7 @@ defmodule PhilomenaWeb.Image.FavoriteController do
   def index(conn, params) do
     with {:ok, {image, has_votes}} <-
            Images.list_image_faves(conn.assigns.actor, params["image_id"]) do
-      render(conn, "index.html", layout: false, image: image, has_votes: has_votes)
+      render(conn, :index, layout: false, image: image, has_votes: has_votes)
     end
   end
 end

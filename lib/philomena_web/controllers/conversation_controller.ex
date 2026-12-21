@@ -16,7 +16,7 @@ defmodule PhilomenaWeb.ConversationController do
              params,
              conn.assigns.scrivener
            ) do
-      render(conn, "index.html",
+      render(conn, :index,
         title: "Conversations",
         conversations: index.conversations,
         changeset: index.changeset
@@ -38,7 +38,7 @@ defmodule PhilomenaWeb.ConversationController do
       rendered = MarkdownRenderer.render_collection(page.messages.entries, conn)
       messages = %{page.messages | entries: Enum.zip(page.messages.entries, rendered)}
 
-      render(conn, "show.html",
+      render(conn, :show,
         title: "Showing Conversation",
         conversation: page.conversation,
         messages: messages,
@@ -50,7 +50,7 @@ defmodule PhilomenaWeb.ConversationController do
 
   def new(conn, params) do
     with {:ok, changeset} <- Conversations.new_conversation(conn.assigns.actor, params) do
-      render(conn, "new.html",
+      render(conn, :new,
         title: "New Conversation",
         changeset: changeset,
         trusted?: Conversations.trusted_sender?(conn.assigns.actor)
@@ -66,7 +66,7 @@ defmodule PhilomenaWeb.ConversationController do
         |> redirect(to: ~p"/conversations/#{conversation}")
 
       {:error, %Ecto.Changeset{} = changeset} ->
-        render(conn, "new.html",
+        render(conn, :new,
           changeset: changeset,
           trusted?: Conversations.trusted_sender?(conn.assigns.actor)
         )

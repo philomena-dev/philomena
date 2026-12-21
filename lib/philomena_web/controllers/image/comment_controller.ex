@@ -32,7 +32,7 @@ defmodule PhilomenaWeb.Image.CommentController do
 
       comments = %{comments | entries: Enum.zip(comments.entries, rendered)}
 
-      render(conn, "index.html", layout: false, image: image, comments: comments)
+      render(conn, :index, layout: false, image: image, comments: comments)
     end
   end
 
@@ -41,7 +41,7 @@ defmodule PhilomenaWeb.Image.CommentController do
            Comments.show_comment(conn.assigns.actor, image_id, comment_id) do
       rendered = MarkdownRenderer.render_one(comment, conn)
 
-      render(conn, "show.html",
+      render(conn, :show,
         layout: false,
         image: image,
         comment: comment,
@@ -71,7 +71,7 @@ defmodule PhilomenaWeb.Image.CommentController do
   def edit(conn, %{"id" => comment_id, "image_id" => image_id}) do
     with {:ok, form} <-
            Comments.edit_comment(conn.assigns.actor, image_id, comment_id) do
-      render(conn, "edit.html",
+      render(conn, :edit,
         title: "Editing Comment",
         image: form.data.image,
         comment: form.data,
@@ -93,7 +93,7 @@ defmodule PhilomenaWeb.Image.CommentController do
         |> redirect(to: ~p"/images/#{image}" <> "#comment_#{comment.id}")
 
       {:error, %Ecto.Changeset{} = changeset} ->
-        render(conn, "edit.html",
+        render(conn, :edit,
           image: changeset.data.image,
           comment: changeset.data,
           changeset: changeset

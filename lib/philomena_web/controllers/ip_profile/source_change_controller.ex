@@ -15,7 +15,7 @@ defmodule PhilomenaWeb.IpProfile.SourceChangeController do
          ) do
       {:ok, %SourceChangePage{target: ip, range: range, source_changes: source_changes},
        changeset} ->
-        render(conn, "index.html",
+        render(conn, :index,
           title: "Source Changes for IP `#{ip}'",
           ip: range,
           source_changes: source_changes,

@@ -16,7 +16,7 @@ defmodule PhilomenaWeb.Image.RelatedController do
            ) do
       interactions = Interactions.user_interactions(conn.assigns.actor, images)
 
-      render(conn, "index.html",
+      render(conn, :index,
         title: "##{image.id} - Related Images",
         layout_class: "layout--wide",
         image: image,

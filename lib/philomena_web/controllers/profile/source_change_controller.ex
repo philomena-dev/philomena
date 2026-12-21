@@ -19,7 +19,7 @@ defmodule PhilomenaWeb.Profile.SourceChangeController do
          source_changes: source_changes,
          image_count: image_count
        }, changeset} ->
-        render(conn, "index.html",
+        render(conn, :index,
           title: "Source Changes for User `#{user.name}'",
           user: user,
           source_changes: source_changes,

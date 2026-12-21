@@ -8,7 +8,7 @@ defmodule PhilomenaWeb.Tag.ImageController do
   def edit(conn, params) do
     with {:ok, {tag, changeset}} <-
            Tags.edit_tag_image(conn.assigns.actor, params["tag_id"]) do
-      render(conn, "edit.html",
+      render(conn, :edit,
         title: "Editing Tag Spoiler Image",
         tag: tag,
         changeset: changeset
@@ -26,7 +26,7 @@ defmodule PhilomenaWeb.Tag.ImageController do
         |> redirect(to: ~p"/tags/#{tag}")
 
       {:error, %Ecto.Changeset{} = changeset} ->
-        render(conn, "edit.html", tag: changeset.data, changeset: changeset)
+        render(conn, :edit, tag: changeset.data, changeset: changeset)
 
       {:error, _} = error ->
         error

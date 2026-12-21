@@ -1,0 +1,8 @@
+<%= if not is_nil(@featured_image) and not filter_or_spoiler_hits?(@conn, @featured_image) do %>
+  <div class="center">
+    <h4 class="remove-top-margin">Featured Image</h4>
+    <div class="media--featured">
+      <.image_box image={@featured_image} size={:medium} conn={@conn} />
+    </div>
+  </div>
+<% end %>

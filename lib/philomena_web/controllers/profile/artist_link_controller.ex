@@ -8,14 +8,14 @@ defmodule PhilomenaWeb.Profile.ArtistLinkController do
   def index(conn, %{"profile_id" => slug}) do
     with {:ok, {user, artist_links}} <-
            ArtistLinks.list_artist_links(conn.assigns.actor, slug) do
-      render(conn, "index.html", title: "Artist Links", user: user, artist_links: artist_links)
+      render(conn, :index, title: "Artist Links", user: user, artist_links: artist_links)
     end
   end
 
   def new(conn, %{"profile_id" => slug}) do
     with {:ok, {user, changeset}} <-
            ArtistLinks.new_artist_link(conn.assigns.actor, slug) do
-      render(conn, "new.html", title: "New Artist Link", user: user, changeset: changeset)
+      render(conn, :new, title: "New Artist Link", user: user, changeset: changeset)
     end
   end
 
@@ -30,7 +30,7 @@ defmodule PhilomenaWeb.Profile.ArtistLinkController do
         |> redirect(to: ~p"/profiles/#{user}/artist_links/#{artist_link}")
 
       {:error, {user, changeset}} ->
-        render(conn, "new.html", user: user, changeset: changeset)
+        render(conn, :new, user: user, changeset: changeset)
 
       {:error, _} = error ->
         error
@@ -40,7 +40,7 @@ defmodule PhilomenaWeb.Profile.ArtistLinkController do
   def show(conn, %{"profile_id" => slug, "id" => id}) do
     with {:ok, {user, artist_link}} <-
            ArtistLinks.show_artist_link(conn.assigns.actor, slug, id) do
-      render(conn, "show.html",
+      render(conn, :show,
         title: "Showing Artist Link",
         user: user,
         artist_link: artist_link
@@ -51,7 +51,7 @@ defmodule PhilomenaWeb.Profile.ArtistLinkController do
   def edit(conn, %{"profile_id" => slug, "id" => id}) do
     with {:ok, {artist_link, changeset}} <-
            ArtistLinks.edit_artist_link(conn.assigns.actor, slug, id) do
-      render(conn, "edit.html",
+      render(conn, :edit,
         title: "Editing Artist Link",
         artist_link: artist_link,
         changeset: changeset
@@ -67,7 +67,7 @@ defmodule PhilomenaWeb.Profile.ArtistLinkController do
         |> redirect(to: ~p"/profiles/#{user}/artist_links/#{artist_link}")
 
       {:error, {artist_link, changeset}} ->
-        render(conn, "edit.html", artist_link: artist_link, changeset: changeset)
+        render(conn, :edit, artist_link: artist_link, changeset: changeset)
 
       {:error, _} = error ->
         error

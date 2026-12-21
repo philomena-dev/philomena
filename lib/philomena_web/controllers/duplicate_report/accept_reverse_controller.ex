@@ -12,8 +12,8 @@ defmodule PhilomenaWeb.DuplicateReport.AcceptReverseController do
         reports = DuplicateReportRenderer.render(reports, conn)
 
         conn
-        |> put_view(PhilomenaWeb.DuplicateReportView)
-        |> render("_duplicate_reports.html", layout: false, duplicate_reports: reports)
+        |> put_view(PhilomenaWeb.DuplicateReportHTML)
+        |> render(:duplicate_reports, layout: false, duplicate_reports: reports)
 
       {:error, %Ecto.Changeset{}} ->
         conn

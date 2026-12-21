@@ -8,7 +8,7 @@ defmodule PhilomenaWeb.FingerprintProfileController do
   def show(conn, %{"id" => fingerprint}) do
     with {:ok, profile} <-
            UserFingerprints.show_fingerprint_profile(conn.assigns.actor, fingerprint) do
-      render(conn, "show.html",
+      render(conn, :show,
         title: "#{profile.fingerprint}'s fingerprint profile",
         fingerprint: profile.fingerprint,
         user_fps: profile.user_fingerprints,

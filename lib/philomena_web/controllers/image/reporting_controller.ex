@@ -20,7 +20,7 @@ defmodule PhilomenaWeb.Image.ReportingController do
       expand_dupe_reports? =
         Enum.any?(dupe_reports, fn {_, report} -> report.state == "open" end)
 
-      render(conn, "show.html",
+      render(conn, :show,
         layout: false,
         image: image,
         dupe_reports: dupe_reports,

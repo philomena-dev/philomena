@@ -2,7 +2,6 @@ defmodule PhilomenaWeb.Profile.Commission.ReportController do
   use PhilomenaWeb, :controller
 
   alias PhilomenaWeb.ReportController
-  alias PhilomenaWeb.ReportView
   alias Philomena.Reports
 
   plug PhilomenaWeb.CaptchaPlug
@@ -17,8 +16,8 @@ defmodule PhilomenaWeb.Profile.Commission.ReportController do
       action = ~p"/profiles/#{user}/commission/reports"
 
       conn
-      |> put_view(ReportView)
-      |> render("new.html",
+      |> put_view(PhilomenaWeb.ReportHTML)
+      |> render(:new,
         title: "Reporting Commission",
         subject: commission,
         changeset: form.changeset,

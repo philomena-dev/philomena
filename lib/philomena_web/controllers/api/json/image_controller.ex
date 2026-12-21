@@ -16,7 +16,7 @@ defmodule PhilomenaWeb.Api.Json.ImageController do
       {:ok, image} ->
         interactions = Interactions.user_interactions(conn.assigns.actor, [image])
 
-        render(conn, "show.json", image: image, interactions: interactions)
+        render(conn, :show, image: image, interactions: interactions)
 
       {:error, _not_visible_or_missing} ->
         not_found(conn)
@@ -28,12 +28,12 @@ defmodule PhilomenaWeb.Api.Json.ImageController do
 
     case Images.create_image(conn.assigns.actor, image_params, upload) do
       {:ok, image} ->
-        render(conn, "show.json", image: image, interactions: [])
+        render(conn, :show, image: image, interactions: [])
 
       {:error, %Ecto.Changeset{} = changeset} ->
         conn
         |> put_status(:bad_request)
-        |> render("error.json", changeset: changeset)
+        |> render(:error, changeset: changeset)
 
       {:error, :rate_limited} ->
         conn

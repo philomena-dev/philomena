@@ -15,7 +15,7 @@ defmodule PhilomenaWeb.SettingController do
       |> TagList.assign_tag_list(:watched_tag_ids, :watched_tag_list)
       |> Users.settings_changeset()
 
-    render(conn, "edit.html", title: "Editing Settings", changeset: changeset)
+    render(conn, :edit, title: "Editing Settings", changeset: changeset)
   end
 
   def update(conn, %{"user" => user_params}) do
@@ -33,7 +33,7 @@ defmodule PhilomenaWeb.SettingController do
       {:error, changeset} ->
         conn
         |> put_flash(:error, "Your settings could not be saved!")
-        |> render("edit.html", changeset: changeset)
+        |> render(:edit, changeset: changeset)
     end
   end
 

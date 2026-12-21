@@ -1,0 +1,14 @@
+<%= case @category do %>
+  <% :channel_live -> %>
+    <.channel notification={@notification} conn={@conn} />
+  <% :forum_post -> %>
+    <.post notification={@notification} conn={@conn} />
+  <% :forum_topic -> %>
+    <.topic notification={@notification} conn={@conn} />
+  <% :gallery_image -> %>
+    <.gallery notification={@notification} conn={@conn} />
+  <% :image_comment -> %>
+    <.comment notification={@notification} conn={@conn} />
+  <% :image_merge -> %>
+    <.image notification={@notification} conn={@conn} />
+<% end %>

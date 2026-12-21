@@ -171,13 +171,13 @@ defmodule PhilomenaWeb.Admin.Batch.TagControllerTest do
           image_ids: [to_string(image.id), "not-an-integer"]
         )
 
-      assert response(conn, 400)
+      assert json_response(conn, 400)
     end
 
     test "answers 400 when required params are missing", %{conn: conn} do
       conn = patch(conn, ~p"/admin/batch/tags", image_ids: [])
 
-      assert response(conn, 400)
+      assert json_response(conn, 400)
     end
   end
 

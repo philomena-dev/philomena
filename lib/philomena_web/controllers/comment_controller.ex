@@ -20,10 +20,10 @@ defmodule PhilomenaWeb.CommentController do
         rendered = MarkdownRenderer.render_collection(comments.entries, conn)
         comments = %{comments | entries: Enum.zip(rendered, comments.entries)}
 
-        render(conn, "index.html", title: "Comments", comments: comments)
+        render(conn, :index, title: "Comments", comments: comments)
 
       {:error, msg} ->
-        render(conn, "index.html", title: "Comments", error: msg, comments: [])
+        render(conn, :index, title: "Comments", error: msg, comments: [])
     end
   end
 end

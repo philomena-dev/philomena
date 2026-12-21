@@ -16,7 +16,7 @@ defmodule PhilomenaWeb.ActivityController do
            ) do
       render(
         conn,
-        "index.html",
+        :index,
         title: "Homepage",
         images: page.images,
         comments: page.comments,

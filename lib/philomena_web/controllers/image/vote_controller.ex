@@ -3,8 +3,6 @@ defmodule PhilomenaWeb.Image.VoteController do
 
   alias Philomena.Images.Image
   alias Philomena.Images
-  alias PhilomenaWeb.Api.Json.ImageView
-
   action_fallback PhilomenaWeb.FallbackController
 
   def create(conn, %{"image_id" => image_id} = params) do
@@ -15,8 +13,9 @@ defmodule PhilomenaWeb.Image.VoteController do
       {:error, %Ecto.Changeset{} = changeset} ->
         conn
         |> put_status(400)
-        |> put_view(ImageView)
-        |> render("error.json", changeset: changeset)
+        |> put_format(:json)
+        |> put_view(PhilomenaWeb.Api.Json.ImageJSON)
+        |> render(:error, changeset: changeset)
 
       error ->
         error

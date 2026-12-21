@@ -14,7 +14,7 @@ defmodule PhilomenaWeb.FingerprintProfile.SourceChangeController do
            conn.assigns.scrivener
          ) do
       {:ok, %SourceChangePage{target: fingerprint, source_changes: source_changes}, changeset} ->
-        render(conn, "index.html",
+        render(conn, :index,
           title: "Source Changes for Fingerprint `#{fingerprint}'",
           fingerprint: fingerprint,
           source_changes: source_changes,

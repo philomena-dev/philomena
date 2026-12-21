@@ -8,7 +8,7 @@ defmodule PhilomenaWeb.ForumController do
   def index(conn, _params) do
     index = Forums.list_forums(conn.assigns.actor, conn.assigns.scrivener)
 
-    render(conn, "index.html",
+    render(conn, :index,
       title: "Forums",
       forums: index.forums,
       topic_count: index.topic_count
@@ -18,7 +18,7 @@ defmodule PhilomenaWeb.ForumController do
   def show(conn, %{"id" => short_name}) do
     with {:ok, page} <-
            Forums.show_forum_page(conn.assigns.actor, short_name, conn.assigns.scrivener) do
-      render(conn, "show.html",
+      render(conn, :show,
         title: page.forum.name,
         forum: page.forum,
         watching: page.watching,

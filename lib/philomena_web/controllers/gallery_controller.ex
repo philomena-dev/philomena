@@ -17,7 +17,7 @@ defmodule PhilomenaWeb.GalleryController do
       {:ok, galleries, changeset} ->
         render(
           conn,
-          "index.html",
+          :index,
           title: "Galleries",
           galleries: galleries,
           changeset: changeset,
@@ -27,7 +27,7 @@ defmodule PhilomenaWeb.GalleryController do
       {:error, %Ecto.Changeset{} = changeset} ->
         render(
           conn,
-          "index.html",
+          :index,
           title: "Galleries",
           galleries: nil,
           changeset: changeset,
@@ -55,7 +55,7 @@ defmodule PhilomenaWeb.GalleryController do
         |> put_gallery_scope(page.gallery)
         |> NotificationCountPlug.call([])
         |> assign(:clientside_data, gallery_images: gallery_json)
-        |> render("show.html",
+        |> render(:show,
           title: "Showing Gallery",
           layout_class: "layout--wide",
           watching: page.watching,
@@ -75,7 +75,7 @@ defmodule PhilomenaWeb.GalleryController do
 
   def new(conn, _params) do
     with {:ok, changeset} <- Galleries.new_gallery(conn.assigns.actor) do
-      render(conn, "new.html", title: "New Gallery", changeset: changeset)
+      render(conn, :new, title: "New Gallery", changeset: changeset)
     end
   end
 
@@ -87,7 +87,7 @@ defmodule PhilomenaWeb.GalleryController do
         |> redirect(to: ~p"/galleries/#{gallery}")
 
       {:error, %Ecto.Changeset{} = changeset} ->
-        render(conn, "new.html", changeset: changeset)
+        render(conn, :new, changeset: changeset)
 
       {:error, _} = error ->
         error
@@ -97,7 +97,7 @@ defmodule PhilomenaWeb.GalleryController do
   def edit(conn, params) do
     with {:ok, {gallery, changeset}} <-
            Galleries.edit_gallery(conn.assigns.actor, params["id"]) do
-      render(conn, "edit.html", title: "Editing Gallery", gallery: gallery, changeset: changeset)
+      render(conn, :edit, title: "Editing Gallery", gallery: gallery, changeset: changeset)
     end
   end
 
@@ -109,7 +109,7 @@ defmodule PhilomenaWeb.GalleryController do
         |> redirect(to: ~p"/galleries/#{gallery}")
 
       {:error, %Ecto.Changeset{} = changeset} ->
-        render(conn, "edit.html", gallery: changeset.data, changeset: changeset)
+        render(conn, :edit, gallery: changeset.data, changeset: changeset)
 
       {:error, _} = error ->
         error

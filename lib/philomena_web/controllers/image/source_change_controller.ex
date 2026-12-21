@@ -14,7 +14,7 @@ defmodule PhilomenaWeb.Image.SourceChangeController do
            conn.assigns.scrivener
          ) do
       {:ok, %SourceChangePage{target: image, source_changes: source_changes}, changeset} ->
-        render(conn, "index.html",
+        render(conn, :index,
           title: "Source Changes on Image #{image.id}",
           image: image,
           source_changes: source_changes,

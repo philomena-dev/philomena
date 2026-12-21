@@ -10,8 +10,8 @@ defmodule PhilomenaWeb.Api.Json.Search.CommentController do
     case Comments.query_comments(actor, filter, params["q"], conn.assigns.pagination) do
       {:ok, comments} ->
         conn
-        |> put_view(PhilomenaWeb.Api.Json.CommentView)
-        |> render("index.json", comments: comments, total: comments.total_entries)
+        |> put_view(PhilomenaWeb.Api.Json.CommentJSON)
+        |> render(:index, comments: comments, total: comments.total_entries)
 
       {:error, msg} ->
         conn

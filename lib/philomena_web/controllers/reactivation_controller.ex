@@ -3,7 +3,7 @@ defmodule PhilomenaWeb.ReactivationController do
   alias Philomena.Users
 
   def show(conn, %{"id" => token}) do
-    render(conn, "show.html", title: "Reactivate Your Account", token: token)
+    render(conn, :show, title: "Reactivate Your Account", token: token)
   end
 
   def update(conn, %{"id" => token}) do

@@ -7,7 +7,7 @@ defmodule PhilomenaWeb.Admin.AdvertController do
 
   def index(conn, _params) do
     with {:ok, adverts} <- Adverts.list_adverts(conn.assigns.actor, conn.assigns.scrivener) do
-      render(conn, "index.html",
+      render(conn, :index,
         title: "Admin - Adverts",
         layout_class: "layout--wide",
         adverts: adverts
@@ -17,7 +17,7 @@ defmodule PhilomenaWeb.Admin.AdvertController do
 
   def new(conn, _params) do
     with {:ok, changeset} <- Adverts.new_advert(conn.assigns.actor) do
-      render(conn, "new.html", title: "New Advert", changeset: changeset)
+      render(conn, :new, title: "New Advert", changeset: changeset)
     end
   end
 
@@ -31,7 +31,7 @@ defmodule PhilomenaWeb.Admin.AdvertController do
         |> redirect(to: ~p"/admin/adverts")
 
       {:error, %Ecto.Changeset{} = changeset} ->
-        render(conn, "new.html", changeset: changeset)
+        render(conn, :new, changeset: changeset)
 
       {:error, reason} = error when reason in [:unauthorized, :ban] ->
         error
@@ -40,7 +40,7 @@ defmodule PhilomenaWeb.Admin.AdvertController do
 
   def edit(conn, %{"id" => id}) do
     with {:ok, {advert, changeset}} <- Adverts.edit_advert(conn.assigns.actor, id) do
-      render(conn, "edit.html", title: "Editing Advert", advert: advert, changeset: changeset)
+      render(conn, :edit, title: "Editing Advert", advert: advert, changeset: changeset)
     end
   end
 
@@ -52,7 +52,7 @@ defmodule PhilomenaWeb.Admin.AdvertController do
         |> redirect(to: ~p"/admin/adverts")
 
       {:error, %Ecto.Changeset{} = changeset} ->
-        render(conn, "edit.html", advert: changeset.data, changeset: changeset)
+        render(conn, :edit, advert: changeset.data, changeset: changeset)
 
       {:error, _} = error ->
         error

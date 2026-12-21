@@ -1,3 +1,0 @@
-<%= for {reason, report} <- @duplicate_reports do %>
-  {render(PhilomenaWeb.DuplicateReportView, "_duplicate_report.html", reason: reason, report: report, conn: @conn)}
-<% end %>

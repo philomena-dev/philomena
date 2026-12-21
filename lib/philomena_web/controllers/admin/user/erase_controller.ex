@@ -8,7 +8,7 @@ defmodule PhilomenaWeb.Admin.User.EraseController do
   def new(conn, %{"user_id" => slug}) do
     case Users.new_user_erase(conn.assigns.actor, slug) do
       {:ok, user} ->
-        render(conn, "new.html", title: "Erase user", user: user)
+        render(conn, :new, title: "Erase user", user: user)
 
       error ->
         render_erase_error(conn, error)

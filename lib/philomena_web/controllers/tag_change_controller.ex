@@ -14,7 +14,7 @@ defmodule PhilomenaWeb.TagChangeController do
 
     case TagChanges.list_tag_changes(conn.assigns.actor, params, conn.assigns.pagination) do
       {:ok, %TagChangePage{} = page, changeset} ->
-        render(conn, "index.html",
+        render(conn, :index,
           title: "Tag Changes",
           path: ~p"/tag_changes",
           pagination_route: fn query -> ~p"/tag_changes?#{query}" end,

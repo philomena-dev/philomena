@@ -7,7 +7,7 @@ defmodule PhilomenaWeb.Profile.AliasController do
 
   def index(conn, %{"profile_id" => slug}) do
     with {:ok, matches} <- Users.list_profile_aliases(conn.assigns.actor, slug) do
-      render(conn, "index.html",
+      render(conn, :index,
         title: "Potential Aliases for `#{matches.user.name}'",
         both_matches: matches.both_matches,
         ip_matches: matches.ip_matches,

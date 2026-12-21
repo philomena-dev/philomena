@@ -2,7 +2,6 @@ defmodule PhilomenaWeb.Image.Comment.ReportController do
   use PhilomenaWeb, :controller
 
   alias PhilomenaWeb.ReportController
-  alias PhilomenaWeb.ReportView
   alias Philomena.Reports
 
   plug PhilomenaWeb.CaptchaPlug
@@ -18,8 +17,8 @@ defmodule PhilomenaWeb.Image.Comment.ReportController do
       action = ~p"/images/#{comment.image}/comments/#{comment}/reports"
 
       conn
-      |> put_view(ReportView)
-      |> render("new.html",
+      |> put_view(PhilomenaWeb.ReportHTML)
+      |> render(:new,
         title: "Reporting Comment",
         subject: comment,
         changeset: form.changeset,

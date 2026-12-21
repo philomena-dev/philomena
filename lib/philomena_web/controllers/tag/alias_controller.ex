@@ -8,7 +8,7 @@ defmodule PhilomenaWeb.Tag.AliasController do
   def edit(conn, params) do
     with {:ok, {tag, changeset}} <-
            Tags.edit_tag_alias(conn.assigns.actor, params["tag_id"]) do
-      render(conn, "edit.html", title: "Editing Tag Alias", tag: tag, changeset: changeset)
+      render(conn, :edit, title: "Editing Tag Alias", tag: tag, changeset: changeset)
     end
   end
 
@@ -20,7 +20,7 @@ defmodule PhilomenaWeb.Tag.AliasController do
         |> redirect(to: ~p"/tags/#{tag}/alias/edit")
 
       {:error, %Ecto.Changeset{} = changeset} ->
-        render(conn, "edit.html", tag: changeset.data, changeset: changeset)
+        render(conn, :edit, tag: changeset.data, changeset: changeset)
 
       {:error, _} = error ->
         error

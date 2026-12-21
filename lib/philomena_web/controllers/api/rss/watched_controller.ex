@@ -9,11 +9,9 @@ defmodule PhilomenaWeb.Api.Rss.WatchedController do
     scope = PhilomenaWeb.ImageScope.search_scope(conn)
 
     with {:ok, images} <- Images.list_watched_images(conn.assigns.actor, scope) do
-      # NB: this is RSS, but using the RSS format causes Phoenix not to
-      # escape HTML
       conn
-      |> put_resp_header("content-type", "application/rss+xml")
-      |> render("index.html", layout: false, images: images)
+      |> put_view(PhilomenaWeb.Api.Rss.WatchedRSS)
+      |> render(:index, layout: false, images: images)
     end
   end
 end

@@ -1,9 +1,7 @@
 defmodule PhilomenaWeb.ThemeController do
   use PhilomenaWeb, :controller
 
-  alias PhilomenaWeb.SettingView
-
   def index(conn, _params) do
-    json(conn, SettingView.theme_paths())
+    json(conn, PhilomenaWeb.SettingHTML.theme_paths())
   end
 end

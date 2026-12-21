@@ -20,7 +20,7 @@ defmodule PhilomenaWeb.Admin.DnpEntryController do
 
       dnp_entries = %{dnp_entries | entries: Enum.zip(bodies, dnp_entries.entries)}
 
-      render(conn, "index.html",
+      render(conn, :index,
         layout_class: "layout--wide",
         title: "Admin - DNP Entries",
         dnp_entries: dnp_entries,

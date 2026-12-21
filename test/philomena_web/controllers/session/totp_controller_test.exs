@@ -30,10 +30,12 @@ defmodule PhilomenaWeb.Session.TotpControllerTest do
       assert redirected_to(conn) == ~p"/sessions/new"
     end
 
-    test "renders the second-factor form for a logged-in TOTP user", %{conn: conn} do
+    test "renders the second-factor form and layout for a logged-in TOTP user", %{conn: conn} do
       user = totp_user_fixture()
       conn = conn |> log_in_user(user) |> get(~p"/sessions/totp/new")
-      assert html_response(conn, 200) =~ "Two Factor Authentication"
+      response = html_response(conn, 200)
+      assert response =~ "Two Factor Authentication"
+      refute response =~ "<body data-hide-staff-tools"
     end
 
     test "renders even for a user without TOTP enabled", %{conn: conn} do

@@ -7,7 +7,7 @@ defmodule PhilomenaWeb.ConfirmationController do
   plug PhilomenaWeb.CheckCaptchaPlug when action in [:create]
 
   def new(conn, _params) do
-    render(conn, "new.html")
+    render(conn, :new)
   end
 
   def create(conn, %{"user" => %{"email" => email}}) do
@@ -29,7 +29,7 @@ defmodule PhilomenaWeb.ConfirmationController do
   end
 
   def show(conn, %{"id" => token}) do
-    render(conn, "edit.html", token: token)
+    render(conn, :edit, token: token)
   end
 
   # Do not log in the user after confirmation to avoid a

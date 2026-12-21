@@ -8,7 +8,7 @@ defmodule PhilomenaWeb.Registration.NameController do
   def edit(conn, _params) do
     with {:ok, %Ecto.Changeset{} = changeset} <-
            Users.edit_name(conn.assigns.actor) do
-      render(conn, "edit.html", title: "Editing Name", changeset: changeset)
+      render(conn, :edit, title: "Editing Name", changeset: changeset)
     end
   end
 
@@ -20,7 +20,7 @@ defmodule PhilomenaWeb.Registration.NameController do
         |> redirect(to: ~p"/profiles/#{user}")
 
       {:error, %Ecto.Changeset{} = changeset} ->
-        render(conn, "edit.html", changeset: changeset)
+        render(conn, :edit, changeset: changeset)
 
       {:error, _} = error ->
         error

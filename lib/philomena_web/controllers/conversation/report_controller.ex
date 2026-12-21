@@ -2,7 +2,6 @@ defmodule PhilomenaWeb.Conversation.ReportController do
   use PhilomenaWeb, :controller
 
   alias PhilomenaWeb.ReportController
-  alias PhilomenaWeb.ReportView
   alias Philomena.Reports
 
   plug PhilomenaWeb.CaptchaPlug
@@ -17,8 +16,8 @@ defmodule PhilomenaWeb.Conversation.ReportController do
       action = ~p"/conversations/#{conversation}/reports"
 
       conn
-      |> put_view(ReportView)
-      |> render("new.html",
+      |> put_view(PhilomenaWeb.ReportHTML)
+      |> render(:new,
         title: "Reporting Conversation",
         subject: conversation,
         changeset: form.changeset,

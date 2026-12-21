@@ -8,7 +8,7 @@ defmodule PhilomenaWeb.Admin.UserBanController do
   def index(conn, params) do
     case Bans.list_user_bans(conn.assigns.actor, params, conn.assigns.scrivener) do
       {:ok, user_bans, changeset} ->
-        render(conn, "index.html",
+        render(conn, :index,
           title: "Admin - User Bans",
           layout_class: "layout--wide",
           user_bans: user_bans,
@@ -16,7 +16,7 @@ defmodule PhilomenaWeb.Admin.UserBanController do
         )
 
       {:error, %Ecto.Changeset{} = changeset} ->
-        render(conn, "index.html",
+        render(conn, :index,
           title: "Admin - User Bans",
           layout_class: "layout--wide",
           user_bans: nil,
@@ -75,7 +75,7 @@ defmodule PhilomenaWeb.Admin.UserBanController do
   def edit(conn, params) do
     with {:ok, {user_ban, changeset}} <-
            Bans.edit_user_ban(conn.assigns.actor, params["id"]) do
-      render(conn, "edit.html", title: "Editing User Ban", user: user_ban, changeset: changeset)
+      render(conn, :edit, title: "Editing User Ban", user: user_ban, changeset: changeset)
     end
   end
 
@@ -87,7 +87,7 @@ defmodule PhilomenaWeb.Admin.UserBanController do
         |> redirect(to: ~p"/admin/user_bans")
 
       {:error, %Ecto.Changeset{} = changeset} ->
-        render(conn, "edit.html", user: changeset.data, changeset: changeset)
+        render(conn, :edit, user: changeset.data, changeset: changeset)
 
       error ->
         error
@@ -103,7 +103,7 @@ defmodule PhilomenaWeb.Admin.UserBanController do
   end
 
   defp render_new(conn, target_user, changeset) do
-    render(conn, "new.html",
+    render(conn, :new,
       title: "New User Ban",
       target_user: target_user,
       changeset: changeset

@@ -12,8 +12,8 @@ defmodule PhilomenaWeb.Image.DescriptionController do
         body = MarkdownRenderer.render_one(%{body: image.description}, conn)
 
         conn
-        |> put_view(PhilomenaWeb.ImageView)
-        |> render("_description.html",
+        |> put_view(PhilomenaWeb.ImageHTML)
+        |> render(:description,
           layout: false,
           image: image,
           body: body,
@@ -21,7 +21,13 @@ defmodule PhilomenaWeb.Image.DescriptionController do
         )
 
       {:error, %Ecto.Changeset{} = changeset} ->
-        render(conn, "_form.html", layout: false, image: changeset.data, changeset: changeset)
+        conn
+        |> put_view(PhilomenaWeb.ImageHTML)
+        |> render(:description_form,
+          layout: false,
+          image: changeset.data,
+          changeset: changeset
+        )
 
       {:error, _} = error ->
         error

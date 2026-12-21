@@ -1,0 +1,23 @@
+<% tabs = Enum.with_index(@data["tabs"])
+tab_modes = @data["tab_modes"] %>
+<div class="block__header--sub block__header--js-tabbed">
+  <%= for {name, i} <- tabs do %>
+    {link(name, to: "#", class: tab_class(i), data: [click_tab: name])}
+  <% end %>
+</div>
+<%= for {name, i} <- tabs do %>
+  <% tab_data = @data[name] %>
+  <% tab_mode = tab_modes[name] %>
+  <div class={"block__tab quick-tag-table__tab #{tab_body_class(i)}"} data-tab={name}>
+    <%= case tab_mode do %>
+      <% "default" -> %>
+        <.quick_tag_table_default data={tab_data} tags={@tags} />
+      <% "season" -> %>
+        <.quick_tag_table_season data={tab_data} tags={@tags} />
+      <% "shipping" -> %>
+        <.quick_tag_table_shipping tab={name} shipping={@shipping} />
+      <% "shorthand" -> %>
+        <.quick_tag_table_shorthand data={tab_data} tags={@tags} />
+    <% end %>
+  </div>
+<% end %>

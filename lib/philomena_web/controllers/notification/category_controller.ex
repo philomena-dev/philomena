@@ -12,7 +12,7 @@ defmodule PhilomenaWeb.Notification.CategoryController do
              params["id"],
              conn.assigns.scrivener
            ) do
-      render(conn, "show.html",
+      render(conn, :show,
         title: "Notification Area",
         notifications: notifications,
         category: category

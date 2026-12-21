@@ -9,8 +9,8 @@ defmodule PhilomenaWeb.Admin.Report.ClaimController do
     case Reports.create_report_claim(conn.assigns.actor, report_id) do
       {:ok, report} when is_map_key(params, "inline") ->
         conn
-        |> put_view(PhilomenaWeb.Admin.ReportView)
-        |> render("_report.html", layout: false, report: report)
+        |> put_view(PhilomenaWeb.Admin.ReportHTML)
+        |> render(:report, layout: false, report: report)
 
       {:ok, _report} ->
         conn
@@ -36,8 +36,8 @@ defmodule PhilomenaWeb.Admin.Report.ClaimController do
     case Reports.delete_report_claim(conn.assigns.actor, report_id) do
       {:ok, report} when is_map_key(params, "inline") ->
         conn
-        |> put_view(PhilomenaWeb.Admin.ReportView)
-        |> render("_report.html", layout: false, report: report)
+        |> put_view(PhilomenaWeb.Admin.ReportHTML)
+        |> render(:report, layout: false, report: report)
 
       {:ok, report} ->
         conn

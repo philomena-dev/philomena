@@ -1,0 +1,5 @@
+<div class="tag-list">
+  <%= for tag <- @tags do %>
+    <.tag_with_count tag={tag} conn={@conn} />
+  <% end %>
+</div>

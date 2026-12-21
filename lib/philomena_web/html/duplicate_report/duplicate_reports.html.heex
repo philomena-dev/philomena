@@ -1,0 +1,3 @@
+<%= for {reason, report} <- @duplicate_reports do %>
+  <.duplicate_report reason={reason} report={report} conn={@conn} />
+<% end %>

@@ -12,7 +12,7 @@ defmodule PhilomenaWeb.Admin.ArtistLinkController do
              query_param(params, "lq"),
              conn.assigns.scrivener
            ) do
-      render(conn, "index.html",
+      render(conn, :index,
         title: "Admin - Artist Links",
         artist_links: artist_links,
         changeset: changeset
