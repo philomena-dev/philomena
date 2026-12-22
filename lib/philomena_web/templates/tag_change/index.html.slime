@@ -57,7 +57,7 @@ h1 = @title
 
       .tag__change-block class=user_block_class(tag_change)
         = unless assigns[:hide_image] do
-          .tag__change-image
+          .tag__change-image.thumb-tiny-container
             = render PhilomenaWeb.ImageView, "_image_container.html", image: tag_change.image, size: :thumb_tiny, conn: @conn
         div.flex__grow
           .tag__change
