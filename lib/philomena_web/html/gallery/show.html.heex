@@ -17,7 +17,7 @@ info = PaginationHTML.pagination_info(%{page: @images}) %>
       <div class="page__pagination">
         {pagination}
       </div>
-      <div class="flex__right page__options">
+      <div class="flex__right page__info">
         <ImageHTML.random_button conn={@conn} params={scope} />
         <a href={~p"/galleries/#{@gallery}/reports/new"}>
           <i class="fa fa-exclamation-triangle"></i>
