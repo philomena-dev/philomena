@@ -1,6 +1,10 @@
 <tr class={"report-#{@report.id}"}>
   <td>
-    {reported_image(@conn, report_target(@report))}
+    <%= with {:image, image} <- reported_image(report_target(@report)) do %>
+      <div class="thumb-tiny-container">
+        <ImageHTML.image_container image={image} size={:thumb_tiny} conn={@conn} />
+      </div>
+    <% end %>
     {link_to_target(report_target(@report))}
   </td>
   <td>

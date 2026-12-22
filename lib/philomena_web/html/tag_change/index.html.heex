@@ -57,7 +57,7 @@
       <% non_retained = non_retained_tags(tag_change) %>
       <div class={"tag__change-block #{user_block_class(tag_change)}"}>
         <%= unless assigns[:hide_image] do %>
-          <div class="tag__change-image">
+          <div class="tag__change-image thumb-tiny-container">
             <ImageHTML.image_container image={tag_change.image} size={:thumb_tiny} conn={@conn} />
           </div>
         <% end %>

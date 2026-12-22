@@ -20,9 +20,9 @@
             {link(">>#{image.id}", to: ~p"/images/#{image}")}
           </span>
           <div class={"approval-items__details #{class_for_image(image)}"}>
-            <span>
-              {image_thumb(@conn, image)}
-            </span>
+            <div class="thumb-tiny-container">
+              <ImageHTML.image_container image={image} size={:thumb_tiny} conn={@conn} />
+            </div>
             <span>
               {warning_text(image)}
             </span>

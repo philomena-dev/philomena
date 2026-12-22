@@ -1,6 +1,7 @@
 defmodule PhilomenaWeb.Admin.ReportHTML do
   use PhilomenaWeb, :html
 
+  alias PhilomenaWeb.ImageHTML
   alias PhilomenaWeb.PaginationHTML
   alias PhilomenaWeb.ProfileHTML
   alias PhilomenaWeb.ReportHTML
@@ -44,15 +45,9 @@ defmodule PhilomenaWeb.Admin.ReportHTML do
     Enum.sort_by(tags, & &1.name)
   end
 
-  def reported_image(conn, %Image{} = image) do
-    PhilomenaWeb.ImageHTML.image_container(%{image: image, size: :thumb_tiny, conn: conn})
-  end
-
-  def reported_image(conn, %Comment{image: image}) do
-    PhilomenaWeb.ImageHTML.image_container(%{image: image, size: :thumb_tiny, conn: conn})
-  end
-
-  def reported_image(_conn, _target), do: nil
+  defp reported_image(%Image{} = image), do: {:image, image}
+  defp reported_image(%Comment{image: image}), do: {:image, image}
+  defp reported_image(_), do: nil
 
   embed_templates "report/*"
 end

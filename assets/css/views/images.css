@@ -96,7 +96,8 @@ span.spoiler div.image-container {
 }
 
 /* Used for elements that wrap .image-container */
-.thumb-tiny-container {
+.thumb-tiny-container,
+.thumb-tiny-container .image-container {
   width: var(--media-tiny-container-width);
   height: var(--media-tiny-container-width);
   place-content: center;
