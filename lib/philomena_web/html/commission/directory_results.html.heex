@@ -6,7 +6,7 @@ pagination = PaginationHTML.pagination(%{page: @commissions, route: route, conn:
     <div class="page__pagination">
       {pagination}
     </div>
-    <div class="page__options">
+    <div class="page__info">
       <%= cond do %>
         <% not is_nil(@conn.assigns.current_user) and not is_nil(@conn.assigns.current_user.commission) -> %>
           {link("View my listing", to: ~p"/profiles/#{@conn.assigns.current_user}/commission")}
