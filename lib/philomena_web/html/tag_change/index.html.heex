@@ -1,9 +1,7 @@
-<% route = @pagination_route %>
-<% pagination = PaginationHTML.pagination(%{page: @tag_changes, route: route, conn: @conn, params: scope(@conn)}) %>
 <h1>
   {@title}
 </h1>
-<%= form_for :tag_changes, @path, [method: "get", class: "hform hform__wide", enforce_utf8: false], fn f -> %>
+<%= form_for @changeset, @path, [method: "get", class: "hform hform__wide", enforce_utf8: false], fn f -> %>
   <div class="field">
     {text_input(f, :tcq,
       name: :tcq,
@@ -19,137 +17,58 @@
     {select(f, :sf, ["Sort by date": "created_at", "Sort by tag count": "tag_count", "Sort by added tag count": "added_tag_count", "Sort by removed tag count": "removed_tag_count"], name: :sf, class: "input input--separate-left", selected: @conn.params["sf"])}
     {select(f, :sd, [Descending: "desc", Ascending: "asc"], name: :sd, class: "input input--separate-left", selected: @conn.params["sd"])}
   </div>
+  <div :if={@changeset.action} class="field">
+    {error_tag(f, :tcq)}
+    {error_tag(f, :sf)}
+    {error_tag(f, :sd)}
+  </div>
   <div class="fieldlabel">
     For more information, see the <a href="/pages/search_syntax">search syntax documentation</a>.
     Wildcards are supported in all literal fields.
   </div>
   <br />
 <% end %>
-<div class="block__header">
-  <span class="block__header__title">Display only:</span>
-  {link("Removed", to: route.(scope_with_query(@conn, @removed_query)))}
-  {link("Added", to: route.(scope_with_query(@conn, @added_query)))}
-  {link("All", to: @path)}
-  <div class="page__pagination">
-    {pagination}
-  </div>
-</div>
-<%= if reverts_tag_changes?(@conn) do %>
-  <div class="block__header block__header--light block__header--sub">
-    <a data-click-checkall=".tag-changes-form">
-      <i class="fa fa-check"></i> Toggle all
-    </a>
-  </div>
-<% end %>
-<%= form_for :tag_changes, ~p"/tag_changes/revert", [class: "tag-changes-form"], fn _f -> %>
-  <div class="block__content tag__changes">
-    <div class="block block--fixed block--warning">
-      <h4>
-        <i class="fa fa-triangle-exclamation"></i>
-        <strong>Do not undo staff member tag changes!</strong>
-      </h4>
-      <p>Ask them if you believe their changes are wrong. Staff members usually have a good reason to change tags. There might also be additional context, which you either can't see, or simply are unaware of.</p>
-    </div>
-    <%= for tag_change <- @tag_changes do %>
-      <% {added_tags, removed_tags} = split_tags(tag_change) %>
-      <% added_tags_count = Enum.count(added_tags) %>
-      <% removed_tags_count = Enum.count(removed_tags) %>
-      <% non_retained = non_retained_tags(tag_change) %>
-      <div class={"tag__change-block #{user_block_class(tag_change)}"}>
-        <%= unless assigns[:hide_image] do %>
-          <div class="tag__change-image thumb-tiny-container">
-            <ImageHTML.image_container image={tag_change.image} size={:thumb_tiny} conn={@conn} />
-          </div>
-        <% end %>
-        <div class="flex__grow">
-          <div class="tag__change">
-            <div class="tag__change-info">
-              <UserAttributionHTML.anon_user object={tag_change} conn={@conn} />
-              <%= if staff?(tag_change) do %>
-                <div class="label label--small label--success">
-                  <i class="fa fa-gavel"></i> Staff Member
-                </div>
-              <% end %>
-              <div class="flex__grow hide-mobile"></div>
-              <span>
-                {pretty_time(tag_change.created_at)}
-              </span>
-              <div class="tag_change-tag-count">
-                <%= if added_tags_count > 0 do %>
-                  <div class="label label--small label--success">
-                    <i class="fa fa-plus"></i>
-                    {added_tags_count} tag(s)
-                  </div>
-                <% end %>
-                <%= if removed_tags_count > 0 do %>
-                  <div class="label label--small label--danger">
-                    <i class="fa fa-minus"></i>
-                    {removed_tags_count} tag(s)
-                  </div>
-                <% end %>
-              </div>
-            </div>
-          </div>
-          <div class="tag__change-tags">
-            <%= if added_tags_count > 0 do %>
-              <div class="added">
-                <i class="fa fa-plus"></i>
-                <div class="tag-list">
-                  <%= for tag <- added_tags do %>
-                    <div class={non_retained_class(non_retained, tag)}>
-                      <TagHTML.tag_with_count tag={tag} conn={@conn} />
-                    </div>
-                  <% end %>
-                </div>
-              </div>
-            <% end %>
-            <%= if removed_tags_count > 0 do %>
-              <div class="removed">
-                <i class="fa fa-minus"></i>
-                <div class="tag-list">
-                  <%= for tag <- removed_tags do %>
-                    <div class={non_retained_class(non_retained, tag)}>
-                      <TagHTML.tag_with_count tag={tag} conn={@conn} />
-                    </div>
-                  <% end %>
-                </div>
-              </div>
-            <% end %>
-          </div>
-          <%= if reverts_tag_changes?(@conn) or can?(@conn, :show, :identity_metadata) do %>
-            <div class="tag__change-tools">
-              <%= if can?(@conn, :show, :identity_metadata) do %>
-                {link_to_ip(@conn, tag_change.ip)}
-                {link_to_fingerprint(@conn, tag_change.fingerprint)}
-              <% end %>
-              <%= if reverts_tag_changes?(@conn) do %>
-                <div class="flex flex__grow"></div>
-                <a class="button button--state-danger" data-confirm="Are you really, really sure?" data-method="delete" href={~p"/tag_changes/#{tag_change}"}>
-                  <i class="fa fa-trash"></i>
-                  <span class="hide-mobile">Delete from history</span>
-                  <span class="hide-desktop">Delete</span>
-                </a>
-                <div class="flex flex--centered flex--gap-small">
-                  <span>Revert</span>
-                  <input class="fancy-checkbox" name="ids[]" type="checkbox" value={tag_change.id} />
-                </div>
-              <% end %>
-            </div>
-          <% end %>
-        </div>
-      </div>
-    <% end %>
-  </div>
-  <p>* Crossed out tags were reverted and thus are not retained</p>
-  <div class="block__header block__header--light">
+<%= if @tag_changes do %>
+  <% route = @pagination_route %>
+  <% pagination = PaginationHTML.pagination(%{page: @tag_changes, route: route, conn: @conn, params: scope(@conn)}) %>
+  <div class="block__header">
+    <span class="block__header__title">Display only:</span>
+    {link("Removed", to: route.(scope_with_query(@conn, @removed_query)))}
+    {link("Added", to: route.(scope_with_query(@conn, @added_query)))}
+    {link("All", to: @path)}
     <div class="page__pagination">
       {pagination}
     </div>
   </div>
   <%= if reverts_tag_changes?(@conn) do %>
-    {submit("Revert selected", class: "button", data: [confirm: "Are you really, really sure?"])}
-    <br />
-    <br />
+    <div class="block__header block__header--light block__header--sub">
+      <a data-click-checkall=".tag-changes-form">
+        <i class="fa fa-check"></i> Toggle all
+      </a>
+    </div>
+  <% end %>
+  <%= form_for :tag_changes, ~p"/tag_changes/revert", [class: "tag-changes-form"], fn _f -> %>
+    <div class="block__content tag__changes">
+      <div class="block block--fixed block--warning">
+        <h4>
+          <i class="fa fa-triangle-exclamation"></i>
+          <strong>Do not undo staff member tag changes!</strong>
+        </h4>
+        <p>Ask them if you believe their changes are wrong. Staff members usually have a good reason to change tags. There might also be additional context, which you either can't see, or simply are unaware of.</p>
+      </div>
+      <.tag_change :for={tag_change <- @tag_changes} tag_change={tag_change} conn={@conn} />
+    </div>
+    <p>* Crossed out tags were reverted and thus are not retained</p>
+    <div class="block__header block__header--light">
+      <div class="page__pagination">
+        {pagination}
+      </div>
+    </div>
+    <%= if reverts_tag_changes?(@conn) do %>
+      {submit("Revert selected", class: "button", data: [confirm: "Are you really, really sure?"])}
+      <br />
+      <br />
+    <% end %>
   <% end %>
 <% end %>
 <h3>Allowed fields</h3>
