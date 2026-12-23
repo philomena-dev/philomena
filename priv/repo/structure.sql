@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict FnbXwcN1od9bJXkDngz92hyTlKXzHjYymV3uRwgmHBMHey0b9e2DfcpGHFn8Jfc
+\restrict 7s2aZIHeZIvcvd9qBggfHnhd2Edd9zqf2jh7Q1KHhW39ojLffKiqLP81eRL4at0
 
 -- Dumped from database version 18.7
 -- Dumped by pg_dump version 18.7
@@ -1716,6 +1716,17 @@ ALTER SEQUENCE public.site_notices_id_seq OWNED BY public.site_notices.id;
 
 
 --
+-- Name: source_change_sources; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.source_change_sources (
+    source_change_id bigint NOT NULL,
+    source_url character varying(255) NOT NULL,
+    added boolean NOT NULL
+);
+
+
+--
 -- Name: source_changes; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -1725,10 +1736,7 @@ CREATE TABLE public.source_changes (
     user_id bigint,
     ip inet NOT NULL,
     created_at timestamp without time zone NOT NULL,
-    updated_at timestamp without time zone NOT NULL,
-    added boolean NOT NULL,
-    fingerprint character varying(255) NOT NULL,
-    value character varying(255) NOT NULL
+    fingerprint character varying(255) NOT NULL
 );
 
 
@@ -3200,6 +3208,14 @@ ALTER TABLE ONLY public.schema_migrations
 
 ALTER TABLE ONLY public.site_notices
     ADD CONSTRAINT site_notices_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: source_change_sources source_change_sources_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.source_change_sources
+    ADD CONSTRAINT source_change_sources_pkey PRIMARY KEY (source_change_id, source_url);
 
 
 --
@@ -6093,6 +6109,14 @@ ALTER TABLE ONLY public.rule_versions
 
 
 --
+-- Name: source_change_sources source_change_sources_source_change_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.source_change_sources
+    ADD CONSTRAINT source_change_sources_source_change_id_fkey FOREIGN KEY (source_change_id) REFERENCES public.source_changes(id) ON UPDATE CASCADE ON DELETE CASCADE;
+
+
+--
 -- Name: source_changes source_changes_image_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -6168,7 +6192,7 @@ ALTER TABLE ONLY public.users
 -- PostgreSQL database dump complete
 --
 
-\unrestrict FnbXwcN1od9bJXkDngz92hyTlKXzHjYymV3uRwgmHBMHey0b9e2DfcpGHFn8Jfc
+\unrestrict 7s2aZIHeZIvcvd9qBggfHnhd2Edd9zqf2jh7Q1KHhW39ojLffKiqLP81eRL4at0
 
 INSERT INTO public."schema_migrations" (version) VALUES (20200503002523);
 INSERT INTO public."schema_migrations" (version) VALUES (20200607000511);
@@ -6218,3 +6242,4 @@ INSERT INTO public."schema_migrations" (version) VALUES (20260831235832);
 INSERT INTO public."schema_migrations" (version) VALUES (20260905193823);
 INSERT INTO public."schema_migrations" (version) VALUES (20261001000000);
 INSERT INTO public."schema_migrations" (version) VALUES (20261106213604);
+INSERT INTO public."schema_migrations" (version) VALUES (20261223012319);

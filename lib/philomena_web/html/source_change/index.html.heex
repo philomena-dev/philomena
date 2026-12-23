@@ -9,8 +9,7 @@
       <thead>
         <tr>
           <th colspan="2">Image</th>
-          <th>Source</th>
-          <th>Action</th>
+          <th>Source changes</th>
           <th>Timestamp</th>
           <th>User</th>
         </tr>
@@ -27,13 +26,14 @@
               </div>
             </td>
             <td>
-              {source_change.source_url}
+              <ul>
+                <li :for={source <- source_change.source_change_sources}>
+                  <strong :if={source.added} class="success">Added</strong>
+                  <strong :if={not source.added} class="danger">Removed</strong>
+                  {source.source_url}
+                </li>
+              </ul>
             </td>
-            <%= if source_change.added do %>
-              <td class="success">Added</td>
-            <% else %>
-              <td class="danger">Removed</td>
-            <% end %>
             <td>
               {pretty_time(source_change.created_at)}
             </td>

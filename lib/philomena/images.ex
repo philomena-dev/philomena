@@ -66,7 +66,6 @@ defmodule Philomena.Images do
   alias Philomena.Images.Query, as: ImageQuery
   alias Philomena.Images.Search, as: ImageSearch
   alias Philomena.Images.Search.Scope
-  alias Philomena.SourceChanges.SourceChange
   alias Philomena.Users
   alias Philomena.Users.User
   alias PhilomenaQuery.Batch
@@ -1293,35 +1292,26 @@ defmodule Philomena.Images do
 
   @doc group: "Cross-context transaction helpers"
   @doc """
-  Adds the inverse of a source change to `multi` without recording a new
-  source-change row.
-
-  The image is locked and a reindex job is enqueued in the same transaction.
+  Reverts every URL in a locked edit on `:locked_image` and enqueues a
+  reindex without recording another source change.
 
   ## Examples
 
-      iex> put_revert_source_change(multi, source_change)
+      iex> put_revert_source_change(multi, :locked_change)
       %Philomena.Multi{}
 
   """
-  @spec put_revert_source_change(Multi.t(), SourceChange.t()) :: Multi.t()
-  def put_revert_source_change(%Multi{} = multi, %SourceChange{} = source_change) do
-    {added_sources, removed_sources} =
-      if source_change.added do
-        {[], [source_change.source_url]}
-      else
-        {[source_change.source_url], []}
-      end
-
-    image_query =
-      Image
-      |> where(id: ^source_change.image_id)
-      |> preload(:sources)
-
+  @spec put_revert_source_change(Multi.t(), Multi.name()) :: Multi.t()
+  def put_revert_source_change(%Multi{} = multi, change_step) do
     multi
-    |> Multi.lock_one(:locked_image, image_query)
-    |> Multi.update(:image, fn %{locked_image: image} ->
-      Image.source_changeset(image, added_sources, removed_sources)
+    |> Multi.update(:image, fn %{^change_step => change, locked_image: image} ->
+      {added, removed} = Enum.split_with(change.source_change_sources, & &1.added)
+
+      added = Enum.map(added, & &1.source_url)
+      removed = Enum.map(removed, & &1.source_url)
+
+      # Remove the added and add the removed
+      Image.source_changeset(image, removed, added)
     end)
     |> put_reindex_image(:image)
   end
@@ -2597,8 +2587,8 @@ defmodule Philomena.Images do
   @doc group: "Metadata editing"
   @doc """
   Updates the sources of the image named by `image_id`, on behalf of `actor`,
-  from `attrs` (`"old_sources"`/`"sources"` maps),
-  recording source change records attributed to the actor.
+  from `attrs` (`"old_sources"`/`"sources"` maps), recording one source edit
+  attributed to the actor.
 
   Banned actors are rejected first with `{:error, :ban}` (a write with no
   fingerprint is `{:error, :unauthorized}`), before the image is loaded. A

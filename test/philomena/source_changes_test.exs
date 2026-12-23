@@ -17,7 +17,7 @@ defmodule Philomena.SourceChangesTest do
 
   @pagination [page: 1, page_size: 25]
 
-  describe "list_image_source_changes/3" do
+  describe "list_image_source_changes/4" do
     test "an anonymous actor lists a public image's source changes newest-first" do
       image = image_fixture()
       older = source_change_fixture(image)
@@ -67,6 +67,31 @@ defmodule Philomena.SourceChangesTest do
 
       [entry] = page.entries
       assert entry.user.id == user.id
+    end
+
+    test "both filters include a mixed edit once with all its URLs" do
+      image = image_fixture()
+
+      sources = [
+        {"https://example.com/a", true},
+        {"https://example.com/b", true},
+        {"https://example.com/c", false}
+      ]
+
+      change = source_change_fixture(image, sources: sources)
+
+      for added <- [true, false] do
+        assert {:ok, %{source_changes: page}, _} =
+                 SourceChanges.list_image_source_changes(actor(), image.id, %{added: added},
+                   page: 1,
+                   page_size: 1
+                 )
+
+        assert page.total_entries == 1
+        assert [entry] = page.entries
+        assert entry.id == change.id
+        assert Enum.map(entry.source_change_sources, &{&1.source_url, &1.added}) == sources
+      end
     end
 
     test "page_size caps the entries and reports the total" do
@@ -200,7 +225,35 @@ defmodule Philomena.SourceChangesTest do
     end
   end
 
-  describe "put_erase_source_change/2" do
+  describe "erase_source_change/2" do
+    test "reverts a mixed edit together and deletes the full batch" do
+      added = "https://example.com/added"
+      removed = "https://example.com/removed"
+      image = image_fixture(sources: [added])
+      change = source_change_fixture(image, sources: [{added, true}, {removed, false}])
+
+      assert {:ok, %SourceChange{} = erased} =
+               SourceChanges.erase_source_change(actor(admin_user_fixture()), change.id)
+
+      assert erased.id == change.id
+      assert [%{source: ^removed}] = Repo.all(assoc(image, :sources))
+      refute Repo.exists?(assoc(image, :source_changes))
+      refute Repo.exists?(assoc(change, :source_change_sources))
+    end
+
+    test "a rejected reversion preserves the image and history" do
+      urls = for i <- 1..15, do: "https://example.com/#{i}"
+      image = image_fixture(sources: urls)
+      change = source_change_fixture(image, added: false)
+
+      assert {:error, %Ecto.Changeset{}} =
+               SourceChanges.erase_source_change(actor(admin_user_fixture()), change.id)
+
+      assert MapSet.new(Repo.all(assoc(image, :sources)), & &1.source) == MapSet.new(urls)
+      assert Repo.get(SourceChange, change.id)
+      assert Repo.exists?(assoc(change, :source_change_sources))
+    end
+
     test "deletes an added source change and removes its source from the image" do
       source = "https://spam.example/artwork"
       image = image_fixture(sources: [source])
