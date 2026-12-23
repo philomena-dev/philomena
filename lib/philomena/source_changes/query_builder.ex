@@ -4,6 +4,7 @@ defmodule Philomena.SourceChanges.QueryBuilder do
   import Ecto.Query, warn: false
 
   alias Philomena.SourceChanges.SourceChange
+  alias Philomena.SourceChanges.SourceChangeSource
   alias Philomena.SourceChanges.QueryForm
 
   @doc """
@@ -11,7 +12,7 @@ defmodule Philomena.SourceChanges.QueryBuilder do
 
   ## Parameters
 
-    * `added` - Optional filter by state. When omitted, filters nothing.
+    * `added` - Only include edits containing at least one matching URL change
 
   Returns `{:ok, query, query_form}` with a queryable that can be used with
   `Repo.paginate/2`, or `{:error, changeset}` if the provided parameters are
@@ -26,6 +27,7 @@ defmodule Philomena.SourceChanges.QueryBuilder do
            |> Ecto.Changeset.apply_action(:create) do
       query =
         SourceChange
+        |> from(as: :source_change)
         |> maybe_filter_added(query_form)
         |> order_by(desc: :created_at, desc: :id)
 
@@ -33,16 +35,14 @@ defmodule Philomena.SourceChanges.QueryBuilder do
     end
   end
 
+  defp maybe_filter_added(query, %QueryForm{added: nil}), do: query
+
   defp maybe_filter_added(query, %QueryForm{added: added}) do
-    case added do
-      true ->
-        where(query, added: true)
+    matching_sources =
+      from source in SourceChangeSource,
+        where: source.source_change_id == parent_as(:source_change).id,
+        where: source.added == ^added
 
-      false ->
-        where(query, added: false)
-
-      nil ->
-        query
-    end
+    where(query, exists(matching_sources))
   end
 end

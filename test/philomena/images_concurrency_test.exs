@@ -184,6 +184,25 @@ defmodule Philomena.ImagesConcurrencyTest do
            ) == 2
   end
 
+  test "concurrent identical edits record one batch without empty or repeated changes" do
+    image = image_fixture()
+    urls = ["https://example.com/a", "https://example.com/b"]
+    attrs = source_attrs([], urls)
+
+    results =
+      concurrently(
+        for _ <- 1..2 do
+          editor = actor(admin_user_fixture())
+          fn -> Images.update_image_sources(editor, image.id, attrs) end
+        end
+      )
+
+    assert Enum.all?(results, &match?({:ok, %{source_change_count: 1}}, &1))
+    assert source_urls(image) == urls
+    change = Repo.one!(assoc(image, :source_changes)) |> Repo.preload(:source_change_sources)
+    assert Enum.map(change.source_change_sources, & &1.source_url) == urls
+  end
+
   test "concurrent source addition and removal merge against the locked image" do
     base = "https://example.com/concurrent-base"
     added = "https://example.com/concurrent-added"

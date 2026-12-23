@@ -109,7 +109,7 @@ defmodule Philomena.Users.Eraser do
     # Revert all source changes
     SourceChange
     |> where(user_id: ^user.id)
-    |> order_by(desc: :created_at)
+    |> order_by(desc: :created_at, desc: :id)
     |> Repo.all()
     |> Enum.each(fn source_change ->
       {:ok, _change} =

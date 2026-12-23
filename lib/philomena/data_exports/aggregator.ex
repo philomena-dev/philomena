@@ -129,7 +129,7 @@ defmodule Philomena.DataExports.Aggregator do
        :conversation_id,
        :gallery_id
      ]},
-    {SourceChange, [:ip, :fingerprint, :user_agent, :referrer, :image_id, :added, :value]},
+    {SourceChange, [:ip, :fingerprint, :image_id]},
     {TagChange, [:ip, :fingerprint, :image_id]},
     {Topic, [:title, :anonymous, :forum_id]},
     {Bans.User, [:reason, :generated_ban_id]}

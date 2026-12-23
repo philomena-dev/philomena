@@ -9,6 +9,7 @@ defmodule Philomena.SourceChanges do
   """
 
   import Ecto.Query, warn: false
+  import Philomena.Query.Unnest
   import Philomena.Authorization, only: [authorize: 3, verify_write_access: 1]
 
   alias Philomena.Repo
@@ -17,6 +18,7 @@ defmodule Philomena.SourceChanges do
   alias Philomena.Images.Image
   alias Philomena.Multi
   alias Philomena.SourceChanges.SourceChange
+  alias Philomena.SourceChanges.SourceChangeSource
   alias Philomena.SourceChanges.QueryBuilder
   alias Philomena.SourceChanges.QueryForm
   alias Philomena.SourceChanges.SourceChangePage
@@ -27,7 +29,11 @@ defmodule Philomena.SourceChanges do
   alias PhilomenaQuery.Batch
   alias PhilomenaQuery.IpMask
 
-  @preloads [:user, image: [:user, :sources, tags: :aliases]]
+  @preloads [:user, :source_change_sources, image: [:user, :sources, tags: :aliases]]
+
+  defp source_change_source_rows(source_change, sources, added) do
+    Enum.map(sources, &%{source_change_id: source_change.id, source_url: &1, added: added})
+  end
 
   defp cast_ip(ip) do
     case EctoNetwork.INET.cast(ip) do
@@ -98,7 +104,8 @@ defmodule Philomena.SourceChanges do
 
   Images owns target loading and `:show` authorization. Malformed and absent
   IDs are not found; an existing image hidden from the actor is unauthorized.
-  Entries are newest first with their users and images preloaded.
+  Entries are newest first with their users, images and all changed URLs
+  preloaded. An addition or removal filter selects whole edits.
 
   ## Examples
 
@@ -295,18 +302,41 @@ defmodule Philomena.SourceChanges do
 
   """
   @spec erase_source_change(Actor.t(), Loader.integer_id()) ::
-          {:ok, SourceChange.t()} | {:error, :ban | :unauthorized | :not_found}
+          {:ok, SourceChange.t()}
+          | {:error, :ban | :unauthorized | :not_found | Ecto.Changeset.t()}
   def erase_source_change(%Actor{} = actor, source_change_id) do
     with :ok <- verify_write_access(actor),
          :ok <- authorize(actor, :erase, %User{}),
-         {:ok, source_change} <- Loader.fetch(SourceChange, source_change_id) do
+         {:ok, id} <- Loader.parse_id(source_change_id) do
+      image_id_query =
+        SourceChange
+        |> where(id: ^id)
+        |> select([c], c.image_id)
+
+      image_query =
+        Image
+        |> where([i], i.id in subquery(image_id_query))
+        |> preload(:sources)
+
       Multi.new()
-      |> Images.put_revert_source_change(source_change)
-      |> Multi.delete(:source_change, source_change)
+      |> Multi.lock_one(:locked_image, image_query)
+      |> Multi.lock_one(:locked_change, fn %{locked_image: image} ->
+        SourceChange
+        |> where(id: ^id, image_id: ^image.id)
+        |> preload(:source_change_sources)
+      end)
+      |> Images.put_revert_source_change(:locked_change)
+      |> Multi.delete(:source_change, fn %{locked_change: change} -> change end)
       |> Multi.transact()
       |> case do
         {:ok, %{source_change: %SourceChange{} = source_change}} ->
           {:ok, source_change}
+
+        {:error, step, :not_found, _changes} when step in [:locked_image, :locked_change] ->
+          {:error, :not_found}
+
+        {:error, :image, changeset, _changes} ->
+          {:error, changeset}
       end
     end
   end
@@ -323,10 +353,11 @@ defmodule Philomena.SourceChanges do
     multi
     |> Multi.all(
       {image_id, :history},
-      SourceChange
-      |> where(image_id: ^image_id)
-      |> order_by(desc: :created_at, desc: :id)
-      |> select([entry], %{id: entry.id, key: entry.source_url, added: entry.added})
+      SourceChangeSource
+      |> join(:inner, [entry], change in assoc(entry, :source_change))
+      |> where([entry, change], change.image_id == ^image_id)
+      |> order_by([entry, change], desc: change.created_at, desc: change.id)
+      |> select([entry], %{id: entry.source_change_id, key: entry.source_url, added: entry.added})
     )
     |> Multi.delete_all({:deleted, image_id}, fn %{{^image_id, :history} => history} ->
       # This logic intentionally matches TagChanges.put_squash_tag_changes/2.
@@ -334,51 +365,71 @@ defmodule Philomena.SourceChanges do
         Enum.reduce(history, {%{}, []}, fn entry, {pending, ids} ->
           case Map.get(pending, entry.key, []) do
             [previous | rest] when previous.added != entry.added ->
-              {Map.put(pending, entry.key, rest), [entry.id, previous.id | ids]}
+              {Map.put(pending, entry.key, rest),
+               [{entry.id, entry.key}, {previous.id, entry.key} | ids]}
 
             entries ->
-              previous = %{id: entry.id, added: entry.added}
-              {Map.put(pending, entry.key, [previous | entries]), ids}
+              {Map.put(pending, entry.key, [entry | entries]), ids}
           end
         end)
 
-      where(SourceChange, [entry], entry.id in ^ids)
+      from entry in SourceChangeSource,
+        join: pair in unnest(ids, source_change_id: :integer, source_url: :string),
+        on:
+          entry.source_change_id == pair.source_change_id and entry.source_url == pair.source_url
     end)
+    |> Multi.delete_all(
+      {:empty_source_changes, image_id},
+      SourceChange
+      |> from(as: :source_change)
+      |> where([source_change], source_change.image_id == ^image_id)
+      |> where(
+        not exists(where(SourceChangeSource, source_change_id: parent_as(:source_change).id))
+      )
+    )
   end
 
   @doc """
-  Records added and removed source URLs from an image mutation in `multi`.
+  Records the URLs added and removed by one image edit in a single batch.
+  An edit with no effective changes leaves no history.
 
-  The image owner can attach any image reindex needed by the surrounding
-  workflow after composing this operation.
+  ## Examples
+
+      iex> put_record_image_changes(multi, actor)
+      %Philomena.Multi{}
+
   """
   @spec put_record_image_changes(Multi.t(), Actor.t(), Multi.name()) :: Multi.t()
   def put_record_image_changes(%Multi{} = multi, %Actor{} = actor, image_step \\ :image) do
-    multi
-    |> Multi.run(:added_source_changes, fn repo, %{^image_step => image} ->
-      rows = Enum.map(image.added_sources, &source_change_attributes(actor, image, &1, true))
-      {count, nil} = repo.insert_all(SourceChange, rows)
-      {:ok, count}
-    end)
-    |> Multi.run(:removed_source_changes, fn repo, %{^image_step => image} ->
-      rows = Enum.map(image.removed_sources, &source_change_attributes(actor, image, &1, false))
-      {count, nil} = repo.insert_all(SourceChange, rows)
-      {:ok, count}
-    end)
-  end
+    Multi.merge(multi, fn
+      %{^image_step => %{added_sources: [], removed_sources: []}} ->
+        Multi.new()
 
-  defp source_change_attributes(%Actor{user: user} = actor, image, source, added) do
-    now = DateTime.utc_now(:second)
+      %{^image_step => image} ->
+        change = %SourceChange{
+          image_id: image.id,
+          user_id: actor.user && actor.user.id,
+          ip: actor.ip,
+          fingerprint: actor.fingerprint
+        }
 
-    %{
-      image_id: image.id,
-      source_url: source,
-      user_id: if(user, do: user.id),
-      created_at: now,
-      updated_at: now,
-      ip: actor.ip,
-      fingerprint: actor.fingerprint,
-      added: added
-    }
+        Multi.new()
+        |> Multi.insert(:source_change, change)
+        |> Multi.run(:source_changes, fn repo, %{source_change: source_change} ->
+          {added_count, nil} =
+            repo.insert_all(
+              SourceChangeSource,
+              source_change_source_rows(source_change, image.added_sources, true)
+            )
+
+          {removed_count, nil} =
+            repo.insert_all(
+              SourceChangeSource,
+              source_change_source_rows(source_change, image.removed_sources, false)
+            )
+
+          {:ok, {added_count, removed_count}}
+        end)
+    end)
   end
 end

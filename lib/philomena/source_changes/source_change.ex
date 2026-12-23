@@ -1,6 +1,5 @@
 defmodule Philomena.SourceChanges.SourceChange do
   use Ecto.Schema
-  import Ecto.Changeset
 
   @type t :: %__MODULE__{}
 
@@ -8,27 +7,12 @@ defmodule Philomena.SourceChanges.SourceChange do
     belongs_to :user, Philomena.Users.User
     belongs_to :image, Philomena.Images.Image
 
+    has_many :source_change_sources, Philomena.SourceChanges.SourceChangeSource,
+      preload_order: [desc: :added, asc: :source_url]
+
     field :ip, EctoNetwork.INET
     field :fingerprint, :string
-    field :value, :string
-    field :added, :boolean
 
-    field :source_url, :string, source: :value
-
-    timestamps(inserted_at: :created_at, type: :utc_datetime)
-  end
-
-  @doc false
-  def changeset(source_change, attrs) do
-    source_change
-    |> cast(attrs, [])
-    |> validate_required([])
-  end
-
-  @doc false
-  def creation_changeset(source_change, attrs, attribution) do
-    source_change
-    |> cast(attrs, [:source_url])
-    |> change(attribution)
+    timestamps(inserted_at: :created_at, updated_at: false, type: :utc_datetime)
   end
 end

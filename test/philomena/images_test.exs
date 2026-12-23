@@ -4087,10 +4087,52 @@ defmodule Philomena.ImagesTest do
       assert result.image.id == image.id
       assert result.source_change_count == 1
 
-      change = Repo.one(from s in SourceChange, where: s.image_id == ^image.id)
-      assert change.source_url == "https://example.com/art"
+      change =
+        Repo.one!(
+          from s in SourceChange, where: s.image_id == ^image.id, preload: :source_change_sources
+        )
+
       assert change.user_id == user.id
-      assert change.added == true
+
+      assert [%{source_url: "https://example.com/art", added: true}] =
+               change.source_change_sources
+
+      assert Repo.reload!(user).metadata_updates_count == 1
+    end
+
+    test "records only the effective additions and removals as one attributed edit" do
+      user = confirmed_user_fixture()
+      actor = actor(user)
+      old = "https://example.com/old"
+      kept = "https://example.com/kept"
+      image = image_fixture(sources: [old, kept])
+
+      attrs = %{
+        old_sources: [%{source: old}],
+        sources: [
+          %{source: kept},
+          %{source: "https://example.com/a"},
+          %{source: "https://example.com/b"}
+        ]
+      }
+
+      assert {:ok, %{source_change_count: 1}} =
+               Images.update_image_sources(actor, image.id, attrs)
+
+      change =
+        Repo.one!(
+          from s in SourceChange, where: s.image_id == ^image.id, preload: :source_change_sources
+        )
+
+      assert change.user_id == user.id
+      assert change.ip == actor.ip
+      assert change.fingerprint == actor.fingerprint
+
+      assert Enum.map(change.source_change_sources, &{&1.source_url, &1.added}) == [
+               {"https://example.com/a", true},
+               {"https://example.com/b", true},
+               {old, false}
+             ]
 
       assert Repo.reload!(user).metadata_updates_count == 1
     end
@@ -4105,8 +4147,14 @@ defmodule Philomena.ImagesTest do
                  add_source_attrs("https://example.com/anon")
                )
 
-      change = Repo.one(from s in SourceChange, where: s.image_id == ^image.id)
-      assert change.source_url == "https://example.com/anon"
+      change =
+        Repo.one!(
+          from s in SourceChange, where: s.image_id == ^image.id, preload: :source_change_sources
+        )
+
+      assert [%{source_url: "https://example.com/anon", added: true}] =
+               change.source_change_sources
+
       assert change.user_id == nil
     end
 
@@ -5478,6 +5526,22 @@ defmodule Philomena.ImagesTest do
   end
 
   describe "create_image_source_change_squash/2" do
+    test "removes only canceled URLs from a batch and deletes empty batches" do
+      kept = "https://example.com/kept"
+      canceled = "https://example.com/canceled"
+      image = image_fixture(sources: [kept])
+      first = source_change_fixture(image, sources: [{kept, true}, {canceled, true}])
+      second = source_change_fixture(image, source_url: canceled, added: false)
+
+      assert {:ok, _} =
+               Images.create_image_source_change_squash(actor(moderator_user_fixture()), image.id)
+
+      assert [%{source_url: ^kept, added: true}] = Repo.all(assoc(first, :source_change_sources))
+      assert Repo.get(SourceChange, first.id)
+      refute Repo.get(SourceChange, second.id)
+      assert source_urls(image) == [kept]
+    end
+
     test "cancels a removal and revert, preserving the original source change and other images" do
       image = image_fixture()
       other = image_fixture()

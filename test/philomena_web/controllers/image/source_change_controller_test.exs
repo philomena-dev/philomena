@@ -3,6 +3,7 @@ defmodule PhilomenaWeb.Image.SourceChangeControllerTest do
 
   import Philomena.AttributionFixtures
   import Philomena.ImagesFixtures
+  import Philomena.SourceChangesFixtures
 
   alias Philomena.Images
 
@@ -21,6 +22,20 @@ defmodule PhilomenaWeb.Image.SourceChangeControllerTest do
 
       assert response =~ "Source Changes on Image #{image.id} - Derpibooru"
       assert response =~ "https://example.com/test-source"
+    end
+
+    test "shows additions and removals together in one history row", %{conn: conn} do
+      image = image_fixture()
+      added = "https://example.org/new"
+      removed = "https://example.org/old"
+      source_change_fixture(image, sources: [{added, true}, {removed, false}])
+
+      response = html_response(get(conn, ~p"/images/#{image}/source_changes"), 200)
+
+      [row] = String.split(response, "</tr>") |> Enum.filter(&String.contains?(&1, added))
+      assert row =~ removed
+      assert row =~ "Added"
+      assert row =~ "Removed"
     end
 
     test "renders with no source changes", %{conn: conn} do
