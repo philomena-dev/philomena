@@ -4,6 +4,7 @@ defmodule Philomena.DataExports.Aggregator do
   """
 
   import Ecto.Query
+  alias Philomena.Loader
   alias PhilomenaQuery.Batch
 
   # Direct PII
@@ -74,24 +75,14 @@ defmodule Philomena.DataExports.Aggregator do
 
   # All these also have created_at and are selected by user_id
   @indirect_columns [
+    {Settings, @user_settings_columns, :user_id, :user_id},
     {Donation, [:email, :amount, :fee, :note]},
     {UserFingerprint, [:fingerprint, :uses, :updated_at]},
     {UserIp, [:ip, :uses, :updated_at]},
     {UserNameChange, [:name]},
     {ArtistLink, [:aasm_state, :uri, :public, :tag_id]},
     {Award, [:label, :badge_name, :badge_id]},
-    {Comment,
-     [
-       :ip,
-       :fingerprint,
-       :user_agent,
-       :referrer,
-       :anonymous,
-       :image_id,
-       :edited_at,
-       :edit_reason,
-       :body
-     ]},
+    {Comment, [:ip, :fingerprint, :anonymous, :image_id, :edited_at, :edit_reason, :body]},
     {Commission,
      [:open, :sheet_image_id, :categories, :information, :contact, :will_create, :will_not_create]},
     {DnpEntry, [:tag_id, :aasm_state, :dnp_type, :hide_reason, :feedback, :reason, :instructions],
@@ -110,16 +101,14 @@ defmodule Philomena.DataExports.Aggregator do
     {ImageFave, [:image_id], :user_id, :image_id},
     {ImageHide, [:image_id], :user_id, :image_id},
     {ImageVote, [:image_id, :up], :user_id, :image_id},
-    {Image, [:ip, :fingerprint, :user_agent, :referrer, :anonymous, :description]},
-    {PollVote, [:rank, :poll_option_id]},
-    {Post,
-     [:ip, :fingerprint, :user_agent, :referrer, :anonymous, :edited_at, :edit_reason, :body]},
+    {Image, [:ip, :fingerprint, :anonymous, :description]},
+    {PollVote, [:poll_option_id]},
+    {Post, [:ip, :fingerprint, :anonymous, :edited_at, :edit_reason, :body]},
     {Report,
      [
        :ip,
        :fingerprint,
        :user_agent,
-       :referrer,
        :reason,
        :image_id,
        :comment_id,
@@ -136,18 +125,19 @@ defmodule Philomena.DataExports.Aggregator do
   ]
 
   @doc """
-  Get all of the export data for the given user.
+  Get all of the export data for the given user ID.
   """
+  @spec get_for_user(integer()) ::
+          {:ok, [{String.t(), Enumerable.t(iodata())}]}
+          | {:error, :not_found}
   def get_for_user(user_id) do
-    [select_user(user_id), select_user_settings(user_id)] ++ select_indirect(user_id)
-  end
-
-  defp select_user(user_id) do
-    select_schema_by_key(user_id, User, @user_columns, :id)
-  end
-
-  defp select_user_settings(user_id) do
-    select_schema_by_key(user_id, Settings, @user_settings_columns, :user_id, :user_id)
+    with {:ok, user} <-
+           User
+           |> select([u], map(u, ^@user_columns))
+           |> Loader.fetch(user_id) do
+      account = {"users.jsonl", results_as_json_lines([user])}
+      {:ok, [account | select_indirect(user_id)]}
+    end
   end
 
   defp select_indirect(user_id) do
@@ -171,7 +161,7 @@ defmodule Philomena.DataExports.Aggregator do
          id_field \\ :id
        ) do
     table_name = schema_name.__schema__(:source)
-    columns = [:created_at] ++ columns
+    columns = [:created_at | columns]
 
     {"#{table_name}.jsonl",
      schema_name
@@ -181,12 +171,14 @@ defmodule Philomena.DataExports.Aggregator do
      |> results_as_json_lines()}
   end
 
-  defp results_as_json_lines(list_of_maps) do
-    Stream.map(list_of_maps, fn map ->
-      map
-      |> Map.new(fn {k, v} -> {k, to_string(v)} end)
-      |> JSON.encode!()
-      |> Kernel.<>("\n")
+  defp results_as_json_lines(records) do
+    Stream.map(records, fn record ->
+      [JSON.encode_to_iodata!(record, &encode_value/2), "\n"]
     end)
   end
+
+  defp encode_value(%Postgrex.INET{} = ip, encoder),
+    do: JSON.protocol_encode(to_string(ip), encoder)
+
+  defp encode_value(value, encoder), do: JSON.protocol_encode(value, encoder)
 end

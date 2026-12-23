@@ -59,9 +59,9 @@ pub fn start_file(writer: WriterResourceArc, name: &str) -> Atom {
 }
 
 pub fn write(writer: WriterResourceArc, data: &[u8]) -> Atom {
-    with_writer(writer, |writer| writer.as_mut()?.write(data).ok())
+    with_writer(writer, |writer| writer.as_mut()?.write_all(data).ok())
 }
 
 pub fn finish(writer: WriterResourceArc) -> Atom {
-    with_writer(writer, |writer| writer.take().map(|w| w.finish().ok()))
+    with_writer(writer, |writer| writer.take()?.finish().ok())
 }

@@ -8,40 +8,31 @@ defmodule Philomena.DataExports.ZipGenerator do
   @doc """
   Write the ZIP file for the given aggregate data.
 
-  Expects a list of 2-tuples, with the first element being the name of the
-  file to generate, and the second element being a stream which generates the
-  binary contents of the file.
+  Each entry pairs a filename with a stream of iodata. Stop at the first
+  failure to open, write, or finish the archive.
   """
-  @spec generate(Path.t(), Enumerable.t()) :: :ok | atom()
+  @spec generate(Path.t(), Enumerable.t({String.t(), Enumerable.t(iodata())})) :: :ok | :error
   def generate(filename, aggregate) do
-    case Native.zip_open_writer(filename) do
-      {:ok, zip} ->
-        stream_aggregate(zip, aggregate)
-
-      error ->
-        error
+    with {:ok, zip} <- Native.zip_open_writer(filename),
+         :ok <- stream_aggregate(zip, aggregate) do
+      Native.zip_finish(zip)
+    else
+      _ ->
+        :error
     end
   end
 
-  @spec stream_aggregate(reference(), Enumerable.t()) :: {:ok, reference()} | :error
+  @spec stream_aggregate(reference(), Enumerable.t()) :: :ok | :error
   defp stream_aggregate(zip, aggregate) do
-    aggregate
-    |> Enum.reduce_while(:ok, fn {name, content_stream}, _ ->
+    Enum.reduce_while(aggregate, :ok, fn {name, content_stream}, _ ->
       with :ok <- Native.zip_start_file(zip, name),
            :ok <- stream_file_data(zip, content_stream) do
         {:cont, :ok}
       else
-        error ->
-          {:halt, error}
+        :error ->
+          {:halt, :error}
       end
     end)
-    |> case do
-      :ok ->
-        Native.zip_finish(zip)
-
-      error ->
-        error
-    end
   end
 
   @spec stream_file_data(reference(), Enumerable.t(iodata())) :: :ok | :error
