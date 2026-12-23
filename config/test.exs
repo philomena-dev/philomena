@@ -39,17 +39,14 @@ config :philomena,
   search_target_poll_interval_ms: 1_000,
   search_migration_settle_ms: 0
 
-# External call stubbing. The mailer delivers to the test process
-# (`Swoosh.TestAssertions.assert_email_sent/1`); ex_aws object storage
-# operations succeed without any storage running; PhilomenaProxy.Http
-# (scrapers, camo) routes through Req.Test - tests that trigger outbound
-# HTTP must `Req.Test.stub(PhilomenaProxy.Http, fun)` or the request raises.
-# The mailer and ex_aws defaults set in config/runtime.exs are skipped for
-# the test environment so these values win.
+# Deliver mail to the test process and keep storage requests off the network.
 config :philomena, Philomena.Mailer, adapter: Swoosh.Adapters.Test
 
-config :ex_aws, http_client: Philomena.ExAwsHttpClientStub
+s3_stub = fn conn -> Plug.Conn.send_resp(conn, 200, "") end
+config :philomena, :s3_primary_options, plug: s3_stub
+config :philomena, :s3_secondary_options, plug: s3_stub
 
+# Scrapers and camo requests require an explicit Req.Test stub.
 config :philomena, :req_options, plug: {Req.Test, PhilomenaProxy.Http}
 
 # We don't run a server during test. If one is required,

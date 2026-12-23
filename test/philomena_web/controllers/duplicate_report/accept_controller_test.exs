@@ -2,7 +2,7 @@ defmodule PhilomenaWeb.DuplicateReport.AcceptControllerTest do
   use PhilomenaWeb.ConnCase, async: true
 
   # Accepting a report merges the source image into the target: the merge
-  # runs synchronously (S3 ops go through the ex_aws stub, reindexing is a
+  # runs synchronously (S3 ops go through the S3 stub, reindexing is a
   # dead Oban enqueue).
 
   import Philomena.ImagesFixtures

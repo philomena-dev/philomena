@@ -331,7 +331,7 @@ defmodule PhilomenaMedia.Uploader do
   > `persist_upload/3` instead.
 
   The storage key and the file path to upload are passed through
-  to `PhilomenaMedia.Objects.upload/2` without modification. See the definition of that function for
+  to `PhilomenaMedia.Objects.put/2` without modification. See the definition of that function for
   additional details.
 
   ## Example
@@ -342,7 +342,7 @@ defmodule PhilomenaMedia.Uploader do
   """
   @spec persist_file(Objects.key(), Path.t()) :: :ok
   def persist_file(key, file_path) do
-    Objects.upload(key, file_path)
+    Objects.put(key, file_path)
   end
 
   @doc """
