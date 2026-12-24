@@ -95,6 +95,28 @@ defmodule Philomena.Users.AdministrationTest do
       assert log.subject_path == Paths.profile_path(updated)
     end
 
+    test "enqueues the rename job only when the name changes" do
+      target = managed_target()
+      admin = actor(admin_user_fixture())
+      params = %{"name" => target.name, "email" => target.email, "role" => "user"}
+
+      rename_jobs = fn ->
+        Repo.all(
+          from job in Oban.Job,
+            where: job.worker == ^inspect(Philomena.Workers.UserRenameJob),
+            select: job.args
+        )
+      end
+
+      assert {:ok, _} = Users.update_user(admin, target.slug, params)
+      assert rename_jobs.() == []
+
+      new_name = "Renamed#{System.unique_integer([:positive])}"
+
+      assert {:ok, _} = Users.update_user(admin, target.slug, %{params | "name" => new_name})
+      assert rename_jobs.() == [%{"old_name" => target.name, "new_name" => new_name}]
+    end
+
     test "an invalid role is a rejected changeset whose data has roles preloaded" do
       target = managed_target()
 
