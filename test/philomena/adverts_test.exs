@@ -18,6 +18,7 @@ defmodule Philomena.AdvertsTest do
 
   alias Philomena.Adverts
   alias Philomena.Adverts.Advert
+  alias Philomena.Files.Temporary
   alias Philomena.ModerationLogs.ModerationLog
   alias Philomena.Repo
 
@@ -98,6 +99,7 @@ defmodule Philomena.AdvertsTest do
 
       assert advert.title == "Advert To Create"
       assert Repo.get_by(Advert, title: "Advert To Create")
+      refute Repo.exists?(Temporary)
 
       assert [log] = moderation_logs()
       assert log.user_id == admin.id
@@ -247,8 +249,12 @@ defmodule Philomena.AdvertsTest do
       admin = admin_user_fixture()
       advert = advert_fixture()
 
-      assert {:ok, %Advert{}} =
+      assert {:ok, %Advert{} = updated} =
                Adverts.update_advert_image(actor(admin), "#{advert.id}", media_png_upload())
+
+      assert updated.image != advert.image
+      old_key = Path.join(Application.fetch_env!(:philomena, :advert_file_root), advert.image)
+      assert [%Temporary{state: "orphan", storage_key: ^old_key}] = Repo.all(Temporary)
 
       assert [log] = moderation_logs()
       assert log.user_id == admin.id

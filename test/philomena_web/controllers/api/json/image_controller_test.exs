@@ -213,8 +213,7 @@ defmodule PhilomenaWeb.Api.Json.ImageControllerTest do
                  "image_orig_size" => ["can't be blank"],
                  "image_sha512_hash" => ["can't be blank"],
                  "image_size" => ["can't be blank"],
-                 "image_width" => ["can't be blank"],
-                 "uploaded_image" => ["can't be blank"]
+                 "image_width" => ["can't be blank"]
                }
              }
     end

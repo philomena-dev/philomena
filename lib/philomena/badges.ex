@@ -13,16 +13,22 @@ defmodule Philomena.Badges do
   alias Philomena.Multi
   alias Philomena.Attribution.Actor
   alias Philomena.Authorization
-  alias Philomena.Badges.{Award, Badge, Uploader}
+  alias Philomena.Badges.{Award, Badge}
+  alias Philomena.Files
   alias Philomena.Loader
   alias Philomena.ModerationLogs
   alias Philomena.ModerationLogs.Paths
   alias Philomena.Repo
   alias Philomena.Users
   alias Philomena.Users.User
+  alias PhilomenaMedia.Uploader
 
   defp load_badge(actor, action, id) do
     Loader.fetch_and_authorize(Badge, actor, action, id)
+  end
+
+  defp badge_file_root do
+    Application.get_env(:philomena, :badge_file_root)
   end
 
   @doc """
@@ -91,15 +97,16 @@ defmodule Philomena.Badges do
           | {:error, Authorization.write_error_reason() | Ecto.Changeset.t()}
   def create_badge(%Actor{} = actor, attrs, upload) do
     with :ok <- verify_write_access(actor),
-         :ok <- authorize(actor, :create, Badge) do
-      badge_changeset =
-        %Badge{}
-        |> Badge.changeset(attrs)
-        |> Uploader.analyze_upload(upload)
-
+         :ok <- authorize(actor, :create, Badge),
+         image_attrs = Uploader.analyze_changes("image", upload),
+         {:ok, changeset, temporary} <-
+           %Badge{}
+           |> Badge.changeset(attrs)
+           |> Badge.image_changeset(image_attrs)
+           |> Files.stage_upload(upload, badge_file_root(), :image, :image_mime_type) do
       Multi.new()
-      |> Multi.insert(:badge, badge_changeset)
-      |> Uploader.put_persist_upload_and_unpersist_old(:badge)
+      |> Multi.insert(:badge, changeset)
+      |> Files.put_commit_temporary(temporary)
       |> ModerationLogs.put_log(
         :moderation_log,
         actor,
@@ -219,15 +226,17 @@ defmodule Philomena.Badges do
           | {:error, Authorization.write_error_reason() | :not_found | Ecto.Changeset.t()}
   def update_badge_image(%Actor{} = actor, id, upload) do
     with :ok <- verify_write_access(actor),
-         {:ok, badge} <- load_badge(actor, :update_image, id) do
-      badge_changeset =
-        badge
-        |> Badge.changeset()
-        |> Uploader.analyze_upload(upload)
-
+         {:ok, badge} <- load_badge(actor, :update_image, id),
+         image_attrs = Uploader.analyze_changes("image", upload),
+         {:ok, changeset, temporary} <-
+           badge
+           |> Badge.image_changeset(image_attrs)
+           |> Files.stage_upload(upload, badge_file_root(), :image, :image_mime_type) do
       Multi.new()
-      |> Multi.update(:badge, badge_changeset)
-      |> Uploader.put_persist_upload_and_unpersist_old(:badge)
+      |> Multi.lock_one(:locked_badge, where(Badge, id: ^badge.id))
+      |> Multi.update(:badge, changeset)
+      |> Files.put_commit_temporary(temporary)
+      |> Files.put_remove_file(:locked_badge, badge_file_root(), :image)
       |> ModerationLogs.put_log(
         :moderation_log,
         actor,

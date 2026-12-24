@@ -18,7 +18,6 @@ defmodule Philomena.DuplicateReports do
   alias Philomena.DuplicateReports.QueryForm
   alias Philomena.DuplicateReports.SearchQuery
   alias Philomena.DuplicateReports.SearchResult
-  alias Philomena.DuplicateReports.Uploader
   alias Philomena.ImageIntensities.ImageIntensity
   alias Philomena.Images
   alias Philomena.Images.Image
@@ -27,6 +26,8 @@ defmodule Philomena.DuplicateReports do
   alias Philomena.ModerationLogs.Paths
   alias Philomena.Multi
   alias Philomena.Repo
+
+  alias PhilomenaMedia.Uploader
 
   @report_preloads [
     :user,
@@ -333,14 +334,15 @@ defmodule Philomena.DuplicateReports do
           {:ok, SearchResult.t()} | {:error, :unauthorized | Ecto.Changeset.t()}
   def create_reverse_search(%Actor{} = actor, attrs, upload) do
     with :ok <- authorize(actor, :search, DuplicateReport),
+         image_attrs = Uploader.analyze_changes("image", upload),
          {:ok, search_query} <-
            %SearchQuery{}
            |> SearchQuery.changeset(attrs)
-           |> Uploader.analyze_upload(upload)
+           |> SearchQuery.image_changeset(image_attrs)
            |> Ecto.Changeset.apply_action(:create) do
       analysis = SearchQuery.to_analysis(search_query)
 
-      case PhilomenaMedia.Processors.intensities(analysis, search_query.uploaded_image) do
+      case PhilomenaMedia.Processors.intensities(analysis, upload.path) do
         {:ok, intensities} ->
           images =
             actor

@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict 7s2aZIHeZIvcvd9qBggfHnhd2Edd9zqf2jh7Q1KHhW39ojLffKiqLP81eRL4at0
+\restrict FzAsW3984BrLV8rYRuSUKXQdn7ITUUNaQHmufJsG47qYU7e5K6X3ToqGs96Ypgs
 
 -- Dumped from database version 18.7
 -- Dumped by pg_dump version 18.7
@@ -608,6 +608,37 @@ CREATE SEQUENCE public.duplicate_reports_id_seq
 --
 
 ALTER SEQUENCE public.duplicate_reports_id_seq OWNED BY public.duplicate_reports.id;
+
+
+--
+-- Name: file_temporaries; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.file_temporaries (
+    id bigint NOT NULL,
+    created_at timestamp without time zone NOT NULL,
+    storage_key character varying(255) NOT NULL,
+    state character varying(255) NOT NULL
+);
+
+
+--
+-- Name: file_temporaries_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.file_temporaries_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: file_temporaries_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.file_temporaries_id_seq OWNED BY public.file_temporaries.id;
 
 
 --
@@ -2596,6 +2627,13 @@ ALTER TABLE ONLY public.duplicate_reports ALTER COLUMN id SET DEFAULT nextval('p
 
 
 --
+-- Name: file_temporaries id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.file_temporaries ALTER COLUMN id SET DEFAULT nextval('public.file_temporaries_id_seq'::regclass);
+
+
+--
 -- Name: filters id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -2992,6 +3030,14 @@ ALTER TABLE ONLY public.donations
 
 ALTER TABLE ONLY public.duplicate_reports
     ADD CONSTRAINT duplicate_reports_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: file_temporaries file_temporaries_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.file_temporaries
+    ADD CONSTRAINT file_temporaries_pkey PRIMARY KEY (id);
 
 
 --
@@ -3410,6 +3456,13 @@ CREATE INDEX comment_versions_comment_id_created_at_index ON public.comment_vers
 --
 
 CREATE INDEX comment_versions_user_id_index ON public.comment_versions USING btree (user_id);
+
+
+--
+-- Name: file_temporaries_storage_key_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX file_temporaries_storage_key_index ON public.file_temporaries USING btree (storage_key);
 
 
 --
@@ -6192,7 +6245,7 @@ ALTER TABLE ONLY public.users
 -- PostgreSQL database dump complete
 --
 
-\unrestrict 7s2aZIHeZIvcvd9qBggfHnhd2Edd9zqf2jh7Q1KHhW39ojLffKiqLP81eRL4at0
+\unrestrict FzAsW3984BrLV8rYRuSUKXQdn7ITUUNaQHmufJsG47qYU7e5K6X3ToqGs96Ypgs
 
 INSERT INTO public."schema_migrations" (version) VALUES (20200503002523);
 INSERT INTO public."schema_migrations" (version) VALUES (20200607000511);
@@ -6245,3 +6298,4 @@ INSERT INTO public."schema_migrations" (version) VALUES (20261106213604);
 INSERT INTO public."schema_migrations" (version) VALUES (20261223012319);
 INSERT INTO public."schema_migrations" (version) VALUES (20261226225647);
 INSERT INTO public."schema_migrations" (version) VALUES (20261227200129);
+INSERT INTO public."schema_migrations" (version) VALUES (20261229131858);

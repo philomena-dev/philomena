@@ -1,5 +1,6 @@
 defmodule PhilomenaWeb.FirehosePublisherTest do
-  use Philomena.DataCase, async: true
+  # The shared firehose publisher also processes events from other tests.
+  use Philomena.DataCase, async: false
 
   import Philomena.CommentsFixtures
   import Philomena.ForumsFixtures

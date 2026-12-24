@@ -9,50 +9,54 @@ defmodule Philomena.Autocomplete do
 
   import Ecto.Query, warn: false
 
-  alias Philomena.Autocomplete.{Autocomplete, Generator}
-  alias Philomena.Repo
-
   alias Philomena.Autocomplete.Autocomplete
   alias Philomena.Autocomplete.Generator
-  alias Philomena.Autocomplete.Uploader
+  alias Philomena.Files
+  alias Philomena.Multi
+  alias Philomena.Repo
+
+  alias PhilomenaMedia.Filename
+  alias PhilomenaMedia.Upload
+  alias PhilomenaMedia.Uploader
+
+  defp autocomplete_file_root do
+    Application.get_env(:philomena, :autocomplete_file_root)
+  end
 
   # Writing to the temporary file does not allow traversal
   # sobelow_skip ["Traversal.FileModule"]
   defp generate_autocomplete! do
     content = Generator.generate()
     file = Briefly.create!()
+    upload = %Upload{path: file, filename: Filename.build("bin")}
+
     :ok = File.write!(file, content)
 
-    changeset = Uploader.prepare_upload(%Autocomplete{}, file)
-    {:ok, autocomplete} = Ecto.Changeset.apply_action(changeset, :create)
+    {:ok, changeset, temporary} =
+      %Autocomplete{}
+      |> Autocomplete.changeset(Uploader.upload_changes("file", upload.filename))
+      |> Files.stage_upload(upload, autocomplete_file_root(), :file, :file_mime_type)
 
-    # Upload first, then write the row, so missing file isn't observed
-    Uploader.persist_upload(autocomplete)
-    Repo.insert!(autocomplete)
+    {:ok, _} =
+      Multi.new()
+      |> Multi.insert(:autocomplete, changeset)
+      |> Files.put_commit_temporary(temporary)
+      |> Multi.transact()
 
     :ok
   end
 
   defp prune_autocomplete! do
-    ids =
-      Autocomplete
-      |> where([ac], ac.created_at < ago(1, "week"))
-      |> Repo.all()
-      |> Enum.map(fn autocomplete ->
-        autocomplete
-        |> Autocomplete.prune_changeset()
-        |> Ecto.Changeset.apply_changes()
-        |> Uploader.unpersist_upload()
-
-        autocomplete.id
-      end)
-
-    {_count, nil} =
-      Autocomplete
-      |> where([ac], ac.id in ^ids)
-      |> Repo.delete_all()
-
-    :ok
+    Autocomplete
+    |> where([ac], ac.created_at < ago(1, "week"))
+    |> Repo.all()
+    |> Enum.each(fn autocomplete ->
+      {:ok, _changes} =
+        Multi.new()
+        |> Multi.delete(:autocomplete, autocomplete)
+        |> Files.put_remove_file(:autocomplete, autocomplete_file_root(), :file)
+        |> Multi.transact()
+    end)
   end
 
   @doc """

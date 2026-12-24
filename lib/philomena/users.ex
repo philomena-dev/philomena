@@ -13,13 +13,16 @@ defmodule Philomena.Users do
   import Philomena.Authorization,
     only: [authorize: 3, verify_not_banned: 1, verify_write_access: 1]
 
+  alias Philomena.Files
   alias Philomena.Multi
   alias Philomena.Repo
   alias Philomena.Tags
 
   alias Philomena.Attribution.Actor
-  alias PhilomenaQuery.Search
   alias Philomena.Users
+
+  alias PhilomenaQuery.Search
+  alias PhilomenaMedia.Uploader
 
   alias Philomena.Users.{
     AdminUserForm,
@@ -28,7 +31,6 @@ defmodule Philomena.Users do
     QueryForm,
     RoleForm,
     Settings,
-    Uploader,
     User,
     UserNotifier,
     UserToken
@@ -179,12 +181,17 @@ defmodule Philomena.Users do
 
   ## Avatar persistence
 
+  defp avatar_file_root do
+    Application.get_env(:philomena, :avatar_file_root)
+  end
+
   defp clear_avatar(%User{} = user) do
     changeset = User.remove_avatar_changeset(user)
 
     Multi.new()
+    |> Multi.lock_one(:locked_user, user_lock_query(user))
     |> Multi.update(:user, changeset)
-    |> Uploader.put_unpersist_old_upload(:user)
+    |> Files.put_remove_file(:locked_user, avatar_file_root(), :avatar)
     |> put_reindex_user()
     |> Multi.transact()
     |> case do
@@ -1677,14 +1684,11 @@ defmodule Philomena.Users do
 
   @doc group: "Settings"
   @doc """
-  Updates the acting user's own avatar from `attrs`, on behalf of `actor`.
+  Stages the acting user's new avatar before saving it. After commit the old
+  avatar is removed and the user is reindexed.
 
-  Write access is checked before lookup. Missing targets are
-  `{:error, :not_found}`. On success the uploaded file is analyzed, persisted,
-  and the user reindexed.
-
-  Returns `{:ok, user}`, or the rejected `%Ecto.Changeset{}` when analysis or
-  validation rejects the update.
+  Returns `{:ok, user}`, or the rejected `%Ecto.Changeset{}` when validation
+  or storage fails.
 
   ## Examples
 
@@ -1698,12 +1702,17 @@ defmodule Philomena.Users do
   @spec update_avatar(Actor.t(), PhilomenaMedia.Upload.t() | nil) ::
           {:ok, User.t()} | {:error, :ban | :unauthorized | Ecto.Changeset.t()}
   def update_avatar(%Actor{user: user} = actor, upload) do
-    with :ok <- verify_write_access(actor) do
-      changeset = Uploader.analyze_upload(user, upload)
-
+    with :ok <- verify_write_access(actor),
+         avatar_attrs = Uploader.analyze_changes("avatar", upload),
+         {:ok, changeset, temporary} <-
+           user
+           |> User.avatar_changeset(avatar_attrs)
+           |> Files.stage_upload(upload, avatar_file_root(), :avatar, :avatar_mime_type) do
       Multi.new()
+      |> Multi.lock_one(:locked_user, user_lock_query(user))
       |> Multi.update(:user, changeset)
-      |> Uploader.put_persist_upload_and_unpersist_old(:user)
+      |> Files.put_commit_temporary(temporary)
+      |> Files.put_remove_file(:locked_user, avatar_file_root(), :avatar)
       |> put_reindex_user()
       |> Multi.transact()
       |> case do
@@ -2115,12 +2124,13 @@ defmodule Philomena.Users do
       changeset = User.remove_avatar_changeset(user)
 
       Multi.new()
+      |> Multi.lock_one(:locked_user, user_lock_query(user))
       |> Multi.update(:user, changeset)
       |> ModerationLogs.put_log(:moderation_log, actor, fn %{user: user} ->
         {"Admin.User.Avatar:delete", Paths.profile_path(user), "Removed avatar for #{user.name}"}
       end)
       |> put_reindex_user()
-      |> Uploader.put_unpersist_old_upload(:user)
+      |> Files.put_remove_file(:locked_user, avatar_file_root(), :avatar)
       |> Multi.transact()
       |> case do
         {:ok, %{user: %User{} = user}} ->
@@ -2260,7 +2270,7 @@ defmodule Philomena.Users do
       |> put_wipe_public_profile(actor, user.id)
       |> put_erase_user_job(actor, user.id)
       |> put_rename_user_job()
-      |> Uploader.put_unpersist_old_upload(:user)
+      |> Files.put_remove_file(:locked_user, avatar_file_root(), :avatar)
       |> Multi.transact()
       |> case do
         {:ok, %{user: %User{} = user}} ->
@@ -2610,7 +2620,7 @@ defmodule Philomena.Users do
       |> put_wipe_user_job(scope)
       |> put_rename_user_job()
       |> put_reindex_user()
-      |> Uploader.put_unpersist_old_upload(:user)
+      |> Files.put_remove_file(:locked_user, avatar_file_root(), :avatar)
       |> Multi.transact()
       |> case do
         {:ok, %{user: %User{} = user}} ->

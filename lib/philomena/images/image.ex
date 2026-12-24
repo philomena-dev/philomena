@@ -96,9 +96,6 @@ defmodule Philomena.Images.Image do
     field :added_sources, {:array, :any}, default: [], virtual: true
     field :ratings_changed, :boolean, default: false, virtual: true
 
-    field :uploaded_image, :string, virtual: true
-    field :removed_image, :string, virtual: true
-
     field :tag_change_count, :integer, virtual: true
     field :tag_change_tag_count, :integer, virtual: true
     field :source_change_count, :integer, virtual: true
@@ -149,8 +146,6 @@ defmodule Philomena.Images.Image do
       :image_duration,
       :image_orig_sha512_hash,
       :image_sha512_hash,
-      :uploaded_image,
-      :removed_image,
       :image_is_animated
     ])
     |> validate_required([
@@ -165,7 +160,6 @@ defmodule Philomena.Images.Image do
       :image_duration,
       :image_orig_sha512_hash,
       :image_sha512_hash,
-      :uploaded_image,
       :image_is_animated
     ])
     |> validate_number(:image_size, greater_than: 0, less_than_or_equal_to: 131_072_000)
@@ -213,7 +207,7 @@ defmodule Philomena.Images.Image do
     |> change()
     |> validate_hidden()
     |> validate_not_destroyed()
-    |> change(destroyed_content: true, removed_image: image.image, image: nil)
+    |> change(destroyed_content: true, image: nil)
   end
 
   def source_changeset(image, added_sources, removed_sources) do

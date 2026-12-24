@@ -11,8 +11,6 @@ defmodule Philomena.Badges.Badge do
     field :disable_award, :boolean, default: false
     field :priority, :boolean, default: false
 
-    field :uploaded_image, :string, virtual: true
-    field :removed_image, :string, virtual: true
     field :image_mime_type, :string, virtual: true
 
     timestamps(inserted_at: :created_at, type: :utc_datetime)
@@ -28,7 +26,7 @@ defmodule Philomena.Badges.Badge do
 
   def image_changeset(badge, attrs) do
     badge
-    |> cast(attrs, [:image, :image_mime_type, :uploaded_image, :removed_image])
+    |> cast(attrs, [:image, :image_mime_type])
     |> validate_required([:image, :image_mime_type])
     |> validate_inclusion(:image_mime_type, ["image/svg+xml"])
   end

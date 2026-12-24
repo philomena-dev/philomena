@@ -14,10 +14,8 @@ defmodule Philomena.BadgesFixtures do
   @doc """
   Creates a badge.
 
-  `Badges.create_badge/1` runs the SVG upload pipeline
-  (`persist_upload/1` crashes without a real uploaded file), which
-  characterization tests don't need - so this inserts the row directly with
-  the image filename set the way the uploader would leave it.
+  `Badges.create_badge/3` stages a real SVG upload. This fixture inserts
+  the row directly with an existing image key.
   """
   def badge_fixture(attrs \\ %{}) do
     %Badge{image: "test.svg"}

@@ -21,9 +21,6 @@ defmodule Philomena.Adverts.Advert do
     field :image_width, :integer, virtual: true
     field :image_height, :integer, virtual: true
 
-    field :uploaded_image, :string, virtual: true
-    field :removed_image, :string, virtual: true
-
     timestamps(inserted_at: :created_at, type: :utc_datetime)
   end
 
@@ -43,21 +40,12 @@ defmodule Philomena.Adverts.Advert do
       :image_mime_type,
       :image_size,
       :image_width,
-      :image_height,
-      :uploaded_image,
-      :removed_image
+      :image_height
     ])
     |> validate_required([:image])
     |> validate_inclusion(:image_mime_type, ["image/png", "image/jpeg", "image/gif"])
     |> validate_inclusion(:image_width, 699..729)
     |> validate_inclusion(:image_height, 79..91)
     |> validate_inclusion(:image_size, 0..1_048_576)
-  end
-
-  @doc false
-  def remove_image_changeset(advert) do
-    advert
-    |> change(removed_image: advert.image)
-    |> change(image: nil)
   end
 end

@@ -6,46 +6,7 @@ defmodule PhilomenaMedia.ObjectsTest do
 
   alias PhilomenaMedia.Objects
 
-  @config_keys [
-    :s3_primary_bucket,
-    :s3_primary_options,
-    :s3_secondary_bucket,
-    :s3_secondary_options
-  ]
-
-  setup do
-    original = Map.new(@config_keys, &{&1, Application.get_env(:philomena, &1)})
-
-    on_exit(fn ->
-      Enum.each(original, fn
-        {key, nil} -> Application.delete_env(:philomena, key)
-        {key, value} -> Application.put_env(:philomena, key, value)
-      end)
-    end)
-
-    Application.put_env(:philomena, :s3_primary_bucket, "primary")
-    Application.put_env(:philomena, :s3_primary_options, options("east", "us-east-1"))
-    Application.put_env(:philomena, :s3_secondary_bucket, "replica")
-    Application.put_env(:philomena, :s3_secondary_options, options("west", "us-west-2"))
-
-    owner = self()
-
-    Req.Test.stub(Objects, fn conn ->
-      send(owner, {:request, conn})
-      send_resp(conn, 200, "")
-    end)
-
-    :ok
-  end
-
-  defp options(host, region) do
-    [
-      aws_endpoint_url_s3: "https://#{host}.example.com",
-      aws_sigv4: [region: region, access_key_id: host, secret_access_key: "secret"],
-      plug: {Req.Test, Objects},
-      retry: false
-    ]
-  end
+  setup {PhilomenaMedia.ObjectsHelpers, :stub_backends}
 
   test "creates each bucket with its own region and credentials" do
     assert :ok = Objects.create_buckets()
@@ -79,6 +40,39 @@ defmodule PhilomenaMedia.ObjectsTest do
       assert get_req_header(conn, "x-amz-content-sha256") == ["UNSIGNED-PAYLOAD"]
       assert Req.Test.raw_body(conn) == contents
     end
+  end
+
+  test "replicated writes fail when only one backend fails" do
+    Req.Test.stub(Objects, fn
+      %{host: "east.example.com"} = conn -> send_resp(conn, 403, "denied")
+      %{host: "west.example.com"} = conn -> send_resp(conn, 200, "")
+    end)
+
+    capture_log(fn ->
+      assert :error = Objects.create_buckets()
+      assert :error = Objects.put("file", Briefly.create!(), "text/plain")
+      assert :error = Objects.delete("file")
+    end)
+  end
+
+  test "batch deletion tries every batch and retains earlier failures" do
+    owner = self()
+
+    Req.Test.stub(Objects, fn conn ->
+      if Req.Test.raw_body(conn) =~ "<Key>1001</Key>" do
+        send(owner, {:last_batch, conn.host})
+        send_resp(conn, 200, "")
+      else
+        send_resp(conn, 403, "denied")
+      end
+    end)
+
+    capture_log(fn ->
+      assert :error = Objects.delete_multiple(Enum.map(1..1001, &to_string/1))
+    end)
+
+    assert_received {:last_batch, "east.example.com"}
+    assert_received {:last_batch, "west.example.com"}
   end
 
   test "falls back to the replica and writes only the successful response chunks" do
@@ -135,7 +129,7 @@ defmodule PhilomenaMedia.ObjectsTest do
         send_resp(conn, 200, "<Error><Code>SlowDown</Code></Error>")
     end)
 
-    log = capture_log(fn -> assert :ok = Objects.copy("src", "dest") end)
+    log = capture_log(fn -> assert :error = Objects.copy("src", "dest") end)
     assert log =~ "SlowDown"
     assert log =~ "s3://replica/dest"
   end
@@ -172,7 +166,7 @@ defmodule PhilomenaMedia.ObjectsTest do
       """)
     end)
 
-    log = capture_log(fn -> assert :ok = Objects.delete_multiple(["first", "second"]) end)
+    log = capture_log(fn -> assert :error = Objects.delete_multiple(["first", "second"]) end)
     assert log =~ "AccessDenied"
     assert log =~ "S3.delete_objects failed for all (2) backends"
   end

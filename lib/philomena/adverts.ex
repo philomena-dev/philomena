@@ -8,14 +8,16 @@ defmodule Philomena.Adverts do
   import Philomena.Authorization,
     only: [authorize: 3, verify_not_banned: 1, verify_write_access: 1]
 
-  alias Philomena.Adverts.{Advert, Restrictions, Server, Uploader}
+  alias Philomena.Adverts.{Advert, Restrictions, Server}
   alias Philomena.Attribution.Actor
   alias Philomena.Authorization
+  alias Philomena.Files
   alias Philomena.Images.Image
   alias Philomena.Loader
   alias Philomena.ModerationLogs
   alias Philomena.Multi
   alias Philomena.Repo
+  alias PhilomenaMedia.Uploader
 
   defp live_adverts_query(restrictions \\ nil) do
     now = DateTime.utc_now()
@@ -49,6 +51,10 @@ defmodule Philomena.Adverts do
     Advert
     |> where(id: ^id)
     |> Repo.update_all(inc: [{field, count}])
+  end
+
+  defp advert_file_root do
+    Application.get_env(:philomena, :advert_file_root)
   end
 
   @doc """
@@ -191,15 +197,16 @@ defmodule Philomena.Adverts do
           {:ok, Advert.t()} | Authorization.write_error() | {:error, Ecto.Changeset.t()}
   def create_advert(%Actor{} = actor, attrs, upload) do
     with :ok <- verify_write_access(actor),
-         :ok <- authorize(actor, :create, Advert) do
-      advert_changeset =
-        %Advert{}
-        |> Advert.changeset(attrs)
-        |> Uploader.analyze_upload(upload)
-
+         :ok <- authorize(actor, :create, Advert),
+         image_attrs = Uploader.analyze_changes("image", upload),
+         {:ok, changeset, temporary} <-
+           %Advert{}
+           |> Advert.changeset(attrs)
+           |> Advert.image_changeset(image_attrs)
+           |> Files.stage_upload(upload, advert_file_root(), :image, :image_mime_type) do
       Multi.new()
-      |> Multi.insert(:advert, advert_changeset)
-      |> Uploader.put_persist_upload_and_unpersist_old(:advert)
+      |> Multi.insert(:advert, changeset)
+      |> Files.put_commit_temporary(temporary)
       |> ModerationLogs.put_log(:moderation_log, actor, fn %{advert: advert} ->
         {"Admin.Advert:create", "/admin/adverts", "Created advert #{advert.id}"}
       end)
@@ -308,8 +315,9 @@ defmodule Philomena.Adverts do
     with :ok <- verify_write_access(actor),
          {:ok, advert} <- load_advert(actor, :delete, id) do
       Multi.new()
-      |> Multi.delete(:advert, Advert.remove_image_changeset(advert))
-      |> Uploader.put_unpersist_old_upload(:advert)
+      |> Multi.lock_one(:locked_advert, where(Advert, id: ^advert.id))
+      |> Multi.delete(:advert, fn %{locked_advert: advert} -> advert end)
+      |> Files.put_remove_file(:locked_advert, advert_file_root(), :image)
       |> ModerationLogs.put_log(:moderation_log, actor, fn %{advert: advert} ->
         {"Admin.Advert:delete", "/admin/adverts", "Deleted advert #{advert.id}"}
       end)
@@ -350,15 +358,17 @@ defmodule Philomena.Adverts do
           | {:error, Authorization.write_error_reason() | :not_found | Ecto.Changeset.t()}
   def update_advert_image(%Actor{} = actor, id, upload) do
     with :ok <- verify_write_access(actor),
-         {:ok, advert} <- load_advert(actor, :update_image, id) do
-      advert_changeset =
-        advert
-        |> Advert.changeset()
-        |> Uploader.analyze_upload(upload)
-
+         {:ok, advert} <- load_advert(actor, :update_image, id),
+         image_attrs = Uploader.analyze_changes("image", upload),
+         {:ok, changeset, temporary} <-
+           advert
+           |> Advert.image_changeset(image_attrs)
+           |> Files.stage_upload(upload, advert_file_root(), :image, :image_mime_type) do
       Multi.new()
-      |> Multi.update(:advert, advert_changeset)
-      |> Uploader.put_persist_upload_and_unpersist_old(:advert)
+      |> Multi.lock_one(:locked_advert, where(Advert, id: ^advert.id))
+      |> Multi.update(:advert, changeset)
+      |> Files.put_commit_temporary(temporary)
+      |> Files.put_remove_file(:locked_advert, advert_file_root(), :image)
       |> ModerationLogs.put_log(:moderation_log, actor, fn %{advert: advert} ->
         {"Admin.Advert.Image:update", "/admin/adverts", "Updated image for advert #{advert.id}"}
       end)

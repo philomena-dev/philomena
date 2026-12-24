@@ -19,7 +19,7 @@ defmodule PhilomenaMedia.Objects do
   `:aws_endpoint_url_s3` and `:aws_sigv4` options.
 
   Reads try the primary first. Writes run concurrently on all configured
-  backends and log failures without propagating them to the caller.
+  backends and return `:error` if any backend fails.
   """
   alias PhilomenaMedia.Mime
   alias PhilomenaMedia.S3.Api
@@ -34,7 +34,7 @@ defmodule PhilomenaMedia.Objects do
   @doc """
   Creates S3 buckets for all configured storage backends.
   """
-  @spec create_buckets() :: :ok
+  @spec create_buckets() :: :ok | :error
   def create_buckets do
     replicate_request(:create_bucket, fn backend ->
       Api.create_bucket(backend.bucket, backend.options[:aws_sigv4][:region])
@@ -82,7 +82,7 @@ defmodule PhilomenaMedia.Objects do
 
   """
   # sobelow_skip ["Traversal.FileModule"]
-  @spec put(key(), Path.t(), Mime.t()) :: :ok
+  @spec put(key(), Path.t(), Mime.t()) :: :ok | :error
   def put(key, file_path, content_type) do
     size = File.stat!(file_path).size
     body = File.stream!(file_path, @chunk_size)
@@ -102,7 +102,7 @@ defmodule PhilomenaMedia.Objects do
       Objects.copy(source_key, dest_key)
 
   """
-  @spec copy(key(), key()) :: :ok
+  @spec copy(key(), key()) :: :ok | :error
   def copy(source_key, dest_key) do
     replicate_request(:copy_object, &Api.copy_object(&1.bucket, source_key, dest_key))
   end
@@ -116,7 +116,7 @@ defmodule PhilomenaMedia.Objects do
       Objects.delete(key)
 
   """
-  @spec delete(key()) :: :ok
+  @spec delete(key()) :: :ok | :error
   def delete(key) do
     replicate_request(:delete_object, &Api.delete_object(&1.bucket, key))
   end
@@ -135,12 +135,15 @@ defmodule PhilomenaMedia.Objects do
       Objects.delete_multiple(keys)
 
   """
-  @spec delete_multiple([key()]) :: :ok
+  @spec delete_multiple([key()]) :: :ok | :error
   def delete_multiple(keys) do
     keys
     |> Enum.chunk_every(1000)
-    |> Enum.each(fn batch ->
-      replicate_request(:delete_objects, &Api.delete_objects(&1.bucket, batch))
+    |> Enum.reduce(:ok, fn batch, result ->
+      case replicate_request(:delete_objects, &Api.delete_objects(&1.bucket, batch)) do
+        :ok -> result
+        :error -> :error
+      end
     end)
   end
 
@@ -164,7 +167,7 @@ defmodule PhilomenaMedia.Objects do
     end
   end
 
-  @spec replicate_request(atom(), (Client.backend() -> Api.request())) :: :ok
+  @spec replicate_request(atom(), (Client.backend() -> Api.request())) :: :ok | :error
   defp replicate_request(operation, build_options) do
     backends = Client.backends()
 
@@ -176,9 +179,11 @@ defmodule PhilomenaMedia.Objects do
     cond do
       failures == length(backends) ->
         Logger.error("S3.#{operation} failed for all (#{failures}) backends")
+        :error
 
       failures > 0 ->
         Logger.warning("S3.#{operation} failed for #{failures} backends")
+        :error
 
       true ->
         :ok

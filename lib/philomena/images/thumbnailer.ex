@@ -5,7 +5,6 @@ defmodule Philomena.Images.Thumbnailer do
 
   alias PhilomenaMedia.Processors
   alias PhilomenaMedia.Analyzers
-  alias PhilomenaMedia.Uploader
   alias PhilomenaMedia.Objects
   alias PhilomenaMedia.Sha512
 
@@ -154,11 +153,12 @@ defmodule Philomena.Images.Thumbnailer do
     tempfile
   end
 
-  @spec upload_file(Image.t(), Processors.output_file(), Processors.version_filename()) :: :ok
+  @spec upload_file(Image.t(), Processors.output_file(), Processors.version_filename()) ::
+          :ok | :error
   def upload_file(image, {file_path, content_type}, version_name) do
     key = Path.join(image_thumb_prefix(image), version_name)
 
-    Uploader.persist_file(key, file_path, content_type)
+    Objects.put(key, file_path, content_type)
   end
 
   defp bulk_rename(file_names, source_prefix, target_prefix) do

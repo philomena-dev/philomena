@@ -96,7 +96,7 @@ defmodule Philomena.ImagesFixtures do
   end
 
   @doc """
-  The SHA-512 hash `analyze_upload` computes for `png_upload/0`'s file - i.e.
+  The SHA-512 hash `Uploader.analyze_changes/2` computes for `png_upload/0`'s file, i.e.
   the value an image's `image_orig_sha512_hash`/`image_sha512_hash` takes on
   once its file is replaced with that upload.
 
