@@ -1,13 +1,14 @@
 defmodule Philomena.RateLimiterTest do
-  use Philomena.DataCase, async: false
+  use Philomena.DataCase, async: true
 
   alias Philomena.Attribution.Actor
   alias Philomena.Multi
   alias Philomena.RateLimiter
   alias Philomena.Users.User
 
+  # Negative IDs keep these Valkey keys separate from users inserted by other tests.
   defp user_actor(user_attrs \\ []) do
-    user = struct!(%User{id: System.unique_integer([:positive])}, user_attrs)
+    user = struct!(%User{id: -System.unique_integer([:positive])}, user_attrs)
     actor = %Actor{ip: unique_ip(), fingerprint: "d015c342859dde3", user: user}
 
     on_exit(fn -> Redix.command!(:redix, ["DEL", "rl:post_create:u:#{user.id}"]) end)
@@ -68,7 +69,7 @@ defmodule Philomena.RateLimiterTest do
   describe "scoping and exemptions" do
     test "signed-in actors are scoped by user id" do
       actor = user_actor()
-      other = %Actor{actor | user: %User{id: System.unique_integer([:positive])}}
+      other = %Actor{actor | user: %User{id: -System.unique_integer([:positive])}}
 
       assert RateLimiter.record_action(actor, :post_create, 60) == :ok
       assert RateLimiter.record_action(other, :post_create, 60) == :ok

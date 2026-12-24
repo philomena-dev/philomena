@@ -21,6 +21,10 @@ Operational reference for writing the characterization tests.
 - Start every file with `use PhilomenaWeb.ConnCase, async: true`. Async is
   safe for Postgres-only actions (the SQL sandbox isolates them); actions
   that hit OpenSearch follow the search rules below instead.
+- Keep synchronous cases in their own module. For a large suite, put each
+  feature in a separate file so Elixir can compile the modules in parallel.
+  For example, run `mix test test/philomena/images_test.exs test/philomena/images`
+  to cover the image context and its feature modules together.
 - `ConnCase` gives every test a default system filter row and a `conn` with
   a `_ses` fingerprint cookie already set. Pipe it through
   `without_fingerprint/1` to simulate a first request before the frontend
@@ -59,6 +63,9 @@ One test per auth level that can reach the action:
   comments, images, tags, filters, galleries, conversations, reports, rules,
   channels, badges. `test/philomena/fixtures_test.exs` smoke-tests them and
   doubles as usage examples.
+- Use `image_with_unique_tag_fixture/1` when the tag name and rating do not
+  matter. Concurrent tests that insert the same tag can wait on its unique
+  index until the other test rolls back.
 - Attribution-taking contexts (topics, posts, comments, reports) use
   `Philomena.AttributionFixtures.attribution/1`; pass a user or `nil` for
   anonymous. Attrs for these fixtures are string-keyed, controller-style.

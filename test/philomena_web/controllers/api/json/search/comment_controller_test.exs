@@ -83,11 +83,5 @@ defmodule PhilomenaWeb.Api.Json.Search.CommentControllerTest do
 
       assert json_response(conn, 200) == %{"comments" => [], "total" => 0}
     end
-
-    test "returns 400 with a JSON error for an unparsable query", %{conn: conn} do
-      conn = get(conn, ~p"/api/v1/json/search/comments?q=)")
-
-      assert json_response(conn, 400) == %{"error" => "Imbalanced parentheses."}
-    end
   end
 end

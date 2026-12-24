@@ -25,10 +25,7 @@ defmodule Philomena.BansFixtures do
       Bans.create_user_ban(
         Philomena.AttributionFixtures.actor(creator),
         target.id,
-        Enum.into(attrs, %{
-          "reason" => "Test ban reason",
-          "valid_until" => DateTime.add(DateTime.utc_now(:second), 365, :day)
-        })
+        Enum.into(attrs, valid_user_ban_attrs())
       )
 
     delete_creation_log!(creator.id, "Admin.UserBan:create", ban.generated_ban_id)
@@ -44,11 +41,7 @@ defmodule Philomena.BansFixtures do
     {:ok, ban} =
       Bans.create_subnet_ban(
         Philomena.AttributionFixtures.actor(creator),
-        Enum.into(attrs, %{
-          "specification" => "203.0.113.0/24",
-          "reason" => "Test subnet reason",
-          "valid_until" => DateTime.add(DateTime.utc_now(:second), 365, :day)
-        })
+        Enum.into(attrs, valid_subnet_ban_attrs())
       )
 
     delete_creation_log!(creator.id, "Admin.SubnetBan:create", ban.generated_ban_id)
@@ -64,11 +57,7 @@ defmodule Philomena.BansFixtures do
     {:ok, ban} =
       Bans.create_fingerprint_ban(
         Philomena.AttributionFixtures.actor(creator),
-        Enum.into(attrs, %{
-          "fingerprint" => "d015c342859dde3",
-          "reason" => "Test fingerprint reason",
-          "valid_until" => DateTime.add(DateTime.utc_now(:second), 365, :day)
-        })
+        Enum.into(attrs, valid_fingerprint_ban_attrs())
       )
 
     delete_creation_log!(creator.id, "Admin.FingerprintBan:create", ban.generated_ban_id)
@@ -86,4 +75,27 @@ defmodule Philomena.BansFixtures do
   defp ban_kind("Admin.UserBan:create"), do: "user"
   defp ban_kind("Admin.SubnetBan:create"), do: "subnet"
   defp ban_kind("Admin.FingerprintBan:create"), do: "fingerprint"
+
+  def valid_user_ban_attrs do
+    %{
+      "reason" => "Test ban reason",
+      "valid_until" => DateTime.add(DateTime.utc_now(:second), 365, :day)
+    }
+  end
+
+  def valid_subnet_ban_attrs do
+    %{
+      "specification" => "203.0.113.0/24",
+      "reason" => "Test subnet reason",
+      "valid_until" => DateTime.add(DateTime.utc_now(:second), 365, :day)
+    }
+  end
+
+  def valid_fingerprint_ban_attrs do
+    %{
+      "fingerprint" => "d015c342859dde3",
+      "reason" => "Test fingerprint reason",
+      "valid_until" => DateTime.add(DateTime.utc_now(:second), 365, :day)
+    }
+  end
 end

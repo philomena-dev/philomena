@@ -35,7 +35,13 @@ defmodule PhilomenaWeb.Image.RelatedControllerTest do
 
       assert html_response(conn, 200) =~ "##{image.id} - Related Images - Derpibooru"
     end
+  end
+end
 
+defmodule PhilomenaWeb.Image.RelatedController.MissingImageTest do
+  use PhilomenaWeb.ConnCase, async: true
+
+  describe "GET /images/:image_id/related" do
     test "redirects to / for an unknown image", %{conn: conn} do
       conn = get(conn, ~p"/images/999999999/related")
 

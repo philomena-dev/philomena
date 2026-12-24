@@ -55,7 +55,13 @@ defmodule PhilomenaWeb.Api.Rss.WatchedControllerTest do
       assert response =~ "<title>Derpibooru Watchlist</title>"
       refute response =~ "<item>"
     end
+  end
+end
 
+defmodule PhilomenaWeb.Api.Rss.WatchedController.AuthorizationTest do
+  use PhilomenaWeb.ConnCase, async: true
+
+  describe "GET /api/v1/rss/watched" do
     test "redirects an anonymous request with the authorization flash", %{conn: conn} do
       # NOTE: an unauthenticated request gets the browser-style
       # redirect, not a 401.

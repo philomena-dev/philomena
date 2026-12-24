@@ -1,5 +1,5 @@
 defmodule PhilomenaWeb.Image.SourceChange.SquashControllerTest do
-  use PhilomenaWeb.ConnCase, async: false
+  use PhilomenaWeb.ConnCase, async: true
 
   import Philomena.ImagesFixtures
 

@@ -164,7 +164,13 @@ defmodule PhilomenaWeb.PostControllerTest do
       assert response =~ "Test grapefruit post"
       refute response =~ "Test kumquat post"
     end
+  end
+end
 
+defmodule PhilomenaWeb.PostController.InvalidQueryTest do
+  use PhilomenaWeb.ConnCase, async: true
+
+  describe "GET /posts" do
     test "renders an error for an invalid pq query", %{conn: conn} do
       conn = get(conn, ~p"/posts?pq=created_at.gte:not-a-date")
       response = html_response(conn, 200)

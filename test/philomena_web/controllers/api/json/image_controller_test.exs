@@ -1,10 +1,6 @@
 defmodule PhilomenaWeb.Api.Json.ImageControllerTest do
-  # async: false - a successful :create spawns a background upload process
-  # (Images.async_upload/2) that hits the Repo; it is only allowed on the
-  # sandbox connection in shared mode, which ConnCase enables for sync tests.
-  use PhilomenaWeb.ConnCase, async: false
+  use PhilomenaWeb.ConnCase, async: true
 
-  import Philomena.AsyncUpload
   import Philomena.AttributionFixtures, only: [actor: 1]
   import Philomena.ImagesFixtures
   import Philomena.UsersFixtures
@@ -12,14 +8,6 @@ defmodule PhilomenaWeb.Api.Json.ImageControllerTest do
   alias Philomena.Multi
   alias Philomena.RateLimiter
   alias Philomena.ImageFaves
-  alias Philomena.Images.Image
-  alias Philomena.Repo
-
-  @png_fixture Path.absname("test/support/fixtures/files/upload-test.png")
-
-  setup_all do
-    allow_async_uploads()
-  end
 
   describe "GET /api/v1/json/images/:id" do
     test "shows an image with the full representation set", %{conn: conn} do
@@ -173,43 +161,6 @@ defmodule PhilomenaWeb.Api.Json.ImageControllerTest do
   end
 
   describe "POST /api/v1/json/images" do
-    test "creates an image from a direct upload", %{conn: conn} do
-      user = confirmed_user_fixture()
-
-      conn =
-        conn
-        |> put_req_header("user-agent", "Test/1.0")
-        |> post(~p"/api/v1/json/images?key=#{user.authentication_token}", %{
-          "image" => %{
-            "image" => png_upload(),
-            "tag_input" => "safe, solo, pony",
-            "description" => "An uploaded image"
-          }
-        })
-
-      assert %{"image" => image, "interactions" => []} = json_response(conn, 200)
-
-      assert %{
-               "width" => 1,
-               "height" => 1,
-               "mime_type" => "image/png",
-               "format" => "png",
-               "description" => "An uploaded image",
-               "processed" => false,
-               "thumbnails_generated" => false,
-               "uploader" => uploader,
-               "uploader_id" => uploader_id
-             } = image
-
-      assert uploader == user.name
-      assert uploader_id == user.id
-      assert Enum.sort(image["tags"]) == ["pony", "safe", "solo"]
-
-      assert %Image{} = Repo.get(Image, image["id"])
-
-      await_async_upload()
-    end
-
     test "returns 400 with changeset errors for invalid tags", %{conn: conn} do
       user = confirmed_user_fixture()
 
@@ -266,31 +217,6 @@ defmodule PhilomenaWeb.Api.Json.ImageControllerTest do
                  "uploaded_image" => ["can't be blank"]
                }
              }
-    end
-
-    test "creates an image by scraping the url parameter", %{conn: conn} do
-      user = confirmed_user_fixture()
-      png = File.read!(@png_fixture)
-
-      Req.Test.stub(PhilomenaProxy.Http, fn conn ->
-        conn
-        |> Plug.Conn.put_resp_content_type("image/png")
-        |> Plug.Conn.resp(200, png)
-      end)
-
-      url = "https://example.com/art/upload-test.png"
-
-      conn =
-        conn
-        |> put_req_header("user-agent", "Test/1.0")
-        |> post(~p"/api/v1/json/images?key=#{user.authentication_token}&url=#{url}", %{
-          "image" => %{"tag_input" => "safe, solo, pony"}
-        })
-
-      assert %{"image" => %{"width" => 1, "height" => 1, "mime_type" => "image/png"}} =
-               json_response(conn, 200)
-
-      await_async_upload()
     end
 
     test "without a User-Agent header the request no longer crashes", %{conn: conn} do

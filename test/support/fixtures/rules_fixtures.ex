@@ -28,4 +28,10 @@ defmodule Philomena.RulesFixtures do
 
     rule
   end
+
+  def approval_rule_fixture do
+    rule_fixture()
+    |> Ecto.Changeset.change(name: "Approval")
+    |> Philomena.Repo.update!()
+  end
 end

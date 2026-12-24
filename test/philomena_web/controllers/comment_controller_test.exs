@@ -76,13 +76,6 @@ defmodule PhilomenaWeb.CommentControllerTest do
       refute response =~ "Test kumquat comment"
     end
 
-    test "renders an error for an invalid cq query", %{conn: conn} do
-      conn = get(conn, ~p"/comments?cq=created_at.gte:not-a-date")
-      response = html_response(conn, 200)
-
-      assert response =~ "Comments - Derpibooru"
-    end
-
     test "renders moderation actions, deleted moderator, and identity for staff", %{conn: conn} do
       image = image_fixture()
       comment = comment_fixture(image, nil, %{"body" => "Hidden searchable body"})
@@ -172,6 +165,19 @@ defmodule PhilomenaWeb.CommentControllerTest do
       assert response =~ "This comment's contents have been destroyed."
       refute response =~ "Destroyed searchable body"
       refute response =~ "Delete Contents"
+    end
+  end
+end
+
+defmodule PhilomenaWeb.CommentController.InvalidQueryTest do
+  use PhilomenaWeb.ConnCase, async: true
+
+  describe "GET /comments" do
+    test "renders an error for an invalid cq query", %{conn: conn} do
+      conn = get(conn, ~p"/comments?cq=created_at.gte:not-a-date")
+      response = html_response(conn, 200)
+
+      assert response =~ "Comments - Derpibooru"
     end
   end
 end

@@ -7,10 +7,9 @@ defmodule PhilomenaWeb.ConnCase do
   import other functionality to make it easier
   to build common data structures and query the data layer.
 
-  Finally, if the test case interacts with the database,
-  it cannot be async. For this reason, every test runs
-  inside a transaction which is reset at the beginning
-  of the test unless the test case is marked as async.
+  Each test runs in a SQL sandbox transaction that rolls back on exit.
+  Async tests own their connection. Synchronous tests share it with
+  other processes, including supervised image uploads.
   """
 
   use ExUnit.CaseTemplate

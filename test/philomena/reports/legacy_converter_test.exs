@@ -1,6 +1,5 @@
 defmodule Philomena.Reports.LegacyConverterTest do
-  use Philomena.DataCase, async: false
-  use Patch
+  use Philomena.DataCase, async: true
 
   import Philomena.ImagesFixtures
   import Philomena.RulesFixtures
@@ -12,9 +11,12 @@ defmodule Philomena.Reports.LegacyConverterTest do
   alias Philomena.Repo
 
   defp report_fixture(rule_name, reason) do
+    # Avoid locking the shared safe tag after inserting the Approval rule.
+    image = image_fixture(tags: "")
+
     {:ok, %{report: report}} =
       Multi.new()
-      |> Reports.put_create_system_report(rule_name, reason, :image_id, image_fixture().id)
+      |> Reports.put_create_system_report(rule_name, reason, :image_id, image.id)
       |> Multi.transact()
 
     report

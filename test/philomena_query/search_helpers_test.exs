@@ -20,10 +20,6 @@ defmodule PhilomenaQuery.SearchHelpersTest do
     :ok
   end
 
-  test "indexes are namespaced away from development data" do
-    assert Search.index_name(Image) == "test_images"
-  end
-
   test "reindex_all!/1 makes sandboxed fixture rows searchable" do
     image = image_fixture()
     SearchHelpers.reindex_all!(Image)
@@ -55,5 +51,16 @@ defmodule PhilomenaQuery.SearchHelpersTest do
     results = Search.search(Image, %{query: %{match_all: %{}}})
 
     assert [] == results["hits"]["hits"]
+  end
+end
+
+defmodule PhilomenaQuery.Search.IndexNameTest do
+  use ExUnit.Case, async: true
+
+  alias Philomena.Images.Image
+  alias PhilomenaQuery.Search
+
+  test "indexes are namespaced away from development data" do
+    assert Search.index_name(Image) == "test_images"
   end
 end

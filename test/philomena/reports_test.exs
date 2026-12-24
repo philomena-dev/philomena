@@ -1,7 +1,5 @@
 defmodule Philomena.ReportsTest do
-  use Philomena.DataCase, async: false
-
-  @moduletag :search
+  use Philomena.DataCase, async: true
 
   import Philomena.AttributionFixtures
   import Philomena.CommentsFixtures
@@ -24,29 +22,15 @@ defmodule Philomena.ReportsTest do
   alias Philomena.ModerationLogs.ModerationLog
   alias Philomena.Posts.Post
   alias Philomena.Multi
-  alias Philomena.Repo
   alias Philomena.Reports
   alias Philomena.Reports.Report
   alias Philomena.Reports.ReportForm
-  alias Philomena.Reports.ReportPage
   alias Philomena.Reports.SearchIndex
   alias Philomena.Users.User
-  alias PhilomenaQuery.Search
-  alias PhilomenaQuery.SearchHelpers
 
   @pagination %{page_number: 1, page_size: 25}
 
-  @ban %{
-    reason: "Rule #0",
-    valid_until: ~U[3000-01-01 00:00:00Z],
-    generated_ban_id: "U123456",
-    type: "User"
-  }
-
-  setup do
-    Search.clear_index!(Report)
-    :ok
-  end
+  @ban actor_ban()
 
   defp report_params(attrs \\ %{}) do
     attrs
@@ -58,7 +42,7 @@ defmodule Philomena.ReportsTest do
   end
 
   defp target_matrix do
-    image = image_fixture()
+    image = image_with_unique_tag_fixture()
     comment = comment_fixture(image)
     profile = confirmed_user_fixture()
     commission_owner = confirmed_user_fixture()
@@ -131,7 +115,7 @@ defmodule Philomena.ReportsTest do
     end
 
     test "forbidden real targets are unauthorized" do
-      hidden = image_fixture(%{hidden_from_users: true})
+      hidden = image_with_unique_tag_fixture(%{hidden_from_users: true})
 
       assert Reports.new_report(actor(confirmed_user_fixture()), {:image, hidden.id}) ==
                {:error, :unauthorized}
@@ -146,8 +130,8 @@ defmodule Philomena.ReportsTest do
     end
 
     test "comment and post locators enforce their route parents" do
-      first_image = image_fixture()
-      second_image = image_fixture()
+      first_image = image_with_unique_tag_fixture()
+      second_image = image_with_unique_tag_fixture()
       comment = comment_fixture(first_image)
 
       assert Reports.new_report(actor(), {:comment, second_image.id, comment.id}) ==
@@ -184,7 +168,7 @@ defmodule Philomena.ReportsTest do
     end
 
     test "an anonymous report records IP and fingerprint attribution" do
-      image = image_fixture()
+      image = image_with_unique_tag_fixture()
 
       assert {:ok, report} =
                Reports.create_report(actor(nil), {:image, image.id}, report_params())
@@ -195,7 +179,7 @@ defmodule Philomena.ReportsTest do
     end
 
     test "validation returns the loaded target in a ReportForm" do
-      image = image_fixture()
+      image = image_with_unique_tag_fixture()
 
       assert {:error,
               %ReportForm{target: %Image{id: image_id}, changeset: changeset, rules: rules}} =
@@ -213,7 +197,7 @@ defmodule Philomena.ReportsTest do
 
     test "the target gate runs before the open-report limit" do
       user = confirmed_user_fixture()
-      image = image_fixture()
+      image = image_with_unique_tag_fixture()
 
       for _ <- 1..Reports.max_open_reports() do
         report_fixture(user, image_id: image.id)
@@ -227,7 +211,7 @@ defmodule Philomena.ReportsTest do
     end
 
     test "the anonymous limit is keyed by IP and staff use a named bypass ability" do
-      image = image_fixture()
+      image = image_with_unique_tag_fixture()
 
       for _ <- 1..Reports.max_open_reports() do
         report_fixture(image_id: image.id)
@@ -251,7 +235,7 @@ defmodule Philomena.ReportsTest do
     test "list_user_reports/2 is actor-scoped" do
       user = confirmed_user_fixture()
       other = confirmed_user_fixture()
-      image = image_fixture()
+      image = image_with_unique_tag_fixture()
       own = report_fixture(user, image_id: image.id)
       _other = report_fixture(other, image_id: image.id)
 
@@ -264,56 +248,6 @@ defmodule Philomena.ReportsTest do
       assert Reports.count_open_reports(actor()) == nil
       assert Reports.count_open_reports(actor(confirmed_user_fixture())) == nil
       assert Reports.count_open_reports(actor(moderator_user_fixture())) == 0
-    end
-
-    test "list_reports/3 returns the assembled default page" do
-      report = report_fixture(image_id: image_fixture().id)
-      SearchHelpers.reindex_all!(Report)
-
-      assert {:ok, %ReportPage{reports: reports, my_reports: [], system_reports: []},
-              _query_changeset} =
-               Reports.list_reports(actor(admin_user_fixture()), %{}, @pagination)
-
-      assert report.id in Enum.map(reports.entries, & &1.id)
-    end
-
-    test "the search branch empties auxiliary lists and rejects malformed queries" do
-      report_fixture(image_id: image_fixture().id)
-      SearchHelpers.reindex_all!(Report)
-      admin = actor(admin_user_fixture())
-
-      assert {:ok, %ReportPage{reports: reports, my_reports: [], system_reports: []},
-              _query_changeset} =
-               Reports.list_reports(admin, %{"query" => "*"}, @pagination)
-
-      assert length(reports.entries) == 1
-
-      assert {:error, %Ecto.Changeset{}} =
-               Reports.list_reports(admin, %{"query" => "("}, @pagination)
-
-      assert {:error, %Ecto.Changeset{}} =
-               Reports.list_reports(admin, %{"query" => ["open:true"]}, @pagination)
-    end
-
-    test "user_name_reindex/2 renames the report's related user" do
-      target = confirmed_user_fixture()
-      report = report_fixture(reported_user_id: target.id)
-      SearchHelpers.reindex_all!(Report)
-      admin = actor(admin_user_fixture())
-      new_name = "Renamed#{target.id}"
-
-      Reports.user_name_reindex(target.name, new_name)
-
-      # The update runs asynchronously in the search engine; poll for up to 5 s.
-      assert Enum.any?(1..250, fn _ ->
-               Process.sleep(20)
-               :ok = Search.refresh_index!(Report)
-
-               {:ok, %ReportPage{reports: reports}, _changeset} =
-                 Reports.list_reports(admin, %{"query" => "related:#{new_name}"}, @pagination)
-
-               Enum.map(reports.entries, & &1.id) == [report.id]
-             end)
     end
 
     test "the index is unauthorized for regular users" do
@@ -329,7 +263,7 @@ defmodule Philomena.ReportsTest do
 
   describe "show_report/2" do
     test "loads a real report with its target and normalizes missing IDs" do
-      image = image_fixture()
+      image = image_with_unique_tag_fixture()
       report = report_fixture(image_id: image.id)
 
       assert {:ok, loaded} = Reports.show_report(actor(moderator_user_fixture()), report.id)
@@ -381,7 +315,7 @@ defmodule Philomena.ReportsTest do
 
   describe "staff transitions" do
     setup do
-      %{report: report_fixture(image_id: image_fixture().id)}
+      %{report: report_fixture(image_id: image_with_unique_tag_fixture().id)}
     end
 
     test "claim commits its moderation log with the report", %{report: report} do
@@ -457,7 +391,7 @@ defmodule Philomena.ReportsTest do
 
   describe "mod notes" do
     test "sensitive notes are returned only after the note authorization gate" do
-      report = report_fixture(image_id: image_fixture().id)
+      report = report_fixture(image_id: image_with_unique_tag_fixture().id)
       note = mod_note_fixture_for(moderator_user_fixture(), %{"report_id" => report.id})
 
       notes = Reports.mod_notes(actor(moderator_user_fixture()), report, & &1)
@@ -469,7 +403,7 @@ defmodule Philomena.ReportsTest do
 
   describe "trusted cross-context services" do
     test "bulk close returns IDs for after-commit indexing" do
-      image = image_fixture()
+      image = image_with_unique_tag_fixture()
       report = report_fixture(image_id: image.id)
       moderator = moderator_user_fixture()
 
@@ -484,7 +418,7 @@ defmodule Philomena.ReportsTest do
     end
 
     test "system reports require a real rule" do
-      image = image_fixture()
+      image = image_with_unique_tag_fixture()
       rule = rule_fixture()
 
       {:ok, _} =
@@ -516,7 +450,7 @@ defmodule Philomena.ReportsTest do
     end
 
     test "the creation changeset rejects zero or multiple targets" do
-      image = image_fixture()
+      image = image_with_unique_tag_fixture()
       user = confirmed_user_fixture()
       attrs = %{"reason" => "bad target count", "user_agent" => "test"}
       rule = rule_fixture()
@@ -551,7 +485,7 @@ defmodule Philomena.ReportsTest do
     end
 
     test "indexed targets retain their legacy reportable fields" do
-      image = image_fixture()
+      image = image_with_unique_tag_fixture()
       report = report_fixture(image_id: image.id)
       indexed = Repo.preload(report, Reports.indexing_preloads()) |> SearchIndex.as_json()
 

@@ -86,10 +86,21 @@ defmodule PhilomenaWeb.Image.NavigateControllerTest do
     end
   end
 
+  defp hours_ago(hours) do
+    DateTime.utc_now()
+    |> DateTime.add(-hours * 3600, :second)
+    |> DateTime.truncate(:second)
+  end
+end
+
+defmodule PhilomenaWeb.Image.NavigateController.InvalidRequestTest do
+  use PhilomenaWeb.ConnCase, async: true
+
+  import Philomena.ImagesFixtures
+
   describe "failure paths" do
     test "crashes without a rel parameter", %{conn: conn} do
       image = image_fixture()
-      SearchHelpers.reindex_all!(Image)
 
       assert_raise Phoenix.ActionClauseError, fn ->
         get(conn, ~p"/images/#{image}/navigate")
@@ -114,11 +125,5 @@ defmodule PhilomenaWeb.Image.NavigateControllerTest do
       assert Phoenix.Flash.get(conn.assigns.flash, :error) =~
                "Couldn't find what you were looking for!"
     end
-  end
-
-  defp hours_ago(hours) do
-    DateTime.utc_now()
-    |> DateTime.add(-hours * 3600, :second)
-    |> DateTime.truncate(:second)
   end
 end
