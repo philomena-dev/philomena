@@ -1,9 +1,9 @@
 defmodule PhilomenaWeb.Image.TagChange.SquashControllerTest do
-  use PhilomenaWeb.ConnCase, async: false
+  use PhilomenaWeb.ConnCase, async: true
 
   import Philomena.ImagesFixtures
 
-  for role <- [:user, :moderator, :admin, :banned_user, :banned_admin] do
+  for role <- [:user, :banned_user, :banned_admin] do
     describe "#{role}" do
       setup :"register_and_log_in_#{role}"
 
@@ -11,12 +11,7 @@ defmodule PhilomenaWeb.Image.TagChange.SquashControllerTest do
         image = image_fixture()
         conn = post(conn, ~p"/images/#{image}/tag_changes/squash")
 
-        expected =
-          if unquote(role) in [:moderator, :admin],
-            do: ~p"/images/#{image}/tag_changes",
-            else: "/"
-
-        assert redirected_to(conn) == expected
+        assert redirected_to(conn) == "/"
       end
     end
   end
@@ -30,6 +25,27 @@ defmodule PhilomenaWeb.Image.TagChange.SquashControllerTest do
 
     test "malformed image id", %{conn: conn} do
       assert conn |> post(~p"/images/invalid/tag_changes/squash") |> redirected_to() == "/"
+    end
+  end
+end
+
+defmodule PhilomenaWeb.Image.TagChange.SquashController.SearchTest do
+  use PhilomenaWeb.ConnCase, async: false
+
+  @moduletag :search
+
+  import Philomena.ImagesFixtures
+
+  for role <- [:moderator, :admin] do
+    describe "#{role}" do
+      setup :"register_and_log_in_#{role}"
+
+      test "squash authorization", %{conn: conn} do
+        image = image_fixture()
+        conn = post(conn, ~p"/images/#{image}/tag_changes/squash")
+
+        assert redirected_to(conn) == ~p"/images/#{image}/tag_changes"
+      end
     end
   end
 end

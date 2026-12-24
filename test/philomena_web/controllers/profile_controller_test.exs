@@ -282,7 +282,13 @@ defmodule PhilomenaWeb.ProfileControllerTest do
       assert response =~ ~p"/posts?#{[pq: "author_id:#{user.id}"]}"
       refute response =~ "q=user_id"
     end
+  end
+end
 
+defmodule PhilomenaWeb.ProfileController.MissingProfileTest do
+  use PhilomenaWeb.ConnCase, async: true
+
+  describe "GET /profiles/:slug" do
     test "redirects to / for an unknown slug", %{conn: conn} do
       conn = get(conn, ~p"/profiles/nonexistent-user")
 

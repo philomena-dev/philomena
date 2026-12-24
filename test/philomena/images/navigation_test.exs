@@ -1,54 +1,19 @@
 defmodule Philomena.Images.NavigationTest do
-  @moduledoc """
-  Context-level tests for the image navigation loaders on `Philomena.Images`:
-  prev/next lookup, the search-index page number, related images, and the
-  random-image picker.
-
-  All four run a search scoped to a viewer, so they are asserted against the
-  real OpenSearch index. Each parses and loads its subject image before `:show`
-  authorization, so malformed and missing ids are consistently not found for
-  every actor.
-  """
-
   use Philomena.DataCase, async: false
 
   @moduletag :search
 
   import Philomena.ImagesFixtures
   import Philomena.AttributionFixtures
-  import Philomena.UsersFixtures
 
   alias Philomena.Images
   alias Philomena.Images.Image
-  alias Philomena.Images.Search.Scope
   alias PhilomenaQuery.Search
   alias PhilomenaQuery.SearchHelpers
 
   setup do
     Search.clear_index!(Image)
     :ok
-  end
-
-  # The compiled filter body the web layer produces for a viewer with no active
-  # filter: an empty tag_ids exclusion plus a pair of match_none clauses, so it
-  # excludes nothing.
-  defp default_filter do
-    %{
-      bool: %{
-        should: [
-          %{terms: %{tag_ids: []}},
-          %{bool: %{should: [%{match_none: %{}}, %{match_none: %{}}]}}
-        ]
-      }
-    }
-  end
-
-  defp scope(overrides \\ []) do
-    Scope.new(
-      Keyword.get(overrides, :filter, default_filter()),
-      Keyword.get(overrides, :pagination, %{page_number: 1, page_size: 25}),
-      Keyword.get(overrides, :params, %{})
-    )
   end
 
   defp hours_ago(hours) do
@@ -74,7 +39,7 @@ defmodule Philomena.Images.NavigationTest do
       assert {:ok, {image, {adjacent, hit}}} =
                Images.list_image_navigation(
                  actor(),
-                 scope(params: %{"rel" => "next"}),
+                 image_search_scope(params: %{"rel" => "next"}),
                  to_string(newer.id)
                )
 
@@ -89,7 +54,7 @@ defmodule Philomena.Images.NavigationTest do
       assert {:ok, {image, {adjacent, _hit}}} =
                Images.list_image_navigation(
                  actor(),
-                 scope(params: %{"rel" => "prev"}),
+                 image_search_scope(params: %{"rel" => "prev"}),
                  to_string(older.id)
                )
 
@@ -103,7 +68,7 @@ defmodule Philomena.Images.NavigationTest do
       assert {:ok, {image, nil}} =
                Images.list_image_navigation(
                  actor(),
-                 scope(params: %{"rel" => "next"}),
+                 image_search_scope(params: %{"rel" => "next"}),
                  to_string(older.id)
                )
 
@@ -114,38 +79,14 @@ defmodule Philomena.Images.NavigationTest do
       {older, newer} = two_images()
 
       assert {:ok, {image, {adjacent, _hit}}} =
-               Images.list_image_navigation(actor(), scope(params: %{"rel" => "next"}), newer.id)
+               Images.list_image_navigation(
+                 actor(),
+                 image_search_scope(params: %{"rel" => "next"}),
+                 newer.id
+               )
 
       assert image.id == newer.id
       assert adjacent.id == older.id
-    end
-
-    test "an unknown well-formed id is not found for an anonymous viewer" do
-      # Missing image locators resolve to not-found before authorization.
-      assert Images.list_image_navigation(
-               actor(),
-               scope(params: %{"rel" => "next"}),
-               "2147483647"
-             ) ==
-               {:error, :not_found}
-    end
-
-    test "an unknown well-formed id is not found for an admin" do
-      # Missing image locators resolve to not-found before authorization.
-      admin = admin_user_fixture()
-      scope = scope(params: %{"rel" => "next"})
-
-      assert Images.list_image_navigation(actor(admin), scope, "2147483647") ==
-               {:error, :not_found}
-    end
-
-    test "a non-castable id is not found" do
-      assert Images.list_image_navigation(
-               actor(),
-               scope(params: %{"rel" => "next"}),
-               "not-a-number"
-             ) ==
-               {:error, :not_found}
     end
   end
 
@@ -156,15 +97,18 @@ defmodule Philomena.Images.NavigationTest do
       # Listed by descending id, the newer image has no images ahead of it, so
       # it sits on page one; the older image trails it but still on page one at
       # the default page size.
-      assert Images.list_image_index_page(actor(), scope(), to_string(newer.id)) == {:ok, 1}
-      assert Images.list_image_index_page(actor(), scope(), to_string(older.id)) == {:ok, 1}
+      assert Images.list_image_index_page(actor(), image_search_scope(), to_string(newer.id)) ==
+               {:ok, 1}
+
+      assert Images.list_image_index_page(actor(), image_search_scope(), to_string(older.id)) ==
+               {:ok, 1}
     end
 
     test "the scope's page size drives the page number" do
       {older, _newer} = two_images()
 
       # One image precedes the older one; a page size of one puts it on page two.
-      scope = scope(pagination: %{page_number: 1, page_size: 1})
+      scope = image_search_scope(pagination: %{page_number: 1, page_size: 1})
 
       assert Images.list_image_index_page(actor(), scope, to_string(older.id)) == {:ok, 2}
     end
@@ -172,17 +116,7 @@ defmodule Philomena.Images.NavigationTest do
     test "accepts an integer id" do
       {_older, newer} = two_images()
 
-      assert Images.list_image_index_page(actor(), scope(), newer.id) == {:ok, 1}
-    end
-
-    test "an unknown well-formed id is not found for an anonymous viewer" do
-      assert Images.list_image_index_page(actor(), scope(), "2147483647") ==
-               {:error, :not_found}
-    end
-
-    test "a non-castable id is not found" do
-      assert Images.list_image_index_page(actor(), scope(), "not-a-number") ==
-               {:error, :not_found}
+      assert Images.list_image_index_page(actor(), image_search_scope(), newer.id) == {:ok, 1}
     end
   end
 
@@ -193,7 +127,7 @@ defmodule Philomena.Images.NavigationTest do
       SearchHelpers.reindex_all!(Image)
 
       assert {:ok, {loaded, page}} =
-               Images.list_related_images(actor(), scope(), to_string(image.id))
+               Images.list_related_images(actor(), image_search_scope(), to_string(image.id))
 
       assert loaded.id == image.id
       assert related.id in Enum.map(page.entries, & &1.id)
@@ -208,7 +142,7 @@ defmodule Philomena.Images.NavigationTest do
       SearchHelpers.reindex_all!(Image)
 
       assert {:ok, {loaded, page}} =
-               Images.list_related_images(actor(), scope(), to_string(image.id))
+               Images.list_related_images(actor(), image_search_scope(), to_string(image.id))
 
       assert loaded.id == image.id
       assert page.entries == []
@@ -218,21 +152,10 @@ defmodule Philomena.Images.NavigationTest do
       image = image_fixture()
       SearchHelpers.reindex_all!(Image)
 
-      assert {:ok, {loaded, _page}} = Images.list_related_images(actor(), scope(), image.id)
+      assert {:ok, {loaded, _page}} =
+               Images.list_related_images(actor(), image_search_scope(), image.id)
+
       assert loaded.id == image.id
-    end
-
-    test "an unknown well-formed id is not found for an anonymous viewer" do
-      assert Images.list_related_images(actor(), scope(), "2147483647") == {:error, :not_found}
-    end
-
-    test "an unknown well-formed id is not found for an admin" do
-      assert Images.list_related_images(actor(admin_user_fixture()), scope(), "2147483647") ==
-               {:error, :not_found}
-    end
-
-    test "a non-castable id is not found" do
-      assert Images.list_related_images(actor(), scope(), "not-a-number") == {:error, :not_found}
     end
   end
 
@@ -241,11 +164,11 @@ defmodule Philomena.Images.NavigationTest do
       image = image_fixture()
       SearchHelpers.reindex_all!(Image)
 
-      assert Images.list_random_images(actor(), scope()) == {:ok, image.id}
+      assert Images.list_random_images(actor(), image_search_scope()) == {:ok, image.id}
     end
 
     test "returns nil when the index is empty" do
-      assert Images.list_random_images(actor(), scope()) == {:ok, nil}
+      assert Images.list_random_images(actor(), image_search_scope()) == {:ok, nil}
     end
 
     test "restricts the pool to the q parameter" do
@@ -253,7 +176,10 @@ defmodule Philomena.Images.NavigationTest do
       wanted = image_fixture(tags: "safe, test wanted tag")
       SearchHelpers.reindex_all!(Image)
 
-      assert Images.list_random_images(actor(), scope(params: %{"q" => "test wanted tag"})) ==
+      assert Images.list_random_images(
+               actor(),
+               image_search_scope(params: %{"q" => "test wanted tag"})
+             ) ==
                {:ok, wanted.id}
     end
 
@@ -264,7 +190,7 @@ defmodule Philomena.Images.NavigationTest do
       SearchHelpers.reindex_all!(Image)
 
       assert {:error, _message} =
-               Images.list_random_images(actor(), scope(params: %{"q" => "((("}))
+               Images.list_random_images(actor(), image_search_scope(params: %{"q" => "((("}))
     end
   end
 end

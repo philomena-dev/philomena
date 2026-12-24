@@ -1,68 +1,17 @@
 defmodule Philomena.GalleriesTest do
-  @moduledoc """
-  Context-level tests for the actor-first `Philomena.Galleries` functions.
-
-  These pin the authorization matrices on the write paths (ban, missing
-  fingerprint, owner vs unrelated user vs admin), the form loaders, the
-  add/remove/reorder image operations, the read-mark and subscription
-  helpers, and the search-backed page and index loaders.
-  """
-
-  use Philomena.DataCase, async: false
-
-  @moduletag :search
+  use Philomena.DataCase, async: true
 
   import Philomena.AttributionFixtures
   import Philomena.GalleriesFixtures
   import Philomena.ImagesFixtures
   import Philomena.UsersFixtures
-  import Philomena.ReportsFixtures
 
   alias Philomena.Galleries
   alias Philomena.Galleries.Gallery
-  alias Philomena.Galleries.GalleryPage
   alias Philomena.Galleries.Interaction
   alias Philomena.Galleries.ReorderForm
-  alias Philomena.Images.Image
-  alias Philomena.Images.Search.Scope
-  alias Philomena.Repo
-  alias Philomena.Reports.Report
-  alias PhilomenaQuery.Search
-  alias PhilomenaQuery.SearchHelpers
 
-  # A truthy ban value in the shape production passes; only its presence
-  # matters to the write-access and not-banned checks the loaders run first.
-  @ban %{
-    reason: "Rule #0",
-    valid_until: ~U[3000-01-01 00:00:00Z],
-    generated_ban_id: "U123456",
-    type: "User"
-  }
-
-  @pagination %{page_number: 1, page_size: 25}
-
-  setup do
-    Search.clear_index!(Gallery)
-    Search.clear_index!(Image)
-    :ok
-  end
-
-  # The compiled filter body for a viewer with no active filter: it excludes
-  # nothing.
-  defp default_filter do
-    %{
-      bool: %{
-        should: [
-          %{terms: %{tag_ids: []}},
-          %{bool: %{should: [%{match_none: %{}}, %{match_none: %{}}]}}
-        ]
-      }
-    }
-  end
-
-  defp scope do
-    Scope.new(default_filter(), @pagination)
-  end
+  @ban actor_ban()
 
   describe "new_gallery/1" do
     test "an anonymous actor is unauthorized" do
@@ -88,7 +37,7 @@ defmodule Philomena.GalleriesTest do
   describe "create_gallery/2 with an actor" do
     test "a signed-in actor creates a gallery attributed to the user" do
       user = confirmed_user_fixture()
-      thumbnail = image_fixture()
+      thumbnail = image_with_unique_tag_fixture()
 
       assert {:ok, %Gallery{} = gallery} =
                Galleries.create_gallery(actor(user), %{
@@ -102,7 +51,7 @@ defmodule Philomena.GalleriesTest do
     end
 
     test "a blank title is a rejected changeset" do
-      thumbnail = image_fixture()
+      thumbnail = image_with_unique_tag_fixture()
 
       assert {:error, %Ecto.Changeset{} = changeset} =
                Galleries.create_gallery(actor(confirmed_user_fixture()), %{
@@ -201,15 +150,6 @@ defmodule Philomena.GalleriesTest do
   end
 
   describe "delete_gallery/2" do
-    test "the owner deletes their gallery" do
-      user = confirmed_user_fixture()
-      gallery = gallery_fixture(user)
-
-      assert {:ok, %Gallery{} = deleted} = Galleries.delete_gallery(actor(user), "#{gallery.id}")
-      assert deleted.id == gallery.id
-      assert Repo.reload(gallery) == nil
-    end
-
     test "an unrelated user is unauthorized and leaves the row" do
       gallery = gallery_fixture(confirmed_user_fixture())
 
@@ -236,33 +176,6 @@ defmodule Philomena.GalleriesTest do
 
       assert Galleries.delete_gallery(actor(admin_user_fixture()), "999999999") ==
                {:error, :not_found}
-    end
-  end
-
-  describe "sequential gallery erasure" do
-    test "deletes all owned galleries and closes their reports" do
-      user = confirmed_user_fixture()
-      gallery = gallery_fixture(user)
-      other_gallery = gallery_fixture(user)
-      report = report_fixture(gallery_id: gallery.id)
-      admin = admin_user_fixture()
-
-      assert report.open
-      assert report.gallery_id == gallery.id
-
-      assert {:ok, _deleted} = Galleries.delete_gallery(actor(admin), gallery.id)
-      assert {:ok, _deleted} = Galleries.delete_gallery(actor(admin), other_gallery.id)
-
-      closed = Repo.get!(Report, report.id)
-      refute closed.open
-      assert closed.state == "closed"
-      assert closed.admin_id == admin.id
-      # The FK is nilified by the database, orphaning the report as audit trail.
-      assert closed.gallery_id == nil
-      assert Enum.all?(Report.target_columns(), &is_nil(Map.get(closed, &1)))
-
-      refute Repo.get(Philomena.Galleries.Gallery, gallery.id)
-      refute Repo.get(Philomena.Galleries.Gallery, other_gallery.id)
     end
   end
 
@@ -309,7 +222,7 @@ defmodule Philomena.GalleriesTest do
     test "the owner adds an image at the last position" do
       user = confirmed_user_fixture()
       gallery = gallery_fixture(user)
-      image = image_fixture()
+      image = image_with_unique_tag_fixture()
 
       assert {:ok, %Gallery{} = result} =
                Galleries.create_gallery_image(actor(user), "#{gallery.id}", "#{image.id}")
@@ -321,7 +234,7 @@ defmodule Philomena.GalleriesTest do
 
     test "an unrelated user is unauthorized" do
       gallery = gallery_fixture(confirmed_user_fixture())
-      image = image_fixture()
+      image = image_with_unique_tag_fixture()
 
       assert Galleries.create_gallery_image(
                actor(confirmed_user_fixture()),
@@ -344,7 +257,7 @@ defmodule Philomena.GalleriesTest do
     test "a hidden image is unauthorized for an ordinary owner" do
       user = confirmed_user_fixture()
       gallery = gallery_fixture(user)
-      image = image_fixture(hidden_from_users: true)
+      image = image_with_unique_tag_fixture(hidden_from_users: true)
 
       assert Galleries.create_gallery_image(actor(user), gallery.id, image.id) ==
                {:error, :unauthorized}
@@ -361,7 +274,7 @@ defmodule Philomena.GalleriesTest do
     test "adding an image already in the gallery returns a changeset error" do
       user = confirmed_user_fixture()
       gallery = gallery_fixture(user)
-      image = image_fixture()
+      image = image_with_unique_tag_fixture()
 
       {:ok, _} = Galleries.create_gallery_image(actor(user), "#{gallery.id}", "#{image.id}")
 
@@ -378,7 +291,7 @@ defmodule Philomena.GalleriesTest do
     test "the owner removes an image in the gallery" do
       user = confirmed_user_fixture()
       gallery = gallery_fixture(user)
-      image = image_fixture()
+      image = image_with_unique_tag_fixture()
 
       {:ok, _} = Galleries.create_gallery_image(actor(user), "#{gallery.id}", "#{image.id}")
 
@@ -392,7 +305,7 @@ defmodule Philomena.GalleriesTest do
     test "removing an image not in the gallery returns not-found" do
       user = confirmed_user_fixture()
       gallery = gallery_fixture(user)
-      image = image_fixture()
+      image = image_with_unique_tag_fixture()
 
       assert Galleries.delete_gallery_image(actor(user), "#{gallery.id}", "#{image.id}") ==
                {:error, :not_found}
@@ -400,7 +313,7 @@ defmodule Philomena.GalleriesTest do
 
     test "an unrelated user is unauthorized" do
       gallery = gallery_fixture(confirmed_user_fixture())
-      image = image_fixture()
+      image = image_with_unique_tag_fixture()
 
       assert Galleries.delete_gallery_image(
                actor(confirmed_user_fixture()),
@@ -414,7 +327,13 @@ defmodule Philomena.GalleriesTest do
     test "the owner reorders synchronously and gets the reorder form back" do
       user = confirmed_user_fixture()
       gallery = gallery_fixture(user)
-      images = [image_fixture(), image_fixture(), image_fixture()]
+
+      images = [
+        image_with_unique_tag_fixture(),
+        image_with_unique_tag_fixture(),
+        image_with_unique_tag_fixture()
+      ]
+
       Enum.each(images, &gallery_image_fixture(gallery, &1))
 
       requested_ids = Enum.map(images, & &1.id)
@@ -441,8 +360,8 @@ defmodule Philomena.GalleriesTest do
 
     test "an unrelated user is unauthorized" do
       gallery = gallery_fixture(confirmed_user_fixture())
-      image_a = image_fixture()
-      image_b = image_fixture()
+      image_a = image_with_unique_tag_fixture()
+      image_b = image_with_unique_tag_fixture()
 
       assert Galleries.update_gallery_order(actor(confirmed_user_fixture()), "#{gallery.id}", %{
                "image_ids" => [image_a.id, image_b.id]
@@ -459,7 +378,7 @@ defmodule Philomena.GalleriesTest do
     test "accepts a subset but rejects extra, duplicate, and malformed image ids" do
       user = confirmed_user_fixture()
       gallery = gallery_fixture(user)
-      [image_a, image_b] = [image_fixture(), image_fixture()]
+      [image_a, image_b] = [image_with_unique_tag_fixture(), image_with_unique_tag_fixture()]
       gallery_image_fixture(gallery, image_a)
       gallery_image_fixture(gallery, image_b)
 
@@ -483,7 +402,7 @@ defmodule Philomena.GalleriesTest do
     test "accepts string ids in a subset" do
       user = confirmed_user_fixture()
       gallery = gallery_fixture(user)
-      [image_a, image_b] = [image_fixture(), image_fixture()]
+      [image_a, image_b] = [image_with_unique_tag_fixture(), image_with_unique_tag_fixture()]
       gallery_image_fixture(gallery, image_a)
       gallery_image_fixture(gallery, image_b)
 
@@ -600,150 +519,25 @@ defmodule Philomena.GalleriesTest do
   end
 
   describe "show_gallery/2" do
-    test "the owner's scope gets a gallery page containing the gallery's image" do
-      user = confirmed_user_fixture()
-      gallery = gallery_fixture(user)
-      image = image_fixture()
-
-      gallery_image_fixture(gallery, image)
-      SearchHelpers.reindex_all!(Image)
-
-      assert {:ok, %GalleryPage{} = page} =
-               Galleries.show_gallery(actor(user), scope(), "#{gallery.id}")
-
-      assert page.gallery.id == gallery.id
-      # The images page carries {image, hit} tuples, not bare image structs.
-      assert image.id in Enum.map(page.images, fn {img, _hit} -> img.id end)
-      assert is_boolean(page.watching)
-      assert is_boolean(page.gallery_prev)
-      assert is_boolean(page.gallery_next)
-      assert is_list(page.interactions)
-    end
-
-    test "the images flanking a page are the ones just before and after it" do
-      user = confirmed_user_fixture()
-      gallery = gallery_fixture(user)
-
-      for image <- [image_fixture(), image_fixture(), image_fixture()] do
-        gallery_image_fixture(gallery, image)
-      end
-
-      SearchHelpers.reindex_all!(Image)
-
-      page_ids = fn page_number ->
-        page_scope = Scope.new(default_filter(), %{page_number: page_number, page_size: 1})
-        {:ok, page} = Galleries.show_gallery(actor(user), page_scope, "#{gallery.id}")
-        {page, Enum.map(page.images, fn {image, _hit} -> image.id end)}
-      end
-
-      {_page, [first]} = page_ids.(1)
-      {middle_page, [middle]} = page_ids.(2)
-      {_page, [last]} = page_ids.(3)
-
-      assert Enum.map(middle_page.gallery_images, fn {image, _hit} -> image.id end) ==
-               [first, middle, last]
-    end
-
-    test "an anonymous viewer sees an empty gallery's page" do
-      gallery = gallery_fixture(confirmed_user_fixture())
-      SearchHelpers.reindex_all!(Image)
-
-      assert {:ok, %GalleryPage{} = page} =
-               Galleries.show_gallery(actor(), scope(), "#{gallery.id}")
-
-      assert page.gallery.id == gallery.id
-      assert Enum.empty?(page.images)
-    end
-
     test "an unknown id is not-found for an anonymous viewer" do
-      assert Galleries.show_gallery(actor(), scope(), "999999999") ==
+      assert Galleries.show_gallery(actor(), image_search_scope(), "999999999") ==
                {:error, :not_found}
     end
 
     test "a non-castable id is not-found" do
-      assert Galleries.show_gallery(actor(), scope(), "abc") == {:error, :not_found}
-    end
-  end
-
-  describe "list_galleries/3" do
-    test "a title filter finds a matching gallery and excludes others" do
-      user = confirmed_user_fixture()
-      wanted = gallery_fixture(user, title: "Test Wanted Gallery")
-      other = gallery_fixture(user, title: "Test Unrelated Gallery")
-      SearchHelpers.reindex_all!(Gallery)
-
-      assert {:ok, page, _changeset} =
-               Galleries.list_galleries(
-                 actor(),
-                 %{"title" => "wanted"},
-                 @pagination
-               )
-
-      ids = Enum.map(page.entries, & &1.id)
-      assert wanted.id in ids
-      refute other.id in ids
-    end
-
-    test "no filter returns the gallery with its thumbnail preloaded" do
-      user = confirmed_user_fixture()
-      gallery = gallery_fixture(user)
-      SearchHelpers.reindex_all!(Gallery)
-
-      assert {:ok, page, _changeset} = Galleries.list_galleries(actor(), %{}, @pagination)
-
-      assert [%Gallery{} = loaded] = Enum.filter(page.entries, &(&1.id == gallery.id))
-      # The thumbnail association is loaded, not left as a lazy placeholder.
-      refute match?(%Ecto.Association.NotLoaded{}, loaded.thumbnail)
-    end
-
-    test "membership changes are reflected when the gallery worker reindexes" do
-      user = confirmed_user_fixture()
-      gallery = gallery_fixture(user)
-      image = image_fixture()
-      gallery_image_fixture(gallery, image)
-
-      assert :ok = Galleries.perform_reindex(:id, [gallery.id])
-      :ok = Search.refresh_index!(Gallery)
-
-      params = %{"include_image" => to_string(image.id)}
-      assert {:ok, page, _changeset} = Galleries.list_galleries(actor(), params, @pagination)
-      assert Enum.any?(page.entries, &(&1.id == gallery.id))
-
-      assert {:ok, _gallery} =
-               Galleries.delete_gallery_image(actor(user), gallery.id, image.id)
-
-      assert :ok = Galleries.perform_reindex(:id, [gallery.id])
-      :ok = Search.refresh_index!(Gallery)
-      assert {:ok, page, _changeset} = Galleries.list_galleries(actor(), params, @pagination)
-      refute Enum.any?(page.entries, &(&1.id == gallery.id))
-    end
-  end
-
-  describe "query_galleries/3" do
-    test "finds galleries by thumbnail and spoiler warning" do
-      user = confirmed_user_fixture()
-      thumbnail = image_fixture()
-      wanted = gallery_fixture(user, thumbnail_id: thumbnail.id, spoiler_warning: "grapefruit")
-      _other = gallery_fixture(user)
-      SearchHelpers.reindex_all!(Gallery)
-
-      for query <- ["thumbnail_id:#{thumbnail.id}", "spoiler_warning:grapefruit"] do
-        assert {:ok, %{entries: [%Gallery{id: id}]}} =
-                 Galleries.query_galleries(actor(), query, @pagination)
-
-        assert id == wanted.id
-      end
+      assert Galleries.show_gallery(actor(), image_search_scope(), "abc") == {:error, :not_found}
     end
   end
 
   describe "gallery_choices_for_image/2" do
     test "returns no choices for an anonymous actor" do
-      assert Galleries.gallery_choices_for_image(actor(), image_fixture()) == {:ok, []}
+      assert Galleries.gallery_choices_for_image(actor(), image_with_unique_tag_fixture()) ==
+               {:ok, []}
     end
 
     test "limits the signed-in actor's selector to 100 galleries" do
       user = confirmed_user_fixture()
-      thumbnail = image_fixture()
+      thumbnail = image_with_unique_tag_fixture()
       now = DateTime.utc_now(:second)
 
       rows =

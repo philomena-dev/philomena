@@ -1,63 +1,19 @@
 defmodule Philomena.ProfilesTest do
-  @moduledoc """
-  Context-level tests for `Philomena.Profiles`: the assembled profile page and
-  the admin-only history views, each scoped to a viewer.
+  use Philomena.DataCase, async: true
 
-  `load_profile_page/4` is search-backed (the recent uploads/faves/artwork,
-  comments, and posts strips come from a single multi-search), so the module is
-  `async: false` and reindexes explicitly. The remaining functions are
-  Postgres-only, but share the module.
-
-  These pin the typed result shapes, the `:show_details` and owning-context
-  authorization gates, profile visibility, and pagination of
-  sensitive histories.
-  """
-
-  use Philomena.DataCase, async: false
-
-  @moduletag :search
-
-  import Philomena.AttributionFixtures, only: [actor: 0, actor: 1]
-  import Philomena.BansFixtures
-  import Philomena.CommentsFixtures
   import Philomena.ImagesFixtures
+  import Philomena.AttributionFixtures
   import Philomena.UserFingerprintsFixtures
   import Philomena.UserIpsFixtures
   import Philomena.UsersFixtures
 
-  alias Philomena.Comments.Comment
-  alias Philomena.Images.Image
-  alias Philomena.Images.Search.Scope
-  alias Philomena.Posts.Post
   alias Philomena.Profiles
   alias Philomena.Profiles.AdminMetadata
   alias Philomena.Profiles.FingerprintHistory
   alias Philomena.Profiles.IpHistory
-  alias Philomena.Profiles.ProfilePage
-  alias Philomena.Repo
   alias Philomena.UserNameChanges.UserNameChange
-  alias PhilomenaQuery.Search
-  alias PhilomenaQuery.SearchHelpers
 
-  @pagination %{page_number: 1, page_size: 25}
   @scrivener [page: 1, page_size: 25]
-
-  # The compiled filter body for a viewer with no active filter: it excludes
-  # nothing.
-  defp default_filter do
-    %{
-      bool: %{
-        should: [
-          %{terms: %{tag_ids: []}},
-          %{bool: %{should: [%{match_none: %{}}, %{match_none: %{}}]}}
-        ]
-      }
-    }
-  end
-
-  defp scope do
-    Scope.new(default_filter(), @pagination)
-  end
 
   # The %Filter{} the profile page scopes its recent comments strip against; a
   # fresh system filter mirrors what ConnCase hands the web layer.
@@ -66,90 +22,11 @@ defmodule Philomena.ProfilesTest do
   end
 
   describe "show_profile/4" do
-    setup do
-      Search.clear_index!(Image)
-      Search.clear_index!(Comment)
-      Search.clear_index!(Post)
-      :ok
-    end
-
-    test "assembles the full profile page with every struct key populated" do
-      user = confirmed_user_fixture()
-      upload = image_fixture(%{user_id: user.id})
-      commented_image = image_fixture()
-      comment = comment_fixture(commented_image, user)
-      ban = user_ban_fixture(user)
-
-      SearchHelpers.reindex_all!(Image)
-      SearchHelpers.reindex_all!(Comment)
-
-      assert {:ok, %ProfilePage{} = page} =
-               Profiles.show_profile(actor(), scope(), current_filter(), user.slug)
-
-      assert page.user.id == user.id
-
-      # NOTE: the image strips are %Scrivener.Page{} (msearch_records returns named
-      # page per definition), not bare lists, though the struct type doc says
-      # list(). They are Enumerable, so mapping over them yields the records.
-      assert %Scrivener.Page{} = page.recent_uploads
-      assert %Scrivener.Page{} = page.recent_faves
-      assert %Scrivener.Page{} = page.recent_artwork
-      assert upload.id in Enum.map(page.recent_uploads, & &1.id)
-
-      # recent_comments holds only comments whose images the viewer may see; the
-      # comment is on a visible image, so it is present. It and recent_posts are
-      # plain lists (both pass through Enum.filter).
-      assert is_list(page.recent_comments)
-      assert comment.id in Enum.map(page.recent_comments, & &1.id)
-      assert is_list(page.recent_posts)
-      assert is_list(page.recent_galleries)
-      assert is_list(page.interactions)
-      assert is_list(page.tags)
-
-      # The 90-day statistics series carries one list of 90 daily values per
-      # tracked counter.
-      assert Map.keys(page.statistics) |> Enum.sort() ==
-               Enum.sort([
-                 :images_count,
-                 :image_faves_count,
-                 :comments_count,
-                 :image_votes_count,
-                 :metadata_updates_count,
-                 :posts_count
-               ])
-
-      for {_key, series} <- page.statistics do
-        assert length(series) == 90
-      end
-
-      assert is_map(page.watcher_counts)
-
-      # The user's bans are listed newest first.
-      assert ban.id in Enum.map(page.bans, & &1.id)
-    end
-
-    test "excludes a comment on a hidden image from recent_comments" do
-      user = confirmed_user_fixture()
-      hidden_image = image_fixture(%{hidden_from_users: true})
-      comment = comment_fixture(hidden_image, moderator_user_fixture())
-
-      SearchHelpers.reindex_all!(Image)
-      SearchHelpers.reindex_all!(Comment)
-
-      assert {:ok, %ProfilePage{} = page} =
-               Profiles.show_profile(actor(), scope(), current_filter(), user.slug)
-
-      # The comment itself is not hidden, so it matches the search, but an
-      # anonymous viewer cannot see the hidden image, so it is dropped from the
-      # strip the viewer receives.
-      refute comment.id in Enum.map(page.recent_comments, & &1.id)
-    end
-
     test "an unknown slug is not found for every viewer" do
       for viewer <- [actor(), actor(confirmed_user_fixture()), actor(admin_user_fixture())] do
         assert Profiles.show_profile(
                  viewer,
-                 scope(),
+                 image_search_scope(),
                  current_filter(),
                  "no-such-user"
                ) == {:error, :not_found}

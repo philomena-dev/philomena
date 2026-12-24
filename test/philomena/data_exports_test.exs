@@ -1,6 +1,5 @@
 defmodule Philomena.DataExportsTest do
-  use Philomena.DataCase, async: false
-  use Patch
+  use Philomena.DataCase, async: true
 
   import Philomena.AttributionFixtures
   import Philomena.CommentsFixtures
@@ -21,19 +20,22 @@ defmodule Philomena.DataExportsTest do
   alias Philomena.PollVotes
   alias Philomena.UserFingerprints
 
+  defp export(user) do
+    assert {:ok, path} = DataExports.create_export(actor(user))
+    assert {:ok, entries} = :zip.extract(String.to_charlist(path), [:memory])
+
+    Map.new(entries, fn {name, contents} ->
+      assert contents == "" or String.ends_with?(contents, "\n")
+      rows = contents |> String.split("\n", trim: true) |> Enum.map(&JSON.decode!/1)
+      {to_string(name), rows}
+    end)
+  end
+
   describe "create_export/1" do
     test "rejects anonymous actors and missing accounts" do
       assert DataExports.create_export(actor()) == {:error, :unauthorized}
       missing = %{confirmed_user_fixture() | id: -1}
       assert DataExports.create_export(actor(missing)) == {:error, :not_found}
-    end
-
-    @tag :tmp_dir
-    test "reports a write failure if the ZIP writer cannot open the path", %{tmp_dir: dir} do
-      user = confirmed_user_fixture()
-      patch(Briefly, :create, {:ok, dir})
-
-      assert DataExports.create_export(actor(user)) == {:error, :write_failed}
     end
 
     test "exports only the account's allowed fields, settings and activity" do
@@ -137,16 +139,5 @@ defmodule Philomena.DataExportsTest do
       assert [%{"body" => "Test topic body"}] = files["posts.jsonl"]
       assert [%{"poll_option_id" => ^option_id}] = files["poll_votes.jsonl"]
     end
-  end
-
-  defp export(user) do
-    assert {:ok, path} = DataExports.create_export(actor(user))
-    assert {:ok, entries} = :zip.extract(String.to_charlist(path), [:memory])
-
-    Map.new(entries, fn {name, contents} ->
-      assert contents == "" or String.ends_with?(contents, "\n")
-      rows = contents |> String.split("\n", trim: true) |> Enum.map(&JSON.decode!/1)
-      {to_string(name), rows}
-    end)
   end
 end

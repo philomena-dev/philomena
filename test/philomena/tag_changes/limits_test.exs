@@ -1,5 +1,5 @@
 defmodule Philomena.TagChanges.LimitsTest do
-  use Philomena.DataCase, async: false
+  use Philomena.DataCase, async: true
 
   alias Philomena.TagChanges.Limits
   alias Philomena.Users.User
@@ -7,8 +7,9 @@ defmodule Philomena.TagChanges.LimitsTest do
   @tag_limit 50
   @rating_limit 1
 
+  # Negative IDs keep these Valkey keys separate from users inserted by other tests.
   defp user(verified \\ false),
-    do: %User{id: System.unique_integer([:positive]), verified: verified}
+    do: %User{id: -System.unique_integer([:positive]), verified: verified}
 
   defp unique_ip do
     n = System.unique_integer([:positive])
@@ -75,7 +76,7 @@ defmodule Philomena.TagChanges.LimitsTest do
         [bypass_rate_limits: true]
       ] do
     test "#{inspect(attrs)} users are exempt" do
-      user = struct!(%User{id: System.unique_integer([:positive])}, unquote(attrs))
+      user = struct!(%User{id: -System.unique_integer([:positive])}, unquote(attrs))
       ip = unique_ip()
       track(user, ip)
 

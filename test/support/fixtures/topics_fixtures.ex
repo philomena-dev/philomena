@@ -70,4 +70,25 @@ defmodule Philomena.TopicsFixtures do
 
     {topic, poll}
   end
+
+  # A visible topic in a normal (publicly readable) forum, the common case both
+  # actions load through.
+  def visible_topic do
+    forum = Philomena.ForumsFixtures.forum_fixture()
+    topic = topic_fixture(forum)
+    {forum, topic}
+  end
+
+  # A hidden topic in a normal forum, the shape delete_topic_hide/3 operates on.
+  def hidden_topic do
+    {forum, topic} = visible_topic()
+    moderator = moderator_user_fixture()
+
+    {:ok, {_forum, hidden}} =
+      Topics.create_topic_hide(actor(moderator), forum.short_name, topic.slug, %{
+        "deletion_reason" => "Spam"
+      })
+
+    {forum, hidden}
+  end
 end

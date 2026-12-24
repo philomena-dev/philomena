@@ -1,5 +1,5 @@
 defmodule Philomena.BackgroundJobsTest do
-  use Philomena.DataCase, async: false
+  use Philomena.DataCase, async: true
   import Ecto.Query
 
   import Philomena.AttributionFixtures

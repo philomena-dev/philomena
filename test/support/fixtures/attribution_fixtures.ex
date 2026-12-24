@@ -131,4 +131,16 @@ defmodule Philomena.AttributionFixtures do
     Redix.command!(:redix, ["SET", rate_limit_key(actor, operation), "2"])
     :ok
   end
+
+  @doc """
+  Builds a ban in the shape returned by Philomena.Bans.find/3 for use with actor/2.
+  """
+  def actor_ban do
+    %{
+      reason: "Rule #0",
+      valid_until: ~U[3000-01-01 00:00:00Z],
+      generated_ban_id: "U123456",
+      type: "User"
+    }
+  end
 end

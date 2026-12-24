@@ -5,6 +5,7 @@ defmodule Philomena.TagChangesFixtures do
   """
 
   import Ecto.Query
+  import ExUnit.Assertions, only: [assert: 1]
   import Philomena.AttributionFixtures
 
   alias Philomena.Images
@@ -54,5 +55,33 @@ defmodule Philomena.TagChangesFixtures do
         order_by: [desc: :id],
         limit: 1
     )
+  end
+
+  # Arranges an image whose tags went from "safe" to three tags, returning the
+  # image plus the single TagChange row that recorded the two adds.
+  def tag_change_fixture(user) do
+    image = Philomena.ImagesFixtures.image_fixture()
+
+    arrangement_actor =
+      case user do
+        nil ->
+          actor(nil, ip: random_ip())
+
+        user ->
+          actor(%{user | bypass_rate_limits: true})
+      end
+
+    {:ok, result} =
+      Images.update_image_tags(
+        arrangement_actor,
+        image.id,
+        %{
+          "old_tag_input" => "safe",
+          "tag_input" => "safe, added test tag, other added tag"
+        }
+      )
+
+    assert result.image.id == image.id
+    {image, Repo.one!(from tc in TagChange, where: tc.image_id == ^image.id)}
   end
 end

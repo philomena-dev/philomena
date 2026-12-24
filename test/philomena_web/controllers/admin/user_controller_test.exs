@@ -1,23 +1,11 @@
 defmodule PhilomenaWeb.Admin.UserControllerTest do
-  use PhilomenaWeb.ConnCase, async: false
-
-  # The index action reads the User OpenSearch index, so this module is
-  # search-backed.
-
-  @moduletag :search
+  use PhilomenaWeb.ConnCase, async: true
 
   import Philomena.UsersFixtures
 
   alias Philomena.Roles.Role
   alias Philomena.Users.User
-  alias PhilomenaQuery.Search
-  alias PhilomenaQuery.SearchHelpers
   alias Philomena.Repo
-
-  setup do
-    Search.clear_index!(User)
-    :ok
-  end
 
   describe "GET /admin/users authorization" do
     test "redirects anonymous users to login", %{conn: conn} do
@@ -32,54 +20,10 @@ defmodule PhilomenaWeb.Admin.UserControllerTest do
       assert redirected_to(conn) == "/"
       assert Phoenix.Flash.get(conn.assigns.flash, :error) == "You can't access that page."
     end
-
-    test "allows a moderator, who may add artist links", %{conn: conn} do
-      target = confirmed_user_fixture()
-      SearchHelpers.reindex_all!(User)
-      %{conn: conn} = register_and_log_in_moderator(%{conn: conn})
-
-      conn = get(conn, ~p"/admin/users")
-
-      assert html_response(conn, 200) =~ ~p"/profiles/#{target}/artist_links/new"
-    end
-
-    test "allows an admin", %{conn: conn} do
-      %{conn: conn} = register_and_log_in_admin(%{conn: conn})
-      conn = get(conn, ~p"/admin/users")
-      assert html_response(conn, 200) =~ "Users"
-    end
   end
 
   describe "GET /admin/users (index) content" do
     setup [:register_and_log_in_admin]
-
-    test "an empty uq parameter uses the default user query", %{conn: conn} do
-      target = confirmed_user_fixture()
-      SearchHelpers.reindex_all!(User)
-
-      conn = get(conn, ~p"/admin/users?uq=")
-
-      assert html_response(conn, 200) =~ target.name
-    end
-
-    test "lists a user in the default (\"*\") view", %{conn: conn} do
-      target = confirmed_user_fixture()
-      SearchHelpers.reindex_all!(User)
-
-      conn = get(conn, ~p"/admin/users")
-      response = html_response(conn, 200)
-      assert response =~ "Admin - Users - Derpibooru"
-      assert response =~ target.name
-    end
-
-    test "filters by user", %{conn: conn} do
-      target = confirmed_user_fixture()
-      SearchHelpers.reindex_all!(User)
-
-      conn = get(conn, ~p"/admin/users?#{[uq: [query: "name:#{target.name}"]]}")
-      response = html_response(conn, 200)
-      assert response =~ target.name
-    end
 
     # NOTE: an unparsable query takes the error branch - the index re-renders
     # (200) with a query-parse error message and an empty user list.

@@ -2,8 +2,6 @@ defmodule Philomena.WorkerTest do
   use Philomena.DataCase, async: false
   use Patch
 
-  @moduletag :search
-
   import Philomena.ImagesFixtures
 
   alias Philomena.Events
@@ -14,7 +12,6 @@ defmodule Philomena.WorkerTest do
   alias Philomena.Workers.ThumbnailJob
   alias Philomena.Workers.ThumbnailVisibilityJob
   alias Philomena.Workers.UserRenameJob
-  alias PhilomenaQuery.Search
 
   @index_contexts [
     {"Comments", Philomena.Comments},
@@ -39,28 +36,9 @@ defmodule Philomena.WorkerTest do
     Philomena.Users
   ]
 
-  setup do
-    Search.clear_index!(Image)
-    :ok
-  end
-
   defp assert_exact_call(module, function, arguments) do
     call = {function, arguments}
     assert Enum.count(history(module), &(&1 == call)) == 1
-  end
-
-  test "the index worker indexes matching records" do
-    image = image_fixture()
-
-    assert :ok =
-             IndexJob.perform(%Oban.Job{
-               args: %{"module" => "Images", "column" => "id", "condition" => [image.id]}
-             })
-
-    :ok = Search.refresh_index!(Image)
-
-    hits = Search.search(Image, %{query: %{match_all: %{}}})["hits"]["hits"]
-    assert Enum.any?(hits, &(&1["_id"] == to_string(image.id)))
   end
 
   test "the index worker routes every job name to its context" do

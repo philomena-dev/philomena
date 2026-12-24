@@ -4,9 +4,12 @@ defmodule Philomena.PostsFixtures do
   entities via the `Philomena.Posts` context.
   """
 
+  import Ecto.Query
+  import ExUnit.Assertions, only: [refute: 1]
   import Philomena.AttributionFixtures
   import Philomena.UsersFixtures
 
+  alias Philomena.ModerationLogs.ModerationLog
   alias Philomena.Repo
   alias Philomena.Posts
 
@@ -34,5 +37,43 @@ defmodule Philomena.PostsFixtures do
       )
 
     post
+  end
+
+  @doc "Creates a withheld post and returns it with its author."
+  def unapproved_post_fixture(topic) do
+    Philomena.RulesFixtures.approval_rule_fixture()
+    author = confirmed_user_fixture()
+
+    post =
+      post_fixture(topic, author, %{
+        "body" => "check this out https://spam.example/"
+      })
+
+    refute post.approved
+    {post, author}
+  end
+
+  # A visible reply authored by a fresh user, ready to be hidden.
+  def visible_post(topic) do
+    post_fixture(topic, confirmed_user_fixture(), %{"body" => "Rule-breaking post"})
+  end
+
+  @doc "Hides a post and removes the moderation log created by the fixture."
+  def already_hidden_post(topic) do
+    moderator = moderator_user_fixture()
+    topic = Repo.preload(topic, :forum)
+
+    {:ok, hidden} =
+      Posts.create_post_hide(
+        actor(moderator),
+        topic.forum.short_name,
+        topic.slug,
+        visible_post(topic).id,
+        %{"deletion_reason" => "Spam"}
+      )
+
+    Repo.delete_all(from log in ModerationLog, where: log.user_id == ^moderator.id)
+
+    hidden
   end
 end

@@ -65,6 +65,17 @@ defmodule Philomena.ImagesFixtures do
     |> Repo.insert!()
   end
 
+  @doc """
+  Creates an image with its own tag for tests that do not depend on a rating.
+  Inserting the same "safe" tag in concurrent sandbox transactions makes
+  them wait on the unique index until each test rolls back.
+  """
+  def image_with_unique_tag_fixture(attrs \\ %{}) do
+    attrs
+    |> Enum.into(%{tags: TagsFixtures.unique_tag_name()})
+    |> image_fixture()
+  end
+
   @png_fixture Path.absname("test/support/fixtures/files/upload-test.png")
 
   @doc """
@@ -95,5 +106,25 @@ defmodule Philomena.ImagesFixtures do
   """
   def png_upload_sha512 do
     Sha512.file(@png_fixture)
+  end
+
+  @doc """
+  Builds an image search scope with the filter used for a viewer with no exclusions.
+  """
+  def image_search_scope(overrides \\ []) do
+    filter = %{
+      bool: %{
+        should: [
+          %{terms: %{tag_ids: []}},
+          %{bool: %{should: [%{match_none: %{}}, %{match_none: %{}}]}}
+        ]
+      }
+    }
+
+    Philomena.Images.Search.Scope.new(
+      Keyword.get(overrides, :filter, filter),
+      Keyword.get(overrides, :pagination, %{page_number: 1, page_size: 25}),
+      Keyword.get(overrides, :params, %{})
+    )
   end
 end

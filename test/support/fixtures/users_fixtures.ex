@@ -200,4 +200,16 @@ defmodule Philomena.UsersFixtures do
     [_, token, _] = String.split(captured.text_body, "[TOKEN]")
     token
   end
+
+  # A confirmed user with a slug-clean name, used as the target of the staff
+  # user-management functions so subject paths and log bodies read predictably.
+  def managed_target(name \\ "managed_target_#{System.unique_integer([:positive])}") do
+    confirmed_user_fixture(%{name: name})
+  end
+
+  # A moderator carrying the "User" admin role_map grant. The user-management
+  # ability keys on the "moderator" sub-grant instead, so this actor is
+  # authorized for :index but rejected for :edit/:update - the almost-privileged
+  # role.
+  def user_admin_moderator, do: role_moderator_fixture("User")
 end

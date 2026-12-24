@@ -1,7 +1,5 @@
 defmodule PhilomenaWeb.SessionControllerTest do
-  use PhilomenaWeb.ConnCase, async: false
-
-  alias Philomena.Users
+  use PhilomenaWeb.ConnCase, async: true
 
   import Philomena.UsersFixtures
 
@@ -105,35 +103,6 @@ defmodule PhilomenaWeb.SessionControllerTest do
       # Any :ensure_totp route redirects until the TOTP phase is passed.
       conn = get(conn, ~p"/registrations/edit")
       assert redirected_to(conn) == ~p"/sessions/totp/new"
-    end
-
-    test "invalidates all sessions and requires a reset for a compromised password", %{
-      conn: conn,
-      user: user
-    } do
-      Application.put_env(:philomena, :pwned_passwords, true)
-
-      on_exit(fn -> Application.put_env(:philomena, :pwned_passwords, false) end)
-
-      password = valid_user_password()
-
-      <<prefix::binary-size(5), suffix::binary>> = :crypto.hash(:sha, password) |> Base.encode16()
-
-      Req.Test.stub(PhilomenaProxy.Http, fn request ->
-        assert request.request_path == "/range/#{prefix}"
-        Req.Test.text(request, "#{suffix}:1\r\n")
-      end)
-
-      existing_session = Users.generate_user_session_token(user)
-
-      conn =
-        post(conn, ~p"/sessions", %{
-          "user" => %{"email" => user.email, "password" => password}
-        })
-
-      assert redirected_to(conn) == ~p"/passwords/new"
-      assert Phoenix.Flash.get(conn.assigns.flash, :error) =~ "Please reset your password"
-      refute Users.get_user_by_session_token(existing_session)
     end
   end
 

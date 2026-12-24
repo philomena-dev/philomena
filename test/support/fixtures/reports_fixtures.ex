@@ -61,4 +61,23 @@ defmodule Philomena.ReportsFixtures do
     post = Repo.get!(Post, id) |> Repo.preload(topic: :forum)
     {:post, post.topic.forum.short_name, post.topic.slug, id}
   end
+
+  def open_report_fixture do
+    image = Philomena.ImagesFixtures.image_fixture()
+    report_fixture(image_id: image.id)
+  end
+
+  # An orphaned report retains its rule and reporter but has all columns
+  # NULL, as if its target had been deleted (the FK nilify path). Built from a
+  # real report, then the column is nulled to simulate target deletion.
+  def orphan_report_fixture do
+    report = open_report_fixture()
+
+    {:ok, orphan} =
+      report
+      |> Ecto.Changeset.change(%{image_id: nil})
+      |> Repo.update()
+
+    orphan
+  end
 end

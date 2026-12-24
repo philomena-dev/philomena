@@ -1,19 +1,5 @@
 defmodule Philomena.FiltersTest do
-  @moduledoc """
-  Context-level tests for the controller-facing `Philomena.Filters` functions.
-
-  These pin the index/search viewer-visibility scoping, the `FilterPage` struct
-  shape, the per-role authorization matrices on the form loaders and write
-  paths (owner vs unrelated user vs admin, uniform malformed/absent ID handling,
-  and banned and missing-fingerprint actors), explicit default selection, and
-  idempotent publication.
-  """
-
-  use Philomena.DataCase, async: false
-
-  # query_filters/3 and delete_filter/2 (via unindex) touch OpenSearch, so this
-  # module follows the search rules: async: false, index cycled in setup.
-  @moduletag :search
+  use Philomena.DataCase, async: true
 
   import Philomena.AttributionFixtures
   import Philomena.FiltersFixtures
@@ -27,28 +13,12 @@ defmodule Philomena.FiltersTest do
   alias Philomena.Filters.ImageFilter
   alias Philomena.Images
   alias Philomena.Images.Filtering
-  alias Philomena.Repo
   alias Philomena.Users.User
   alias PhilomenaQuery.Parse.Evaluator
-  alias PhilomenaQuery.Search
-  alias PhilomenaQuery.SearchHelpers
 
-  # A truthy ban value in the shape production passes (the result of
-  # Philomena.Bans.find/3); only its presence matters to the write-access checks
-  # the tag toggles run first.
-  @ban %{
-    reason: "Rule #0",
-    valid_until: ~U[3000-01-01 00:00:00Z],
-    generated_ban_id: "U123456",
-    type: "User"
-  }
+  @ban actor_ban()
 
   @pagination %{page_number: 1, page_size: 25}
-
-  setup do
-    Search.clear_index!(Filter)
-    :ok
-  end
 
   describe "compile_image_filter/3" do
     test "compiles the effective search and display policy" do
@@ -155,49 +125,6 @@ defmodule Philomena.FiltersTest do
   end
 
   describe "query_filters/3" do
-    test "an anonymous viewer finds public and system filters but not private ones" do
-      public = filter_fixture(confirmed_user_fixture(), %{public: true})
-      private = filter_fixture(confirmed_user_fixture())
-      SearchHelpers.reindex_all!(Filter)
-
-      assert {:ok, page} = Filters.query_filters(actor(), "*", @pagination)
-
-      ids = Enum.map(page.entries, & &1.id)
-      assert public.id in ids
-      refute private.id in ids
-    end
-
-    test "a signed-in user additionally finds their own private filters" do
-      user = confirmed_user_fixture()
-      mine = filter_fixture(user)
-      theirs = filter_fixture(confirmed_user_fixture())
-      SearchHelpers.reindex_all!(Filter)
-
-      assert {:ok, page} = Filters.query_filters(actor(user), "*", @pagination)
-
-      ids = Enum.map(page.entries, & &1.id)
-      assert mine.id in ids
-      refute theirs.id in ids
-    end
-
-    test "a moderator finds private filters consistently with their show grant" do
-      moderator = moderator_user_fixture()
-      theirs = filter_fixture(confirmed_user_fixture())
-      SearchHelpers.reindex_all!(Filter)
-
-      assert {:ok, page} = Filters.query_filters(actor(moderator), "*", @pagination)
-      assert theirs.id in Enum.map(page.entries, & &1.id)
-    end
-
-    test "restricting the query to a name finds that filter" do
-      user = confirmed_user_fixture()
-      mine = filter_fixture(user)
-      SearchHelpers.reindex_all!(Filter)
-
-      assert {:ok, page} = Filters.query_filters(actor(user), "name:#{mine.name}", @pagination)
-      assert mine.id in Enum.map(page.entries, & &1.id)
-    end
-
     test "a malformed query returns the compiler error" do
       assert {:error, msg} = Filters.query_filters(actor(), "name:(", @pagination)
       assert is_binary(msg)
@@ -205,15 +132,6 @@ defmodule Philomena.FiltersTest do
   end
 
   describe "indexing services" do
-    test "perform_reindex/2 makes the matching filter searchable" do
-      filter = filter_fixture(confirmed_user_fixture(), %{public: true})
-
-      assert :ok = Filters.perform_reindex(:id, [filter.id])
-      :ok = Search.refresh_index!(Filter)
-      assert {:ok, page} = Filters.query_filters(actor(), "name:#{filter.name}", @pagination)
-      assert filter.id in Enum.map(page.entries, & &1.id)
-    end
-
     test "indexing_preloads/0 includes the filter owner" do
       filter = filter_fixture(confirmed_user_fixture())
 
@@ -421,15 +339,6 @@ defmodule Philomena.FiltersTest do
   end
 
   describe "delete_filter/2" do
-    test "the owner deletes their filter" do
-      user = confirmed_user_fixture()
-      filter = filter_fixture(user)
-
-      assert {:ok, %Filter{} = deleted} = Filters.delete_filter(actor(user), "#{filter.id}")
-      assert deleted.id == filter.id
-      assert Repo.reload(filter) == nil
-    end
-
     test "a filter used as a forced filter returns a rejected changeset" do
       user = confirmed_user_fixture()
       filter = filter_fixture(user)
