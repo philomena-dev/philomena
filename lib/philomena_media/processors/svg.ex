@@ -22,11 +22,11 @@ defmodule PhilomenaMedia.Processors.Svg do
     {:ok, intensities} = Intensities.file(preview)
 
     scaled = Enum.flat_map(versions, &scale(preview, &1))
-    full = [{:copy, preview, "full.png"}]
+    full = [{:copy, {preview, "image/png"}, "full.png"}]
 
     [
       intensities: intensities,
-      thumbnails: scaled ++ full ++ [{:copy, preview, "rendered.png"}]
+      thumbnails: scaled ++ full ++ [{:copy, {preview, "image/png"}, "rendered.png"}]
     ]
   end
 
@@ -61,6 +61,6 @@ defmodule PhilomenaMedia.Processors.Svg do
 
     {_output, 0} = Remote.cmd("optipng", ["-i0", "-o1", "-quiet", "-clobber", scaled])
 
-    [{:copy, scaled, "#{thumb_name}.png"}]
+    [{:copy, {scaled, "image/png"}, "#{thumb_name}.png"}]
   end
 end

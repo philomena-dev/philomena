@@ -65,16 +65,16 @@ defmodule PhilomenaMedia.ObjectsTest do
     assert signature =~ ~r{Credential=west/\d+/us-west-2/s3/aws4_request}
   end
 
-  test "streams the complete file to both backends with its size and detected type" do
-    path = Philomena.ImagesFixtures.png_upload().path
-    File.write!(path, :binary.copy(<<0>>, 1_100_000), [:append])
-    contents = File.read!(path)
+  test "streams the complete file to both backends with its size and supplied type" do
+    path = Briefly.create!()
+    contents = :binary.copy("1,2,3\n", 200_000)
+    File.write!(path, contents)
 
-    assert :ok = Objects.put("folder/image", path)
+    assert :ok = Objects.put("folder/data", path, "text/csv")
 
-    for path <- ["/primary/folder/image", "/replica/folder/image"] do
+    for path <- ["/primary/folder/data", "/replica/folder/data"] do
       assert_received {:request, %{method: "PUT", request_path: ^path} = conn}
-      assert get_req_header(conn, "content-type") == ["image/png"]
+      assert get_req_header(conn, "content-type") == ["text/csv"]
       assert get_req_header(conn, "content-length") == [to_string(byte_size(contents))]
       assert get_req_header(conn, "x-amz-content-sha256") == ["UNSIGNED-PAYLOAD"]
       assert Req.Test.raw_body(conn) == contents

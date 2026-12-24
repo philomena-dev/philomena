@@ -22,7 +22,12 @@ defmodule Philomena.Autocomplete.Uploader do
   end
 
   def persist_upload(autocomplete) do
-    Uploader.persist_upload(autocomplete, autocomplete_file_root(), @field_name)
+    Uploader.persist_upload(
+      autocomplete,
+      autocomplete_file_root(),
+      @field_name,
+      "application/octet-stream"
+    )
   end
 
   def unpersist_upload(autocomplete) do

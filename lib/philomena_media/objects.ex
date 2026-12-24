@@ -28,6 +28,7 @@ defmodule PhilomenaMedia.Objects do
   require Logger
 
   @type key :: Api.key()
+
   @chunk_size 1_048_576
 
   @doc """
@@ -72,23 +73,22 @@ defmodule PhilomenaMedia.Objects do
   end
 
   @doc """
-  Upload a file using a single API call, writing the contents from the given path to storage.
+  Stream a file to storage with the content type supplied by the caller.
 
   ## Example
 
       key = "2024/1/1/5/full.png"
-      Objects.put(key, file_path)
+      Objects.put(key, file_path, "image/png")
 
   """
   # sobelow_skip ["Traversal.FileModule"]
-  @spec put(key(), Path.t()) :: :ok
-  def put(key, file_path) do
-    {_, mime} = Mime.file(file_path)
+  @spec put(key(), Path.t(), Mime.t()) :: :ok
+  def put(key, file_path, content_type) do
     size = File.stat!(file_path).size
     body = File.stream!(file_path, @chunk_size)
 
     replicate_request(:put_object, fn backend ->
-      Api.put_object(backend.bucket, key, body, content_type: mime, content_length: size)
+      Api.put_object(backend.bucket, key, body, content_type: content_type, content_length: size)
     end)
   end
 

@@ -47,12 +47,12 @@ defmodule PhilomenaMedia.Processors do
   entry may be one of the following:
 
       {:thumbnails, [copy_requests]}
-      {:replace_original, path}
+      {:replace_original, {path, content_type}}
       {:intensities, intensities}
 
   Within the thumbnail request, a copy request is defined with the following structure:
 
-      {:copy, path, version_filename}
+      {:copy, {path, content_type}, version_filename}
 
   See the respective functions for more information about their return values.
   """
@@ -71,14 +71,17 @@ defmodule PhilomenaMedia.Processors do
   @typedoc "The file name of a processed version, like `large.png`."
   @type version_filename :: String.t()
 
+  @typedoc "The path and MIME type of a processor output."
+  @type output_file :: {Path.t(), Mime.t()}
+
   @typedoc "A single file to be copied to satisfy a request for a version name."
-  @type copy_request :: {:copy, Path.t(), version_filename()}
+  @type copy_request :: {:copy, output_file(), version_filename()}
 
   @typedoc "A list of thumbnail versions to copy into place."
   @type thumbnails :: {:thumbnails, [copy_request()]}
 
   @typedoc "Replace the original file to strip metadata or losslessly optimize."
-  @type replace_original :: {:replace_original, Path.t()}
+  @type replace_original :: {:replace_original, output_file()}
 
   @typedoc "Apply the computed corner intensities."
   @type intensities :: {:intensities, Intensities.t()}
@@ -157,7 +160,7 @@ defmodule PhilomenaMedia.Processors do
       [
         intensities: %Intensities{...},
         thumbnails: [
-          {:copy, "/tmp/briefly-5764/vSHsM3kn7k4yvrvZH.png", "thumb_tiny.png"}
+          {:copy, {"/tmp/briefly-5764/vSHsM3kn7k4yvrvZH.png", "image/png"}, "thumb_tiny.png"}
         ]
       ]
 
@@ -176,8 +179,8 @@ defmodule PhilomenaMedia.Processors do
 
   ## Example
 
-      iex> PhilomenaMedia.Processors.post_process(%Result{...}, "image.gif", [thumb_tiny: {50, 50}])
-      [replace_original: "/tmp/briefly-5764/cyZSQnmL59XDRoPoaDxr.gif"]
+      iex> PhilomenaMedia.Processors.post_process(%Result{...}, "image.gif")
+      [replace_original: {"/tmp/briefly-5764/cyZSQnmL59XDRoPoaDxr.gif", "image/gif"}]
 
   """
   @spec post_process(Result.t(), Path.t()) :: edit_script()

@@ -11,7 +11,7 @@ defmodule Philomena.Tags.Uploader do
   end
 
   def persist_upload(tag) do
-    Uploader.persist_upload(tag, tag_file_root(), "image")
+    Uploader.persist_upload(tag, tag_file_root(), "image", tag.image_mime_type)
   end
 
   def unpersist_old_upload(tag) do

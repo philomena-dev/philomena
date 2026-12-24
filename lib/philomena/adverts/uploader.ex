@@ -13,7 +13,7 @@ defmodule Philomena.Adverts.Uploader do
 
   def put_persist_upload_and_unpersist_old(multi, step) do
     Multi.on_commit(multi, fn %{^step => advert} ->
-      Uploader.persist_upload(advert, advert_file_root(), "image")
+      Uploader.persist_upload(advert, advert_file_root(), "image", advert.image_mime_type)
       Uploader.unpersist_old_upload(advert, advert_file_root(), "image")
     end)
   end

@@ -29,13 +29,13 @@ defmodule PhilomenaMedia.Processors.Gif do
 
     [
       intensities: intensities,
-      thumbnails: scaled ++ videos ++ [{:copy, preview, "rendered.png"}]
+      thumbnails: scaled ++ videos ++ [{:copy, {preview, "image/png"}, "rendered.png"}]
     ]
   end
 
   @spec post_process(Result.t(), Path.t()) :: Processors.edit_script()
   def post_process(_analysis, file) do
-    [replace_original: optimize(file)]
+    [replace_original: {optimize(file), "image/gif"}]
   end
 
   @spec intensities(Result.t(), Path.t()) :: {:ok, Intensities.t()} | :error
@@ -107,7 +107,7 @@ defmodule PhilomenaMedia.Processors.Gif do
         scaled
       ])
 
-    [{:copy, scaled, "#{thumb_name}.gif"}]
+    [{:copy, {scaled, "image/gif"}, "#{thumb_name}.gif"}]
   end
 
   defp generate_videos(file) do
@@ -159,8 +159,8 @@ defmodule PhilomenaMedia.Processors.Gif do
       ])
 
     [
-      {:copy, webm, "full.webm"},
-      {:copy, mp4, "full.mp4"}
+      {:copy, {webm, "video/webm"}, "full.webm"},
+      {:copy, {mp4, "video/mp4"}, "full.mp4"}
     ]
   end
 end

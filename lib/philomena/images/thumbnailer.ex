@@ -95,8 +95,8 @@ defmodule Philomena.Images.Thumbnailer do
       apply_change(image, change)
 
       case change do
-        {:replace_original, new_file} ->
-          new_file
+        {:replace_original, {path, _content_type}} ->
+          path
 
         _ ->
           existing_file
@@ -154,10 +154,11 @@ defmodule Philomena.Images.Thumbnailer do
     tempfile
   end
 
-  def upload_file(image, file, version_name) do
-    path = Path.join(image_thumb_prefix(image), version_name)
+  @spec upload_file(Image.t(), Processors.output_file(), Processors.version_filename()) :: :ok
+  def upload_file(image, {file_path, content_type}, version_name) do
+    key = Path.join(image_thumb_prefix(image), version_name)
 
-    Uploader.persist_file(path, file)
+    Uploader.persist_file(key, file_path, content_type)
   end
 
   defp bulk_rename(file_names, source_prefix, target_prefix) do

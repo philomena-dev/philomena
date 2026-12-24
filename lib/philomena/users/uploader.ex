@@ -13,7 +13,7 @@ defmodule Philomena.Users.Uploader do
 
   def put_persist_upload_and_unpersist_old(multi, step) do
     Multi.on_commit(multi, fn %{^step => user} ->
-      Uploader.persist_upload(user, avatar_file_root(), "avatar")
+      Uploader.persist_upload(user, avatar_file_root(), "avatar", user.avatar_mime_type)
       Uploader.unpersist_old_upload(user, avatar_file_root(), "avatar")
     end)
   end

@@ -17,8 +17,12 @@ defmodule PhilomenaMedia.Uploader do
         cast(schema, attrs, [:foo, :uploaded_foo, :removed_foo])
       end
 
-  Additional fields may be added to perform validations. For example, specifying a field name
-  `foo_mime_type` allows the creation of a MIME type filter in the changeset:
+  For analyzed uploads, keep the detected type for `persist_upload/4`. A virtual field
+  is sufficient if the type is only needed during the upload:
+
+      field :foo_mime_type, :string, virtual: true
+
+  The changeset can also restrict the accepted types:
 
       def foo_changeset(schema, attrs) do
         schema
@@ -44,7 +48,7 @@ defmodule PhilomenaMedia.Uploader do
         end
 
         def persist_upload(schema) do
-          Uploader.persist_upload(schema, schema_file_root(), @field_name)
+          Uploader.persist_upload(schema, schema_file_root(), @field_name, schema.foo_mime_type)
         end
 
         def unpersist_old_upload(schema) do
@@ -109,6 +113,7 @@ defmodule PhilomenaMedia.Uploader do
 
   alias PhilomenaMedia.Analyzers
   alias PhilomenaMedia.Filename
+  alias PhilomenaMedia.Mime
   alias PhilomenaMedia.Objects
   alias PhilomenaMedia.Sha512
   alias PhilomenaMedia.Upload
@@ -299,8 +304,8 @@ defmodule PhilomenaMedia.Uploader do
   before completing a file operation.
 
   The storage key (location to write the persisted file) is fetched from the schema by `field_name`.
-  This is then prefixed with the `file_root` specified by the caller. Finally, the file is
-  written to storage.
+  This is then prefixed with the `file_root` specified by the caller. Pass the MIME type from
+  upload analysis or the known content type of a generated file.
 
   See the module documentation for a complete example.
 
@@ -308,17 +313,17 @@ defmodule PhilomenaMedia.Uploader do
 
       @spec persist_upload(Schema.t()) :: :ok
       def persist_upload(schema) do
-        Uploader.persist_upload(schema, schema_file_root(), "foo")
+        Uploader.persist_upload(schema, schema_file_root(), "foo", schema.foo_mime_type)
       end
 
   """
-  @spec persist_upload(schema(), file_root(), field_name()) :: :ok
-  def persist_upload(schema, file_root, field_name) do
+  @spec persist_upload(schema(), file_root(), field_name(), Mime.t()) :: :ok
+  def persist_upload(schema, file_root, field_name, content_type) do
     source = get_schema_field(schema, uploaded_field_name(field_name))
     dest = get_schema_field(schema, field_name)
     target = Path.join(file_root, dest)
 
-    persist_file(target, source)
+    persist_file(target, source, content_type)
   end
 
   @doc """
@@ -326,23 +331,23 @@ defmodule PhilomenaMedia.Uploader do
 
   > #### Warning {: .warning}
   >
-  > This is exposed for schemas which do not store their files at at an offset from a file root,
+  > This is exposed for schemas which do not store their files at an offset from a file root,
   > to allow overriding the key. If you do not need to override the key, use
-  > `persist_upload/3` instead.
+  > `persist_upload/4` instead.
 
-  The storage key and the file path to upload are passed through
-  to `PhilomenaMedia.Objects.put/2` without modification. See the definition of that function for
+  The storage key, file path, and content type are passed through
+  to `PhilomenaMedia.Objects.put/3` without modification. See the definition of that function for
   additional details.
 
   ## Example
 
       key = "2024/1/1/5/full.png"
-      Uploader.persist_file(key, file_path)
+      Uploader.persist_file(key, file_path, "image/png")
 
   """
-  @spec persist_file(Objects.key(), Path.t()) :: :ok
-  def persist_file(key, file_path) do
-    Objects.put(key, file_path)
+  @spec persist_file(Objects.key(), Path.t(), Mime.t()) :: :ok
+  def persist_file(key, file_path, content_type) do
+    Objects.put(key, file_path, content_type)
   end
 
   @doc """

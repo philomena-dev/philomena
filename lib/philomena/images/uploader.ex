@@ -12,6 +12,7 @@ defmodule Philomena.Images.Uploader do
   end
 
   def persist_upload(image) do
-    Thumbnailer.upload_file(image, image.uploaded_image, "full.#{image.image_format}")
+    file = {image.uploaded_image, image.image_mime_type}
+    Thumbnailer.upload_file(image, file, "full.#{image.image_format}")
   end
 end

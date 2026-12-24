@@ -36,12 +36,12 @@ defmodule PhilomenaMedia.Processors.Webm do
     {:ok, intensities} = Intensities.file(preview)
 
     scaled = Enum.flat_map(versions, &scale(decoder, stripped, duration, dimensions, &1))
-    mp4 = [{:copy, mp4, "full.mp4"}]
+    mp4 = [{:copy, {mp4, "video/mp4"}, "full.mp4"}]
 
     [
-      replace_original: stripped,
+      replace_original: {stripped, "video/webm"},
       intensities: intensities,
-      thumbnails: scaled ++ mp4 ++ [{:copy, preview, "rendered.png"}]
+      thumbnails: scaled ++ mp4 ++ [{:copy, {preview, "image/png"}, "rendered.png"}]
     ]
   end
 
@@ -96,14 +96,14 @@ defmodule PhilomenaMedia.Processors.Webm do
       gif = scale_gif(decoder, file, duration, dimensions, target_dimensions)
 
       [
-        {:copy, webm, "#{thumb_name}.webm"},
-        {:copy, mp4, "#{thumb_name}.mp4"},
-        {:copy, gif, "#{thumb_name}.gif"}
+        {:copy, {webm, "video/webm"}, "#{thumb_name}.webm"},
+        {:copy, {mp4, "video/mp4"}, "#{thumb_name}.mp4"},
+        {:copy, {gif, "image/gif"}, "#{thumb_name}.gif"}
       ]
     else
       [
-        {:copy, webm, "#{thumb_name}.webm"},
-        {:copy, mp4, "#{thumb_name}.mp4"}
+        {:copy, {webm, "video/webm"}, "#{thumb_name}.webm"},
+        {:copy, {mp4, "video/mp4"}, "#{thumb_name}.mp4"}
       ]
     end
   end

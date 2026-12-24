@@ -13,7 +13,7 @@ defmodule Philomena.Badges.Uploader do
 
   def put_persist_upload_and_unpersist_old(multi, step) do
     Multi.on_commit(multi, fn %{^step => badge} ->
-      Uploader.persist_upload(badge, badge_file_root(), "image")
+      Uploader.persist_upload(badge, badge_file_root(), "image", badge.image_mime_type)
       Uploader.unpersist_old_upload(badge, badge_file_root(), "image")
     end)
   end
