@@ -43,7 +43,7 @@
   <% Enum.any?(@images) -> %>
     <div class="block" id="imagelist-container">
       <section class="block__header page__header flex">
-        <span class="block__header__title page__title hide-mobile">Search by uploaded image</span>
+        <span class="block__header__title">Search by uploaded image</span>
       </section>
       <div class="block__content media-list">
         <%= for image <- @images do %>
