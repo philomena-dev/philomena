@@ -636,6 +636,40 @@ defmodule Philomena.Users do
     end
   end
 
+  @doc group: "Registration"
+  @doc """
+  Deletes unconfirmed users created more than seven days ago and removes
+  their search documents. Returns the deleted user IDs.
+
+  ## Examples
+
+      iex> cleanup_unconfirmed!()
+      [1, 2, 3]
+
+  """
+  @spec cleanup_unconfirmed!(DateTime.t()) :: [integer()]
+  def cleanup_unconfirmed!(now \\ DateTime.utc_now(:second)) do
+    cutoff = DateTime.add(now, -7, :day)
+
+    query =
+      from user in User,
+        where: is_nil(user.confirmed_at) and user.created_at < ^cutoff,
+        select: user.id
+
+    Multi.new()
+    |> Multi.delete_all(:users, query)
+    |> Multi.on_commit(fn %{users: {_count, ids}} ->
+      if Enum.any?(ids) do
+        Search.delete_documents(ids, User)
+      end
+    end)
+    |> Multi.transact()
+    |> case do
+      {:ok, %{users: {_count, ids}}} ->
+        ids
+    end
+  end
+
   ## Settings
 
   @doc group: "Account settings"

@@ -79,6 +79,11 @@ defmodule Philomena.Release do
     Philomena.TagChanges.cleanup!()
   end
 
+  def clean_unconfirmed_users do
+    start_app()
+    Philomena.Users.cleanup_unconfirmed!()
+  end
+
   def replace_aliases_in_implied_tags do
     start_app()
     Philomena.Tags.replace_aliases_in_implied_tags!()
