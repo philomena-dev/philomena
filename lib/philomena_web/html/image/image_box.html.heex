@@ -21,7 +21,7 @@ header_class =
       nil
   end %>
 <div class="media-box" data-image-id={@image.id}>
-  <div class={"media-box__header media-box__header--link-row #{header_class}"} data-image-id={@image.id}>
+  <div class={"media-box__header media-box__header--link-row #{header_class} image-box--header"} data-image-id={@image.id}>
     <a class="interaction--fave" data-image-id={@image.id} href="#" rel="nofollow">
       <span class="fave-span" title="Fave!">
         <i class="fa fa-star"></i>
@@ -40,7 +40,9 @@ header_class =
       <i class="fa fa-arrow-down" title="Neigh!"></i>
     </a>
     <a class="interaction--comments" href={"/#{@image.id}#comments"} title="Comments">
-      <i class="fa fa-comments"></i>
+      <span class="comments-span" title="Comments">
+        <i class="fa fa-comments"></i>
+      </span>
       <span class="comments_count" data-image-id={@image.id}>
         {@image.comments_count}
       </span>
