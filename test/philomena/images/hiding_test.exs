@@ -3,6 +3,7 @@ defmodule Philomena.Images.HidingTest do
 
   import Philomena.ModerationLogHelpers
   import Philomena.ImageHelpers
+  import Philomena.CommissionsFixtures
   import Philomena.GalleriesFixtures
   import Philomena.ImagesFixtures
   import Philomena.UsersFixtures
@@ -154,6 +155,24 @@ defmodule Philomena.Images.HidingTest do
   end
 
   describe "create_image_hide/3" do
+    test "clears only commission item examples that use the hidden image" do
+      image = image_with_unique_tag_fixture()
+      other = image_with_unique_tag_fixture()
+      commission = commission_fixture(user_fixture())
+      first = commission_item_fixture(commission, example_image_id: image.id)
+      second = commission_item_fixture(commission, example_image_id: image.id)
+      unrelated = commission_item_fixture(commission, example_image_id: other.id)
+
+      assert {:ok, _} =
+               Images.create_image_hide(actor(moderator_user_fixture()), image.id, %{
+                 "deletion_reason" => "Rule violation"
+               })
+
+      assert is_nil(Repo.reload!(first).example_image_id)
+      assert is_nil(Repo.reload!(second).example_image_id)
+      assert Repo.reload!(unrelated).example_image_id == other.id
+    end
+
     test "a moderator hides the image, persisting the reason" do
       moderator = moderator_user_fixture()
       image = image_with_unique_tag_fixture()
