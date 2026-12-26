@@ -1,5 +1,6 @@
 <% route = fn p -> ~p"/commissions?#{p}" end
-pagination = PaginationHTML.pagination(%{page: @commissions, route: route, conn: @conn, params: [commission: @conn.params["commission"]]}) %>
+params = [commission: commission_scope(@changeset), per_page: @commissions.page_size]
+pagination = PaginationHTML.pagination(%{page: @commissions, route: route, params: params}) %>
 <div class="block">
   <div class="block__header page__header">
     <span class="block__header__title page__title">Open Commissions</span>
