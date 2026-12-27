@@ -9,7 +9,7 @@
         Issues? Want to chat? <a href="/pages/contact">Contact us!</a>
       </div>
       <div class="block hide-mobile">
-        <a class="block__header--single-item center" href="/search?q=first_seen_at.gt:3 days ago&amp;sf=wilson_score&amp;sd=desc">Trending Images</a>
+        <a class="block__header--single-item center" href="/search?q=first_seen_at.gte:3 days ago&amp;sf=wilson_score&amp;sd=desc">Trending Images</a>
         <div class="block__content media-grid">
           <%= for image <- @top_scoring do %>
             <ImageHTML.image_box image={image} size={:thumb_small} conn={@conn} />
@@ -34,7 +34,7 @@
         <%= for comment <- @comments do %>
           <.comment_strip comment={comment} conn={@conn} />
         <% end %>
-        <a class="block__header--single-item center" href="/search?q=first_seen_at.gt:3 days ago&amp;sf=comment_count&amp;sd=desc">Most Commented-on Images</a>
+        <a class="block__header--single-item center" href="/search?q=first_seen_at.gte:3 days ago&amp;sf=comment_count&amp;sd=desc">Most Commented-on Images</a>
       </div>
     </aside>
   <% end %>
