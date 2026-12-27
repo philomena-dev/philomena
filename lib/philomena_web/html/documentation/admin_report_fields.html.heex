@@ -7,7 +7,7 @@
     Matches the user ID of the staff member who last handled this report.
   </:field>
   <:field name="created_at" type={:date} examples={["created_at.gte:2 weeks ago"]}>
-    Matches the time this report was opened.
+    Matches the time this report was first opened.
   </:field>
   <:field name="fingerprint" type={:literal} examples={["fingerprint:d04d4199192fce2", "fingerprint:d04d4*"]}>
     Matches the fingerprint of the report author. Use wildcard to match only part of it.
@@ -16,13 +16,13 @@
     Matches the numeric surrogate key for this report.
   </:field>
   <:field name="image_id" type={:numeric} examples={["image_id:1000000"]}>
-    Matches the numeric surrogate key for the image related to this report.
+    Matches the ID of the reported image or the image a reported comment belongs to.
   </:field>
   <:field name="ip" type={:ip} examples={["ip:195.133.5.9", "ip:195.133.5.9/16"]}>
     Matches the IP address this report was submitted from. CIDR notation is supported.
   </:field>
   <:field name="open" type={:bool} examples={["open:true"]}>
-    Matches whether this report is still open.
+    Matches whether this report is unclosed.
   </:field>
   <:field name="reason" type={:ngram} examples={["reason:spam"]}>
     Matches the reason given in this report. This is the default field.

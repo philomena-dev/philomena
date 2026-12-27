@@ -46,4 +46,4 @@
     <p>No posts found!</p>
 <% end %>
 <DocumentationHTML.post_fields />
-<DocumentationHTML.post_staff_fields :if={staff?(@conn.assigns.current_user)} />
+<DocumentationHTML.post_staff_fields :if={can?(@conn, :show, :identity_metadata)} />

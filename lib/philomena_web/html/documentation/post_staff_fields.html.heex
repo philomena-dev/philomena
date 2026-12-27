@@ -1,10 +1,10 @@
 <h3>Staff fields</h3>
 <.field_table route={fn query -> ~p"/posts?#{[pq: query]}" end}>
   <:field name="anonymous" type={:bool} examples={["anonymous:true"]}>
-    Matches posts made by anonymous users, or users without an account.
+    Matches whether the post is marked anonymous.
   </:field>
   <:field name="deleted" type={:bool} examples={["deleted:true"]}>
-    Matches posts that have been deleted, and thus hidden from regular users.
+    Matches posts hidden from regular users, including posts in hidden topics.
   </:field>
   <:field name="deleted_by_user" type={:literal} examples={["deleted_by_user:Joey"]}>
     Matches the name of the staff member who deleted this post.

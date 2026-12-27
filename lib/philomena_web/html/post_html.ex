@@ -7,8 +7,6 @@ defmodule PhilomenaWeb.PostHTML do
   alias PhilomenaWeb.DocumentationHTML
   alias PhilomenaWeb.PaginationHTML
   alias PhilomenaWeb.UserAttributionHTML
-  def staff?(%{role: role}), do: role != "user"
-  def staff?(_), do: false
 
   def markdown_safe_author(object) do
     Philomena.Markdown.escape("@" <> author_name(object))

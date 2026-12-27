@@ -58,7 +58,7 @@
     Matches the name of the admin who deleted the user account.
   </:field>
   <:field name="banned_until" type={:date} examples={["banned_until.gt:0 seconds ago"]}>
-    Matches the date and time of any enabled bans on the user.
+    Matches the expiration time of any enabled ban on the user.
   </:field>
   <:field name="otp_required_for_login" type={:bool} examples={["otp_required_for_login:true"]}>
     Matches whether the user has two-factor authentication enabled.

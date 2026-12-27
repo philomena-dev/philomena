@@ -1,7 +1,7 @@
 <h3>Staff fields</h3>
 <.field_table route={fn query -> ~p"/comments?#{[cq: query]}" end}>
   <:field name="anonymous" type={:bool} examples={["anonymous:true"]}>
-    Matches comments made by anonymous users, or users without an account.
+    Matches whether the comment is marked anonymous.
   </:field>
   <:field name="approved" type={:bool} examples={["approved:true"]}>
     Matches whether this comment has been approved.

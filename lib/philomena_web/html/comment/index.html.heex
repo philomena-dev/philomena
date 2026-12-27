@@ -36,4 +36,4 @@
     <p>No comments found!</p>
 <% end %>
 <DocumentationHTML.comment_fields />
-<DocumentationHTML.comment_staff_fields :if={staff?(@conn.assigns.current_user)} />
+<DocumentationHTML.comment_staff_fields :if={can?(@conn, :search_sensitive, Comment)} />

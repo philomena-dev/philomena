@@ -22,15 +22,15 @@
     Matches the number of hidden tags in this filter.
   </:field>
   <:field name="my" type={:custom} examples={["my:filters"]}>
-    <code>my:filters</code> matches filters you have published if you are signed in.
+    If you are signed in, <code>my:filters</code> matches all your filters.
   </:field>
   <:field name="system" type={:bool} examples={["system:true"]}>
-    Matches system filters
+    Matches whether this is a system filter.
   </:field>
   <:field name="public" type={:bool} examples={["public:false"]}>
-    Matches public filters. Note that <code>public:false</code> matches only your own private filters.
+    <code>public:false</code> matches private filters you can see.
   </:field>
   <:field name="user_id" type={:numeric} examples={["user_id:307505"]}>
-    Matches filters with the specified user_id.
+    Matches filters with the specified <code>user_id</code>.
   </:field>
 </.field_table>

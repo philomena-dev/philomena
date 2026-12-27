@@ -1,21 +1,20 @@
 <h3>Default search</h3>
 <p>
-  If you do not specify a field to search over, the search engine will
-  search for tags with a name that is equal to the query string.
+  By default, searches match the full tag name, including any namespace.
 </p>
 <h3>Allowed fields</h3>
 <.field_table route={fn query -> ~p"/tags?#{[tq: query]}" end}>
   <:field name="alias_of" type={:literal} examples={["alias_of:twilight sparkle"]}>
-    Matches the name of the target tag, if this tag is aliased.
+    Finds aliases that point to the specified tag.
   </:field>
   <:field name="aliased" type={:bool} examples={["aliased:true"]}>
-    Matches when this tag is aliased.
+    Matches whether this tag is an alias for another tag.
   </:field>
   <:field name="aliases" type={:literal} examples={["aliases:ts"]}>
-    Matches the name of any of this tag's aliases.
+    Finds the tag that the specified alias points to.
   </:field>
-  <:field name="analyzed_name" type={:literal} examples={["analyzed_name:wing"]}>
-    Matches the name of this tag. This is the default field.
+  <:field name="analyzed_name" type={:literal} examples={["analyzed_name:wings", "analyzed_name:wing*"]}>
+    Matches individual words in the tag name without stemming. For example, <code>analyzed_name:wings</code> matches <code>spread wings</code>. Use <code>analyzed_name:wing*</code> to include words like <code>wing</code> and <code>winged</code>.
   </:field>
   <:field name="category" type={:literal} examples={["category:origin"]}>
     Matches the category this tag belongs to.
@@ -30,16 +29,16 @@
     Matches tags with the specified image count.
   </:field>
   <:field name="implied_by" type={:literal} examples={["implied_by:transparent background"]}>
-    Matches this tag if it is implied by the given tag.
+    Finds tags that the specified tag implies.
   </:field>
   <:field name="implies" type={:literal} examples={["implies:shipping"]}>
-    Matches this tag if it implies the given tag.
+    Finds tags that imply the specified tag.
   </:field>
-  <:field name="name" type={:literal} examples={["name:safe"]}>
-    Matches the exact name of this tag.
+  <:field name="name" type={:literal} examples={["name:wings", "name:*wings*"]}>
+    Matches the full tag name, including any namespace. This is the default field.
   </:field>
   <:field name="name_in_namespace" type={:literal} examples={["name_in_namespace:johnjoseco"]}>
-    Matches the name of this tag with any namespace component removed.
+    Matches the part of the name after the namespace, or the full name if there is no namespace.
   </:field>
   <:field name="namespace" type={:literal} examples={["namespace:artist"]}>
     Matches tags with the given namespace.
