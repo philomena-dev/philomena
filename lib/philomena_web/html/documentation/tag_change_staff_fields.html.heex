@@ -1,0 +1,15 @@
+<h3>Staff fields</h3>
+<.field_table route={fn query -> ~p"/tag_changes?#{[tcq: query]}" end}>
+  <:field name="fingerprint" type={:literal} examples={["fingerprint:d04d4199192fce2", "fingerprint:d04d4*"]}>
+    Matches fingerprint of the tag change author. Use wildcard to match only part of it.
+  </:field>
+  <:field name="ip" type={:ip} examples={["ip:195.133.5.9", "ip:195.133.5.9/16"]}>
+    Matches the IP address this tag change was made from. CIDR notation is supported.
+  </:field>
+  <:field name="true_user" type={:literal} examples={["true_user:LightningBolt"]}>
+    Matches the name of the user who actually made this tag change, even if they made it anonymously.
+  </:field>
+  <:field name="true_user_id" type={:numeric} examples={["true_user_id:217932"]}>
+    Matches the user ID of whoever actually made this tag change, even if they made it anonymously.
+  </:field>
+</.field_table>

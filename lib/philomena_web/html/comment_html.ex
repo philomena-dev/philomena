@@ -1,6 +1,7 @@
 defmodule PhilomenaWeb.CommentHTML do
   use PhilomenaWeb, :html
 
+  alias PhilomenaWeb.DocumentationHTML
   alias PhilomenaWeb.ImageHTML
   alias PhilomenaWeb.PaginationHTML
   alias PhilomenaWeb.PostHTML

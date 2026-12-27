@@ -1,0 +1,54 @@
+<h3>Allowed fields</h3>
+<.field_table route={fn query -> ~p"/admin/reports?#{[rq: [query: query]]}" end}>
+  <:field name="admin" type={:literal} examples={["admin:Joey"]}>
+    Matches the name of the staff member who last handled this report.
+  </:field>
+  <:field name="admin_id" type={:numeric} examples={["admin_id:211190"]}>
+    Matches the user ID of the staff member who last handled this report.
+  </:field>
+  <:field name="created_at" type={:date} examples={["created_at.gte:2 weeks ago"]}>
+    Matches the time this report was opened.
+  </:field>
+  <:field name="fingerprint" type={:literal} examples={["fingerprint:d04d4199192fce2", "fingerprint:d04d4*"]}>
+    Matches the fingerprint of the report author. Use wildcard to match only part of it.
+  </:field>
+  <:field name="id" type={:int} examples={["id:1000000"]}>
+    Matches the numeric surrogate key for this report.
+  </:field>
+  <:field name="image_id" type={:numeric} examples={["image_id:1000000"]}>
+    Matches the numeric surrogate key for the image related to this report.
+  </:field>
+  <:field name="ip" type={:ip} examples={["ip:195.133.5.9", "ip:195.133.5.9/16"]}>
+    Matches the IP address this report was submitted from. CIDR notation is supported.
+  </:field>
+  <:field name="open" type={:bool} examples={["open:true"]}>
+    Matches whether this report is still open.
+  </:field>
+  <:field name="reason" type={:ngram} examples={["reason:spam"]}>
+    Matches the reason given in this report. This is the default field.
+  </:field>
+  <:field name="related" type={:literal} examples={["related:Joey"]}>
+    Matches the name of a user related to the reported content, such as the uploader of a reported image.
+  </:field>
+  <:field name="related_id" type={:numeric} examples={["related_id:211190"]}>
+    Matches the user ID of a user related to the reported content.
+  </:field>
+  <:field name="reportable_id" type={:numeric} examples={["reportable_id:1000000"]}>
+    Matches the numeric surrogate key for the reported content itself.
+  </:field>
+  <:field name="reportable_type" type={:literal} examples={["reportable_type:Comment", "reportable_type:Commission", "reportable_type:Conversation", "reportable_type:Gallery", "reportable_type:Image", "reportable_type:Post", "reportable_type:User"]}>
+    Matches the type of the reported content. Matching is case-sensitive.
+  </:field>
+  <:field name="state" type={:literal} examples={["state:open", "state:in_progress", "state:closed"]}>
+    Matches the state of this report.
+  </:field>
+  <:field name="system" type={:bool} examples={["system:true"]}>
+    Matches whether this report was generated automatically by the system.
+  </:field>
+  <:field name="user" type={:literal} examples={["user:LightningBolt"]}>
+    Matches the name of the user who submitted this report.
+  </:field>
+  <:field name="user_id" type={:numeric} examples={["user_id:217932"]}>
+    Matches the user ID of the user who submitted this report.
+  </:field>
+</.field_table>

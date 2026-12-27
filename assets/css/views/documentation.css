@@ -1,0 +1,10 @@
+.documentation-table__examples {
+  /* Fix default styles */
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  /* Separate example entries */
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}

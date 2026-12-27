@@ -1,6 +1,7 @@
 defmodule PhilomenaWeb.TagHTML do
   use PhilomenaWeb, :html
 
+  alias PhilomenaWeb.DocumentationHTML
   alias PhilomenaWeb.ImageHTML
   alias PhilomenaWeb.ImageScope
   alias PhilomenaWeb.PaginationHTML

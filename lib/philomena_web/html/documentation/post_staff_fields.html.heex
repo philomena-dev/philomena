@@ -1,0 +1,33 @@
+<h3>Staff fields</h3>
+<.field_table route={fn query -> ~p"/posts?#{[pq: query]}" end}>
+  <:field name="anonymous" type={:bool} examples={["anonymous:true"]}>
+    Matches posts made by anonymous users, or users without an account.
+  </:field>
+  <:field name="deleted" type={:bool} examples={["deleted:true"]}>
+    Matches posts that have been deleted, and thus hidden from regular users.
+  </:field>
+  <:field name="deleted_by_user" type={:literal} examples={["deleted_by_user:Joey"]}>
+    Matches the name of the staff member who deleted this post.
+  </:field>
+  <:field name="deleted_by_user_id" type={:numeric} examples={["deleted_by_user_id:211190"]}>
+    Matches the user ID of the staff member who deleted this post.
+  </:field>
+  <:field name="deletion_reason" type={:ngram} examples={["deletion_reason:Rule #6"]}>
+    Matches the reason given when this post was deleted.
+  </:field>
+  <:field name="destroyed_content" type={:bool} examples={["destroyed_content:true"]}>
+    Matches posts whose contents have been destroyed, and are thus unrecoverable.
+  </:field>
+  <:field name="fingerprint" type={:literal} examples={["fingerprint:d04d4199192fce2", "fingerprint:d04d4*"]}>
+    Matches fingerprint of the post author. Use wildcard to match only part of it.
+  </:field>
+  <:field name="ip" type={:ip} examples={["ip:195.133.5.9", "ip:195.133.5.9/16"]}>
+    Matches the IP address this post was posted from. CIDR notation is supported.
+  </:field>
+  <:field name="true_author" type={:literal} examples={["true_author:Joey"]}>
+    Matches the name of the user who actually posted this post, even if they posted it anonymously.
+  </:field>
+  <:field name="true_author_id" type={:numeric} examples={["true_author_id:211190"]}>
+    Matches the user ID of whoever actually posted this post, even if they posted it anonymously.
+  </:field>
+</.field_table>

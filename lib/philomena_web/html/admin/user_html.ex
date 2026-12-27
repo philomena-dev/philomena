@@ -1,6 +1,7 @@
 defmodule PhilomenaWeb.Admin.UserHTML do
   use PhilomenaWeb, :html
 
+  alias PhilomenaWeb.DocumentationHTML
   alias PhilomenaWeb.PaginationHTML
 
   def scope(conn) do

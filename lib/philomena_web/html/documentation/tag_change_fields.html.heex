@@ -1,0 +1,33 @@
+<h3>Allowed fields</h3>
+<.field_table route={fn query -> ~p"/tag_changes?#{[tcq: query]}" end}>
+  <:field name="tag" type={:literal} examples={["tag:safe", "safe", "added_tag:safe", "removed_tag:safe"]}>
+    Matches the name of the changed tag. You can also simply search for the tags without specifying the "tag" field. To search for an added/removed tag, use <code>added_tag</code> or <code>removed_tag</code>.
+  </:field>
+  <:field name="tag_count" type={:int} examples={["tag_count.gte:3", "added_tag_count.gte:3", "removed_tag_count.gte:3"]}>
+    Matches the number of changed tags in the tag change. To search for the number of added/removed tags, use <code>added_tag_count</code> or <code>removed_tag_count</code>.
+  </:field>
+  <:field name="tag_id" type={:numeric} examples={["tag_id:1337", "added_tag_id:1337", "removed_tag_id:1337"]}>
+    Matches the numeric surrogate key for the changed tag. To search for the key of an added/removed tag, use <code>added_tag_id</code> or <code>removed_tag_id</code>.
+  </:field>
+  <:field name="created_at" type={:date} examples={["created_at.gte:1 month ago"]}>
+    Matches the creation time of the tag change.
+  </:field>
+  <:field name="id" type={:int} examples={["id:1000000"]}>
+    Matches the numeric surrogate key for this tag change.
+  </:field>
+  <:field name="image_id" type={:numeric} examples={["image_id:1000000"]}>
+    Matches the numeric surrogate key for the image this tag change was made to.
+  </:field>
+  <:field name="my" type={:custom} examples={["my:changes"]}>
+    <code>my:changes</code> matches the tag changes you've made if you are signed in.
+  </:field>
+  <:field name="anonymous" type={:bool} examples={["anonymous:true"]}>
+    Matches tag changes made by anonymous users, or users without an account.
+  </:field>
+  <:field name="user" type={:literal} examples={["user:LightningBolt"]}>
+    Matches the user who created the tag change.
+  </:field>
+  <:field name="user_id" type={:numeric} examples={["user_id:217932"]}>
+    Matches tag changes made by a specific user ID.
+  </:field>
+</.field_table>

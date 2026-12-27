@@ -1,0 +1,44 @@
+<h3>Default search</h3>
+<p>
+  If you do not specify a field to search over, the search engine will
+  search for posts with a body that is similar to the query's <em>word stems</em>. For example, posts containing the words <code>winged humanization</code>, <code>wings</code>, and <code>spread wings</code> would all be found by a search for <code>wing</code>, but <code>sewing</code> would not be.
+</p>
+<h3>Allowed fields</h3>
+<.field_table route={fn query -> ~p"/posts?#{[pq: query]}" end}>
+  <:field name="author" type={:literal} examples={["author:Joey"]}>
+    Matches the author of this post. Anonymous authors will never match this term.
+  </:field>
+  <:field name="author_id" type={:numeric} examples={["author_id:211190"]}>
+    Matches posts with the specified author_id. Anonymous users will never match this term.
+  </:field>
+  <:field name="body" type={:ngram} examples={["body:test"]}>
+    Matches the body of this post. This is the default field.
+  </:field>
+  <:field name="created_at" type={:date} examples={["created_at:2015"]}>
+    Matches the creation time of this post.
+  </:field>
+  <:field name="forum" type={:literal} examples={["forum:meta"]}>
+    Matches the short name for the forum this post belongs to.
+  </:field>
+  <:field name="forum_id" type={:numeric} examples={["forum_id:2"]}>
+    Matches the numeric surrogate key for the forum this post belongs to.
+  </:field>
+  <:field name="id" type={:int} examples={["id:1000000"]}>
+    Matches the numeric surrogate key for this post.
+  </:field>
+  <:field name="my" type={:custom} examples={["my:posts"]}>
+    <code>my:posts</code> matches posts you have posted if you are signed in.
+  </:field>
+  <:field name="subject" type={:ngram} examples={["subject:time wasting thread"]}>
+    Matches the title of the topic.
+  </:field>
+  <:field name="topic_id" type={:numeric} examples={["topic_id:7000"]}>
+    Matches the numeric surrogate key for the topic this post belongs to.
+  </:field>
+  <:field name="topic_position" type={:int} examples={["topic_position:0"]}>
+    Matches the offset from the beginning of the topic of this post. Positions begin at 0.
+  </:field>
+  <:field name="updated_at" type={:date} examples={["updated_at.gte:2 weeks ago"]}>
+    Matches the creation or last edit time of this post.
+  </:field>
+</.field_table>

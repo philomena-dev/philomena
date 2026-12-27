@@ -1,0 +1,102 @@
+<h3>Allowed fields</h3>
+<.field_table route={fn query -> ~p"/admin/users?#{[uq: [query: query]]}" end}>
+  <:field type={:literal} examples={["administrator"]}>
+    Matches either the name or email of the user.
+  </:field>
+  <:field name="id" type={:int} examples={["id:123"]}>
+    Matches the user ID.
+  </:field>
+  <:field name="name" type={:literal} examples={["name:luna"]}>
+    Matches the name of the user.
+  </:field>
+  <:field name="slug" type={:literal} examples={["slug:princess+celestia"]}>
+    Matches the slug of the user.
+  </:field>
+  <:field name="email" type={:literal} examples={["email:admin@example.com"]}>
+    Matches the email of the user.
+  </:field>
+  <:field name="role" type={:literal} examples={["role:user", "role:assistant", "role:moderator", "role:admin"]}>
+    Matches the role of the user.
+  </:field>
+  <:field name="personal_title" type={:ngram} examples={["personal_title:pony"]}>
+    Matches the personal title of the user's profile.
+  </:field>
+  <:field name="description" type={:ngram} examples={["description:pony"]}>
+    Matches the About Me section of the user's profile.
+  </:field>
+  <:field name="custom_avatar" type={:bool} examples={["custom_avatar:true"]}>
+    Matches whether the user has a custom avatar.
+  </:field>
+  <:field name="created_at" type={:date} examples={["created_at.lt:2 weeks ago"]}>
+    Matches the date and time the user account was created.
+  </:field>
+  <:field name="confirmed" type={:bool} examples={["confirmed:true"]}>
+    Matches whether the user account has been confirmed.
+  </:field>
+  <:field name="confirmed_at" type={:date} examples={["confirmed_at.lt:2 weeks ago"]}>
+    Matches the date and time the user account was confirmed.
+  </:field>
+  <:field name="verified" type={:bool} examples={["verified:true"]}>
+    Matches whether the user has been granted verification.
+  </:field>
+  <:field name="locked" type={:bool} examples={["locked:true"]}>
+    Matches whether the user account has been locked.
+  </:field>
+  <:field name="locked_at" type={:date} examples={["locked_at:2025"]}>
+    Matches the date and time the user account was locked.
+  </:field>
+  <:field name="deleted" type={:bool} examples={["deleted:true"]}>
+    Matches whether the user account has been deactivated.
+  </:field>
+  <:field name="deleted_at" type={:date} examples={["deleted_at.gte:1 week ago"]}>
+    Matches the date and time the user account was deactivated.
+  </:field>
+  <:field name="deleted_by_user_id" type={:numeric} examples={["deleted_by_user_id:123"]}>
+    Matches the user ID of the admin who deleted the user account.
+  </:field>
+  <:field name="deleted_by_user" type={:literal} examples={["deleted_by_user:moderator"]}>
+    Matches the name of the admin who deleted the user account.
+  </:field>
+  <:field name="banned_until" type={:date} examples={["banned_until.gt:0 seconds ago"]}>
+    Matches the date and time of any enabled bans on the user.
+  </:field>
+  <:field name="otp_required_for_login" type={:bool} examples={["otp_required_for_login:true"]}>
+    Matches whether the user has two-factor authentication enabled.
+  </:field>
+  <:field name="images_count" type={:int} examples={["images_count.gte:200"]}>
+    Matches the number of uploads the user has made.
+  </:field>
+  <:field name="image_faves_count" type={:int} examples={["image_faves_count.gte:1000"]}>
+    Matches the number of images the user has favourited.
+  </:field>
+  <:field name="image_votes_count" type={:int} examples={["image_votes_count.gte:1000"]}>
+    Matches the number of votes the user has cast.
+  </:field>
+  <:field name="metadata_updates_count" type={:int} examples={["metadata_updates_count.gte:500"]}>
+    Matches the number of metadata updates the user has made.
+  </:field>
+  <:field name="comments_count" type={:int} examples={["comments_count.gte:100"]}>
+    Matches the number of comments the user has posted.
+  </:field>
+  <:field name="posts_count" type={:int} examples={["posts_count.gte:100"]}>
+    Matches the number of forum posts the user has made.
+  </:field>
+  <:field name="topics_count" type={:int} examples={["topics_count.gte:10"]}>
+    Matches the number of topics the user has made.
+  </:field>
+  <:field name="current_filter_id" type={:numeric} examples={["current_filter_id:123"]}>
+    Matches the ID of the filter the user is currently using.
+  </:field>
+  <:field name="forced_filter_id" type={:numeric} examples={["forced_filter_id:123"]}>
+    Matches the ID of the filter that was forced on the user.
+  </:field>
+  <:field name="scratchpad" type={:ngram} examples={["scratchpad:pony"]}>
+    Matches the moderation scratchpad content on the user's profile.
+  </:field>
+  <:field name="last_renamed_at" type={:date} examples={["last_renamed_at.gte:1 month ago"]}>
+    Matches the date and time the user was last renamed.
+  </:field>
+  <:field name="names" type={:literal} examples={["names:old_username"]}>
+    Matches previous names the user has had.
+  </:field>
+</.field_table>

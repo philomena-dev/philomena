@@ -1,0 +1,39 @@
+<h3>Staff fields</h3>
+<.field_table route={fn query -> ~p"/comments?#{[cq: query]}" end}>
+  <:field name="anonymous" type={:bool} examples={["anonymous:true"]}>
+    Matches comments made by anonymous users, or users without an account.
+  </:field>
+  <:field name="approved" type={:bool} examples={["approved:true"]}>
+    Matches whether this comment has been approved.
+  </:field>
+  <:field name="deleted" type={:bool} examples={["deleted:true"]}>
+    Matches comments that have been deleted, and thus hidden from regular users.
+  </:field>
+  <:field name="deleted_by_user" type={:literal} examples={["deleted_by_user:Joey"]}>
+    Matches the name of the staff member who deleted this comment.
+  </:field>
+  <:field name="deleted_by_user_id" type={:numeric} examples={["deleted_by_user_id:211190"]}>
+    Matches the user ID of the staff member who deleted this comment.
+  </:field>
+  <:field name="deletion_reason" type={:ngram} examples={["deletion_reason:Rule #6"]}>
+    Matches the reason given when this comment was deleted.
+  </:field>
+  <:field name="fingerprint" type={:literal} examples={["fingerprint:d04d4199192fce2", "fingerprint:d04d4*"]}>
+    Matches fingerprint of the comment author. Use wildcard to match only part of it.
+  </:field>
+  <:field name="image.approved" type={:bool} examples={["image.approved:false"]}>
+    Matches whether the image this comment belongs to has been approved.
+  </:field>
+  <:field name="image.deleted" type={:bool} examples={["image.deleted:true"]}>
+    Matches whether the image this comment belongs to has been deleted.
+  </:field>
+  <:field name="ip" type={:ip} examples={["ip:195.133.5.9", "ip:195.133.5.9/16"]}>
+    Matches the IP address this comment was posted from. CIDR notation is supported.
+  </:field>
+  <:field name="true_author" type={:literal} examples={["true_author:Joey"]}>
+    Matches the name of the user who actually posted this comment, even if they posted it anonymously.
+  </:field>
+  <:field name="true_author_id" type={:numeric} examples={["true_author_id:211190"]}>
+    Matches the user ID of whoever actually posted this comment, even if they posted it anonymously.
+  </:field>
+</.field_table>

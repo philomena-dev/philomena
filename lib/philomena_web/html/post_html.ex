@@ -4,6 +4,7 @@ defmodule PhilomenaWeb.PostHTML do
 
   use PhilomenaWeb, :html
 
+  alias PhilomenaWeb.DocumentationHTML
   alias PhilomenaWeb.PaginationHTML
   alias PhilomenaWeb.UserAttributionHTML
   def staff?(%{role: role}), do: role != "user"
