@@ -566,6 +566,7 @@ defmodule PhilomenaWeb.Router do
     resources "/adverts", AdvertController, only: [:show]
 
     resources "/rules", RuleController, only: [:index, :show]
+    resources "/documentation", DocumentationController, only: [:show]
 
     resources "/pages", PageController, only: [:show] do
       resources "/history", Page.HistoryController, only: [:index]

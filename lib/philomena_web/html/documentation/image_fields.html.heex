@@ -1,0 +1,119 @@
+<.field_table route={&image_search_path/1}>
+  <:field name="tags" type={:literal} default={true} examples={["tags:safe"]}>
+    Matches any image with the specified tag. This is the default field.
+  </:field>
+  <:field name="animated" type={:bool} examples={["animated:true"]}>
+    Matches images that are animated or not.
+  </:field>
+  <:field name="aspect_ratio" type={:float} examples={["aspect_ratio:1"]}>
+    Matches any image with the specified aspect ratio.
+  </:field>
+  <:field name="comment_count" type={:int} examples={["comment_count.gt:50"]}>
+    Matches any image with the specified number of comments.
+  </:field>
+  <:field name="created_at" type={:date} examples={["created_at:2015-04-01"]}>
+    Matches any image posted at the specified date and/or time.
+  </:field>
+  <:field name="description" type={:ngram} examples={["description:derp"]}>
+    Full-text search against image descriptions with the specified string.
+  </:field>
+  <:field name="downvotes" type={:int} examples={["downvotes:0"]}>
+    Matches any image with the specified downvote count.
+  </:field>
+  <:field name="duplicate_id" type={:numeric} examples={["duplicate_id:1"]}>
+    Matches duplicates merged into the specified image, when deleted images are viewable.
+  </:field>
+  <:field name="duration" type={:float} examples={["duration.gte:1800"]}>
+    Matches any image/video with the specified duration in seconds.
+  </:field>
+  <:field name="faved_by" type={:literal} examples={["faved_by:roboshi"]}>
+    Matches any image favorited by the specified user. Case-insensitive.
+  </:field>
+  <:field name="faved_by_id" type={:numeric} examples={["faved_by_id:211722"]}>
+    Matches any image favorited by the specified user ID.
+  </:field>
+  <:field name="faves" type={:int} examples={["faves:20"]}>
+    Matches any image with the specified number of favorites.
+  </:field>
+  <:field name="file_name" type={:literal} examples={["file_name:tumblr*"]}>
+    Matches any image with the specified original filename. Case-sensitive.
+  </:field>
+  <:field name="filter_id" type={:custom} examples={["filter_id:100073"]}>
+    Excludes images hidden by a filter in addition to your current filter. Filters cannot contain this term.
+  </:field>
+  <:field name="first_seen_at" type={:date} examples={["first_seen_at.gte:2 days ago"]}>
+    Matches any image approved at the specified date and/or time. Merges take the oldest date.
+  </:field>
+  <:field name="gallery_id" type={:custom} examples={["gallery_id:24064"]}>
+    Matches images in the specified gallery.
+  </:field>
+  <:field name="height" type={:int} examples={["height:1080"]}>
+    Matches any image with the specified height.
+  </:field>
+  <:field name="hides" type={:int} examples={["hides.gt:10"]}>
+    Matches the number of users who have hidden the image.
+  </:field>
+  <:field name="id" type={:int} examples={["id:111111"]}>
+    Matches any image with the specified number.
+  </:field>
+  <:field name="mime_type" type={:literal} examples={["mime_type:video/webm"]}>
+    Returns images with the specified IANA media type.
+  </:field>
+  <:field name="my" type={:custom} examples={["my:faves", "my:upvotes", "my:downvotes", "my:subs", "my:watched", "my:hidden"]}>
+    Matches images your account has interacted with.
+  </:field>
+  <:field name="orig_sha512_hash" type={:literal} examples={[]}>
+    Matches the <em>original</em> SHA-512 checksum of an uploaded image.
+  </:field>
+  <:field name="orig_size" type={:int} examples={["orig_size.gt:1048576"]}>
+    Matches the original file size in bytes.
+  </:field>
+  <:field name="original_format" type={:literal} examples={["original_format:png"]}>
+    Returns images with the specified image format.
+  </:field>
+  <:field name="pixels" type={:int} examples={["pixels.gte:5000000"]}>
+    Matches any image with the specified total number of pixels.
+  </:field>
+  <:field name="processed" type={:bool} examples={["processed:true"]}>
+    Matches whether image processing has finished.
+  </:field>
+  <:field name="score" type={:int} examples={["score.gt:200"]}>
+    Matches any image with the specified net score.
+  </:field>
+  <:field name="sha512_hash" type={:literal} examples={[]}>
+    Matches any image with the specified SHA-512 checksum. N.B.: Image optimization usually alters the original checksum!
+  </:field>
+  <:field name="size" type={:int} examples={["size.lt:1048576"]}>
+    Matches any image with the specified file size in bytes.
+  </:field>
+  <:field name="source_count" type={:int} examples={["source_count:3"]}>
+    Matches any image with the specified number of sources.
+  </:field>
+  <:field name="source_url" type={:literal} examples={["source_url:*deviantart.com*"]}>
+    Matches image source URLs. Case-insensitive.
+  </:field>
+  <:field name="tag_count" type={:int} examples={["tag_count.gt:10"]}>
+    Matches any image with the specified number of tags.
+  </:field>
+  <:field name="thumbnails_generated" type={:bool} examples={["thumbnails_generated:true"]}>
+    Matches whether thumbnails have been generated.
+  </:field>
+  <:field name="updated_at" type={:date} examples={["updated_at.gte:1 day ago"]}>
+    Matches any image updated (image, source, description, or tag change) at the specified time.
+  </:field>
+  <:field name="uploader" type={:literal} examples={["uploader:k_a"]}>
+    Matches any image with the specified uploader account. Case-insensitive. Excludes anonymous uploads.
+  </:field>
+  <:field name="uploader_id" type={:numeric} examples={["uploader_id:216044"]}>
+    Matches uploads by user ID. Excludes anonymous uploads.
+  </:field>
+  <:field name="upvotes" type={:int} examples={["upvotes.gt:200"]}>
+    Matches any image with the specified upvote count.
+  </:field>
+  <:field name="width" type={:int} examples={["width:1920"]}>
+    Matches any image with the specified width.
+  </:field>
+  <:field name="wilson_score" type={:float} examples={["wilson_score.gt:0.9"]}>
+    Matches any image with the specified 99.5% Wilson CI lower bound for the proportion of positive votes.
+  </:field>
+</.field_table>

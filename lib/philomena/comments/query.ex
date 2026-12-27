@@ -78,10 +78,10 @@ defmodule Philomena.Comments.Query do
   ## Examples
 
       iex> compile("body:hello", actor: actor)
-      {:ok, %{match: %{body: %{query: "hello", analyzer: "fulltext_analyzer"}}}}
+      {:ok, %{match_phrase: %{"body" => "hello"}}}
 
       iex> compile("ip:192.0.2.1", actor: moderator_actor)
-      {:ok, %{term: %{ip: "192.0.2.1"}}}
+      {:ok, %{term: %{"ip" => "192.0.2.1"}}}
 
   """
   @spec compile(String.t() | nil, keyword()) :: {:ok, map()} | {:error, String.t()}

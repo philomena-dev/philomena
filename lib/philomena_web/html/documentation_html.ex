@@ -57,5 +57,14 @@ defmodule PhilomenaWeb.DocumentationHTML do
     Map.fetch!(@field_types, type)
   end
 
+  defp image_search_path("gallery_id:" <> _ = query), do: ~p"/search?#{[q: query, sf: query]}"
+  defp image_search_path("duplicate_id:" <> _ = query), do: ~p"/search?#{[q: query, del: "1"]}"
+  defp image_search_path("my:hidden" = query), do: ~p"/search?#{[q: query, hidden: "1"]}"
+  defp image_search_path(query), do: ~p"/search?#{[q: query]}"
+
+  defp search_example(query, params \\ []) do
+    link(query, to: ~p"/search?#{[q: query] ++ params}")
+  end
+
   embed_templates "documentation/*"
 end

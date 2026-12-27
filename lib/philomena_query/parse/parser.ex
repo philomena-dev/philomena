@@ -21,7 +21,8 @@ defmodule PhilomenaQuery.Parse.Parser do
 
   Specific terms can support the following features:
   - Range queries (.lte/.lt/.gte/.gt)
-  - Fuzzing (~0.5)
+  - Fuzzy literal matching (~1 or ~2)
+  - Numeric tolerance (800~200)
   - Wildcarding (*?)
   - CIDR masks (/27)
 

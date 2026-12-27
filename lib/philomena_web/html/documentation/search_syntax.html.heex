@@ -1,0 +1,676 @@
+<h1>{@title}</h1>
+<h2 id="about">About Search Syntax</h2>
+<p>
+  The search engine allows users to locate uploads via tags that are associated with an upload and some other metadata such as uploader and comment count. It also permits chaining together specified tags and metadata to search for specific logical combinations,
+  to allow more precise filtering. This guide explains the syntax and features of individual terms and then shows how they are combined into more complex queries.
+</p>
+<ol>
+  <li><a href="#about">About Search Syntax</a></li>
+  <li>
+    <a href="#terms">Search Terms</a>
+    <ol>
+      <li><a href="#tag-behavior">Tag Search Behavior</a></li>
+      <li><a href="#fields">Searching Through Other Fields</a></li>
+      <li><a href="#numeric-range">Numeric Range Queries</a></li>
+      <li><a href="#date-range">Date/Time Range Queries</a></li>
+      <li><a href="#supported-fields">Supported Fields</a></li>
+      <li><a href="#tag_categories">Tag Categories</a></li>
+    </ol>
+  </li>
+  <li>
+    <a href="#special-characters">Special Characters and Suffixes</a>
+    <ol>
+      <li><a href="#wildcards">Wildcards</a></li>
+      <li><a href="#escaping">Escaping Special Characters</a></li>
+      <li><a href="#fuzzy">Approximate (Fuzzy) String Matching</a></li>
+      <li><a href="#numeric-tolerance">Numeric Tolerance</a></li>
+    </ol>
+  </li>
+  <li>
+    <a href="#grammar">Search Grammar: Term Operators and Combinations</a>
+    <ol>
+      <li><a href="#expressions">Expressions</a></li>
+      <li><a href="#expressions-summary">Summary Table</a></li>
+      <li><a href="#negation">Negation</a></li>
+      <li><a href="#and-expressions">Commas and AND Expressions</a></li>
+      <li><a href="#or-expressions">OR Expressions</a></li>
+      <li>
+        <a href="#compound">Compound Expressions</a>
+        <ol>
+          <li><a href="#precedence">Operator Precedence</a></li>
+          <li><a href="#parentheses">Defining Subexpressions with Parentheses</a></li>
+          <li><a href="#auto-escaping">Automatic Parentheses Escaping</a></li>
+        </ol>
+      </li>
+    </ol>
+  </li>
+  <li><a href="#boosting">Boosting Terms</a></li>
+</ol>
+<h2 id="terms">Search Terms</h2>
+<p>
+  Specific searches require the inclusion of search terms, which individually define the criteria expected of each upload result to be returned by the search engine.
+</p>
+<h3 id="tag-behavior">Tag Search Behavior</h3>
+<p>
+  Searching a single term is obvious: merely type in the term you want. By default, the term you use will be searched among the indexed image tags and aliases.
+  <%= with %{tag: tag} <- @examples do %>
+    Try a search for <code>{search_example(tag)}</code>.
+  <% end %>
+  <%= with %{tag_with_alias: {tag, tag_alias}} <- @examples do %>
+    Aliases are also indexed, so a search for the tag alias <code>{search_example(tag_alias)}</code> is the same as one for <code>{search_example(tag)}</code>.
+  <% end %>
+</p>
+<p>
+  The default tag search has particular aspects associated with it for your convenience. For tag searches, case is insensitive. This means capitalization is irrelevant for queries.
+  <%= with %{tag_with_case_folding: {lower, upper}} <- @examples do %>
+    For example, the search queries <code>{search_example(lower)}</code> and <code>{search_example(upper)}</code> will share the same result set.
+  <% end %>
+</p>
+<h3 id="fields">Searching Through Other Fields</h3>
+<p>
+  Other fields are also indexed, and you can search them using the namespace convention that is also used by tags. Namely, one enters the field name followed by a colon, and finally, the target value. For example, to search for images with a width of 1920,
+  we would search within the <code>width</code> field and so construct the query <code>{search_example("width:1920")}</code>. If a tag with namespace were to share the namespace with a given field, it can still be queried via quoting or escaping.
+</p>
+<h3 id="numeric-range">Numeric Range Queries</h3>
+<p>
+  Numeric fields in particular support queries for ranges of possible values. A qualifier can be added to the end of the field name with a single period to indicate desired results that are greater than or less than the supplied value; the value can be
+  optionally included, too. To find images with a score greater than 100, we would enter <code>{search_example("score.gt:100")}</code>. For an inclusive search of scores greater than <em>or equal to</em>
+  100, we would instead enter <code>{search_example("score.gte:100")}</code>. The following table enumerates the supported qualifiers.
+</p>
+<div class="documentation-table-container">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Qualifier</th>
+        <th>Meaning</th>
+        <th>Example</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          None or <code>eq</code>
+        </td>
+        <td>
+          Values exactly equal to the specified value
+        </td>
+        <td>
+          <ul class="documentation-table__examples">
+            <li><code>{search_example("score:100")}</code></li>
+            <li><code>{search_example("score.eq:100")}</code></li>
+          </ul>
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>gt</code>
+        </td>
+        <td>
+          Values greater than specified, and not including the specified value
+        </td>
+        <td>
+          <code>{search_example("score.gt:100")}</code>
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>gte</code>
+        </td>
+        <td>
+          Values greater than or equal to specified
+        </td>
+        <td>
+          <code>{search_example("score.gte:100")}</code>
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>lt</code>
+        </td>
+        <td>
+          Values less than specified, and not including the specified value
+        </td>
+        <td>
+          <code>{search_example("width.lt:100")}</code>
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>lte</code>
+        </td>
+        <td>
+          Values less than or equal to specified
+        </td>
+        <td>
+          <code>{search_example("width.lte:100")}</code>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<h3 id="date-range">Date/Time Range Queries</h3>
+<p>
+  Date and time values are specified using a tweaked subset of the <a href="https://en.wikipedia.org/wiki/ISO_8601">ISO 8601 standard</a>. A full date is specified by four-digit year, followed by two-digit month and date, with each value delimited by a hyphen, i.e., "YYYY-mm-DD". Like in ISO 8601, one can specify just
+  the month or even just the year, as long as the less precise information is included in left-to-right order without dangling hyphens. This is semantically interpreted as the range of the entire period (not just the first day of the month, etc.). For
+  example, <code>2015-04</code> represents the entire month of April 2015.
+</p>
+<p>
+  Given a full date, a specification for the time of day can be added. To do so, separate the time with a <code>T</code>
+  or space, followed by the hours, minutes, and seconds, each specified with two digits and separated by a colon, i.e., "HH:MM:SS". The hours follow a 24-hour clock. As with date values, one may alternatively specify entire minutes and
+  even hours by truncating the value without a dangling colon. The value <code>2014-04-20 16</code>
+  represents the entire hour of 4 PM on 20 April 2014 (UTC). The entire first minute can be specified with <code>2014-04-20 16:00</code>.
+</p>
+<p>
+  By default, time follows international UTC ("Zulu") time. (In terms of the ISO 8601 standard, a <code>Z</code>
+  suffix is implied.) One may specify an offset for local time by affixing a plus or minus sign, followed by the offset hours as two digits, a colon, and the offset minutes (usually <code>00</code>), e.g., <code>-04:00</code>
+  for US Eastern Daylight Time (EDT). Note that unlike ISO 8601, this can be attached to dates as well as times, to ensure date boundaries fit the locale of interest. For example, <code>2015-01-01-05:00</code> represents 1 January 2015 in US Eastern Standard Time.
+</p>
+<p>
+  Date/time range queries also accept range qualifiers. The <code>gt</code> and <code>lt</code> qualifiers omit everything matching the implied time range of the specified value, whereas <code>gte</code> and <code>lte</code> include the entirety of said time range.
+</p>
+<p>
+  The following examples are valid search queries.
+</p>
+<div class="documentation-table-container">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Example</th>
+        <th>Explanation</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          <code>{search_example("created_at:2015")}</code>
+        </td>
+        <td>Returns all uploads made in 2015 (UTC).</td>
+      </tr>
+      <tr>
+        <td>
+          <code>{search_example("created_at:2015+08:00")}</code>
+        </td>
+        <td>Returns all uploads made in 2015 (SGT).</td>
+      </tr>
+      <tr>
+        <td>
+          <code>{search_example("created_at:2015-04")}</code>
+        </td>
+        <td>Returns all uploads made in April 2015 (UTC).</td>
+      </tr>
+      <tr>
+        <td>
+          <code>{search_example("created_at:2015-04+08:00")}</code>
+        </td>
+        <td>Returns all uploads made in April 2015 (SGT).</td>
+      </tr>
+      <tr>
+        <td>
+          <code>{search_example("created_at:2015-04-01")}</code>
+        </td>
+        <td>Returns all uploads made in 1 April 2015 (UTC).</td>
+      </tr>
+      <tr>
+        <td>
+          <code>{search_example("created_at:2015-04-01+08:00")}</code>
+        </td>
+        <td>Returns all uploads made in 1 April 2015 (SGT).</td>
+      </tr>
+      <tr>
+        <td>
+          <code>{search_example("created_at:2015-04-01 01")}</code>
+        </td>
+        <td>Returns all uploads made in the hour of 1 AM of 1 April 2015 (UTC).</td>
+      </tr>
+      <tr>
+        <td>
+          <code>{search_example("created_at:2015-04-01 01Z")}</code>
+        </td>
+        <td>
+          Returns all uploads made in the hour of 1 AM on 1 April 2015 (UTC). The zero UTC offset designator ("Zulu") is explicit.
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>{search_example("created_at:2015-04-01T01Z")}</code>
+        </td>
+        <td>
+          Returns all uploads made in the hour of 1 AM on 1 April 2015 (UTC). This uses the standard "T" separator associated with ISO 8601.
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>{search_example("created_at:2015-04-01 01-04:00")}</code>
+        </td>
+        <td>Returns all uploads made in the hour of 1 AM on 1 April 2015 (EDT).</td>
+      </tr>
+      <tr>
+        <td>
+          <code>{search_example("created_at:2015-04-01 01:00")}</code>
+        </td>
+        <td>Returns all uploads made sometime in the minute of 1:00 AM on 1 April 2015 (UTC).</td>
+      </tr>
+      <tr>
+        <td>
+          <code>{search_example("created_at:2015-04-01 01:00Z")}</code>
+        </td>
+        <td>
+          Returns all uploads made sometime in the minute of 1:00 AM on 1 April 2015 (UTC). The zero UTC offset designator ("Zulu") is explicit.
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>{search_example("created_at:2015-04-01 00:00:00")}</code>
+        </td>
+        <td>Returns all uploads made exactly at midnight on 1 April 2015 (UTC).</td>
+      </tr>
+      <tr>
+        <td>
+          <code>{search_example("created_at:2015-04-01 00:00:00+08:00")}</code>
+        </td>
+        <td>Returns all uploads made exactly at midnight on 1 April 2015 (SGT).</td>
+      </tr>
+      <tr>
+        <td>
+          <code>{search_example("created_at.lt:2015")}</code>
+        </td>
+        <td>Returns all uploads before the start of 2015 (UTC).</td>
+      </tr>
+      <tr>
+        <td>
+          <code>{search_example("created_at.gte:2015-04-04")}</code>
+        </td>
+        <td>Returns all uploads since and including the entire day of 4 April 2015 (UTC).</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<h3 id="supported-fields">Supported Fields</h3>
+<p>
+  The following table lists commonly used image search fields and examples.
+</p>
+<.image_fields />
+<p>
+  It is worth noting the absence of certain “fields” such as <code>artist</code>
+  and <code>oc</code>. These are <em>tag namespaces,</em>
+  not search fields.
+  <%= with %{namespace: tag} <- @examples do %>
+    For example, a search for <code>{search_example(tag)}</code> finds the tag with that name,
+    since there is no corresponding search field.
+  <% end %>
+</p>
+<h3 id="tag_categories">Tag Categories</h3>
+<p>
+  Additionally you can search by count of specific tag categories on an image. The supported categories are:
+  <ul>
+    <li><code>body_type_tag_count</code></li>
+    <li><code>error_tag_count</code></li>
+    <li><code>character_tag_count</code></li>
+    <li><code>content_fanmade_tag_count</code></li>
+    <li><code>content_official_tag_count</code></li>
+    <li><code>oc_tag_count</code></li>
+    <li><code>origin_tag_count</code></li>
+    <li><code>rating_tag_count</code></li>
+    <li><code>species_tag_count</code></li>
+    <li><code>spoiler_tag_count</code></li>
+  </ul>
+  For example, <code>{search_example("origin_tag_count:2")}</code>
+  finds images with two tags in the <code>origin</code> category.
+</p>
+<h2 id="special-characters">Special Characters and Suffixes</h2>
+<h3 id="wildcards">Wildcards</h3>
+<p>
+  Wildcards allow for matching with terms that begin with, end with, or contain a given string of characters. Two metacharacters are recognized: the asterisk (or star) and the question mark.
+</p>
+<p>
+  An asterisk "expands" or matches to any number of characters in its place, including 0.
+  <%= with %{wildcard_meta_star: {wildcard, t1, t2, t3}} <- @examples do %>
+    For example, <code>{search_example(wildcard)}</code> matches to uploads with any of the tags <code>{t1}</code>, <code>{t2}</code>, or <code>{t3}</code>.
+  <% end %>
+</p>
+<p>
+  A question mark matches to a single character in its place.
+  <%= with %{wildcard_meta_question: {wildcard, t1, t2}} <- @examples do %>
+    For example, <code>{search_example(wildcard)}</code> can match to either <code>{t1}</code> or <code>{t2}</code>.
+  <% end %>
+</p>
+<div class="documentation-table-container">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Wildcard Character</th>
+        <th>Match</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          <code>*</code>
+        </td>
+        <td>Zero or more characters</td>
+      </tr>
+      <tr>
+        <td>
+          <code>?</code>
+        </td>
+        <td>A single character</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<h3 id="escaping">Escaping Special Characters</h3>
+<p>
+  The use of special characters that modify search terms or exist outside search terms mandates a facility for “escaping” those characters, so that they are not excluded from search terms themselves. To use special characters within a search
+  term, both of the conventional string escaping mechanisms are used: the backslash and quoting. The following are special characters and sequences that may need to be escaped:
+</p>
+<ul>
+  <li>
+    <code>(</code>
+  </li>
+  <li>
+    <code>)</code>
+  </li>
+  <li>
+    <code>*</code>
+  </li>
+  <li>
+    <code>?</code>
+  </li>
+  <li>
+    <code>-</code> (when placed in front of a term)
+  </li>
+  <li>
+    <code>!</code> (when placed in front of a term)
+  </li>
+  <li>
+    <code>,</code>
+  </li>
+  <li>
+    <code>&amp;&amp;</code>
+  </li>
+  <li>
+    <code>||</code>
+  </li>
+  <li>
+    <code>OR</code> (if all-capitalized)
+  </li>
+  <li>
+    <code>AND</code> (if all-capitalized)
+  </li>
+  <li>
+    <code>NOT</code> (if all-capitalized)
+  </li>
+  <li>
+    <code>"</code>
+  </li>
+  <li>
+    <code>\</code>
+  </li>
+  <li>
+    <code>~</code> (with <a href="#fuzzy">fuzzy matching syntax</a> and <a href="#numeric-tolerance">numeric tolerance</a>)
+  </li>
+  <li>
+    <code>^</code> (with <a href="#boosting">boosting</a>)
+  </li>
+</ul>
+<p>
+  A backslash is placed in front of a special character (and can also be placed in front of a sequence like the ones in the preceding list). This forces a given character to be counted as part of the preceding or following term. In front of any other character,
+  it effectively has no effect. For example, <code>{search_example("\\-_-")}</code>
+  forces a search for the emoticon <code>-_-</code>, despite it following the syntax for <code><a href="#negation">negation</a></code>
+  if without the backslash.
+  <%= with %{parentheses: {escaped, _quoted, _natural}} <- @examples do %>
+    Also consider the search term <code>{search_example(escaped)}</code>, although parentheses have intuitive rules that do not make escaping them necessary in most cases.
+  <% end %>
+  The backslash is a special character and thus must also be escaped; a literal
+  backslash is indicated with <code>\\</code>.
+</p>
+<p>
+  Surrounding a search term in double quotes (<code>"</code>) reduces the amount of escaping required.
+  Only the following characters require escaping in quoted terms:
+  <ul>
+    <li><code>&quot;</code></li>
+    <li><code>~</code></li>
+    <li><code>*</code></li>
+    <li><code>?</code></li>
+    <li><code>:</code></li>
+  </ul>
+  Other characters which act as operators, like parentheses, do not require escaping.
+  <%= with %{parentheses: {_escaped, quoted, natural}} <- @examples do %>
+    For example, <code>{search_example(quoted)}</code> matches images tagged <code>{natural}</code>.
+  <% end %>
+</p>
+<p>
+  When searching with a specified field, quotes <strong>must surround the field and colon as well</strong>, e.g., <code>{search_example("\"width:1920\"")}</code>. Note that the double quote character itself bounds the search term, so if it appears inside,
+  it must be escaped with a backslash. <strong>All other uses of backslash are treated literally.</strong>
+</p>
+<h3 id="fuzzy">Approximate (Fuzzy) String Matching</h3>
+<p>
+  The search engine backend enables so-called “fuzzy” string matching. Fuzzy string matching can be used with any literal search term, including the default tags field. A fuzzy match is specified using an <i>optimal string alignment edit distance,</i>
+  which is the maximum number of edits done to a string to match a given target, with an edit defined as a deletion, insertion, replacement, or switching two adjacent characters. To specify fuzzy searching, a term is followed with a tilde, followed by the edit distance.
+  <strong>
+    Note that searching restricts the maximum edit distance at 2, as an
+    optimization. Therefore, larger edit distances will not
+    behave as expected.
+  </strong>
+</p>
+<p>
+  <%= with %{fuzzy: {query, tag}} <- @examples do %>
+    For example, <code>{search_example("#{query}~1")}</code> searches for uploads with tags that approximately match <code>{query}</code>. Note that uploads tagged <code>{tag}</code> are included in the result set.
+  <% end %>
+  The utility of this is obvious: if you are unsure of a character or tag's exact spelling, you can use this as an aid, like a more manual and controlled version of Google's (in)famous spelling correction
+  features.
+</p>
+<h2 id="numeric-tolerance">Numeric Tolerance</h2>
+<p>
+  The fuzzy search operator can also be applied to numeric queries to specify a range. In this case, the fuzziness parameter is the magnitude above and below the specified number that will be included in the result set. For example, <code>{search_example("width:800~200")}</code>
+  specifies images with a width ranging from 600 (800 − 200) to 1000 (800 + 200), inclusive.
+</p>
+<h2 id="grammar">Search Grammar: Term Operators and Combinations</h2>
+<h3 id="expressions">Expressions</h3>
+<p>
+  Terms can be combined to define a search query corresponding to a specific result set. These combinations are formulized as <b>expressions</b>
+  that are constructed from terms, operators, and even other expressions, which are then called <strong>subexpressions</strong>. Expressions recognized by the search frontend are the negation of a term or subexpression, the requirement of any search term or subexpression, or the requirement of both search terms or subexpressions.
+</p>
+<p>
+  At its core, a search expression is either <strong>binary</strong>
+  or <strong>unary</strong>. A binary expression consists of a term or subexpression, an <strong>operator</strong>
+  indicating the type of expression, and another term or subexpression. Binary expressions can be “chained” by adding the operator followed by another term. A unary expression consists of the operator followed by
+  a single term or subexpression. Both expression types and how to use subexpressions will be covered in the following sections.
+</p>
+<h3 id="expressions-summary">Summary Table</h3>
+<div class="documentation-table-container">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Operator</th>
+        <th>Symbols</th>
+        <th>Comments</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Negation (NOT)</td>
+        <td>
+          <ul>
+            <li>
+              <code>NOT</code>
+            </li>
+            <li>
+              <code>-</code>
+            </li>
+            <li>
+              <code>!</code>
+            </li>
+          </ul>
+        </td>
+        <td>
+          Applied in front of a single term or parenthesized subexpression. The minus sign does not require padding to the right. Specifies that the term or subexpression <em>must not</em> match.
+        </td>
+      </tr>
+      <tr>
+        <td>Conjunction (AND)</td>
+        <td>
+          <ul>
+            <li>
+              <code>,</code>
+            </li>
+            <li>
+              <code>&amp;&amp;</code>
+            </li>
+            <li>
+              <code>AND</code>
+            </li>
+          </ul>
+        </td>
+        <td>
+          Applied between two terms. The comma may be optionally padded with space on either side; the other forms must be padded. Specifies that both terms match. Can be chained to more terms.
+        </td>
+      </tr>
+      <tr>
+        <td>Disjunction (OR)</td>
+        <td>
+          <ul>
+            <li>
+              <code>||</code>
+            </li>
+            <li>
+              <code>OR</code>
+            </li>
+          </ul>
+        </td>
+        <td>
+          Applied between two terms, with surrounding space. Specifies that either of the terms match. Can be chained to more terms.
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<h3 id="negation">Negation</h3>
+<p>
+  <b>Negation</b>
+  of a term or expression specifies that the original term or subexpression <em>must not</em>
+  match. The corresponding negation operator is <b>unary</b>, that is, applied to either a single term or to a subexpression. It is specified with the all-capitalized word <code>NOT</code>, a hyphen (<code>-</code>), or an exclamation point (<code>!</code>).
+  <%= with %{negation: tag} <- @examples do %>
+    For example, <code>{search_example("-#{tag}")}</code> or <code>{search_example("NOT #{tag}")}</code> matches pictures that are <em>not</em> tagged with <code>{tag}</code>.
+  <% end %>
+  In set theory terms, this is taking the <em>complement</em> of the original result set, that is, all uploads outside it.
+</p>
+<h3 id="and-expressions">Commas and AND Expressions</h3>
+<p>
+  An expression that queries for images that meet <em>all</em>
+  specified terms is a <b>conjunction</b>
+  or <b>AND expression</b>. As in the past, you can query images that meet a list of terms by hooking the terms together with commas.
+  <%= with %{conjunction: {t1, t2}} <- @examples do %>
+    For example, <code>{search_example("#{t1},#{t2}")}</code> results in pictures that contain <em>both</em> the <code>{t1}</code> and <code>{t2}</code> tags.
+  <% end %>
+  In set theory terms, the result set is the intersection of uploads with both tags.
+</p>
+<p>
+  Commas can be padded with spaces however you like. As will be discussed, they can be used in subexpressions and alongside the OR operator.
+</p>
+<p>
+  AND operators can also be expressed using <code>&amp;&amp;</code>
+  (derived from typical programming notation) or the all-capitalized word <code>AND</code>.
+  <%= with %{conjunction: {t1, t2}} <- @examples do %>
+    Just like above, <code>{search_example("#{t1} && #{t2}")}</code> or <code>{search_example("#{t1} AND #{t2}")}</code> results in pictures that contain <em>both</em> the <code>{t1}</code> and <code>{t2}</code> tags.
+  <% end %>
+  These forms, unlike the comma, require padding space on either side.
+</p>
+<h3 id="or-expressions">OR Expressions</h3>
+<p>
+  A <b>disjunction</b>
+  or <b>OR expression</b>
+  requests for uploads that meet <em>any</em>
+  of the specified search terms. This is markedly different from the aforementioned AND expression, which, to reiterate, mandates that <em>all</em>
+  terms match. OR operators are expressed either with <code>||</code>
+  (also a programming notation) or the all-capitalized word <code>OR</code>.
+  <%= with %{disjunction: {t1, t2}} <- @examples do %>
+    For example, <code>{search_example("#{t1} || #{t2}")}</code> or <code>{search_example("#{t1} OR #{t2}")}</code> results in pictures that contain the <code>{t1}</code> tag,
+    the <code>{t2}</code> tag, or both.
+  <% end %>
+  In set theory terms, the result set is the union of uploads with both tags. All forms of the OR operator require padding on either side.
+</p>
+<h3 id="compound">Compound Expressions</h3>
+<p>
+  Complex combinations of terms, and therefore search criteria, are possible by combining expressions together. Doing so effectively is analogous to arithmetic. Consider multiplication and addition (which in so-called <em>Boolean algebra</em>
+  are respectively analogous to AND and OR operations). We can express an algebraic expression with multiplication and addition several ways. For three terms, <i>A</i>, <i>B</i>, and <i>C</i>, consider the expression <i>A</i>
+  × <i>B</i>
+  + <i>C</i>. Multiplication is evaluated before addition, so this expression is equivalent to (<i>A</i>
+  × <i>B</i>) + <i>C,</i> in which case the order of operations is explicit.
+</p>
+<h4 id="precedence">Operator Precedence</h4>
+<p>
+  Likewise, precedence is applied to determine the order in which chained OR, AND, and NOT operations are evaluated. The order of operations in the search syntax is as follows:
+</p>
+<ol>
+  <li>negation (NOT)</li>
+  <li>boosting</li>
+  <li>conjunction (AND)</li>
+  <li>disjunction (OR)</li>
+</ol>
+<%= with %{compound_expressions: {t1, t2, t3}} <- @examples do %>
+  <p>
+    Consider the query <code>{search_example("#{t1} || #{t2} && #{t3}")}</code>. In this example, <code>{t2} &amp;&amp; {t3}</code>
+    is evaluated first, as an implicit <em>subexpression.</em>
+    Then, that result is OR'd together with <code>{t1}</code>. Thus, the query instructs the engine to return uploads <em>either</em>
+    tagged with <code>{t1}</code>
+    <em>or</em>
+    tagged with <em>both</em>
+    <code>{t2}</code>
+    <em>and</em>
+    <code>{t3}</code>. Note how if the OR expression <code>{t1} || {t2}</code> were evaluated first, the result set would differ.
+  </p>
+<% end %>
+<h4 id="parentheses">Defining Subexpressions with Parentheses</h4>
+<p>
+  Returning to an earlier example with arithmetic, we can trump the order of operations using explicit subexpressions. This requires the use of <em>delimiters</em>
+  that act as boundaries, and most often parentheses are used for this purpose. Hence, <i>A</i>
+  × (<i>B</i>
+  + <i>C</i>) forces <i>B</i>
+  + <i>C</i>
+  to be evaluated, and then multiplied with <i>A</i>, which is contrary to the order otherwise followed.
+  <%= with %{compound_expressions: {t1, t2, t3}} <- @examples do %>
+    Likewise, <code>{search_example("(#{t1} || #{t2}) && #{t3}")}</code> instructs the search engine to return results that have <em>either</em>
+    <code>{t1}</code>
+    <em> or</em>
+    <code>{t2}</code>
+    <em>and always match</em> the tag <code>{t3}</code>.
+  <% end %>
+</p>
+<p>
+  As was mentioned earlier, the unary NOT operator can be applied to parenthesized subexpressions. The semantics of this is analogous to applying it to a single term: a negated subexpression specifies uploads that <em>do not</em>
+  adhere to what the subexpression specifies.
+  <%= with %{compound_negation: {t1, t2}} <- @examples do %>
+    For example, the query <code>{search_example("-(#{t1}, #{t2})")}</code> returns all uploads that are <em>not</em> tagged with <em>both</em>
+    <code>{t1}</code>
+    <em>and</em>
+    <code>{t2}</code>. Uploads tagged with <em>either</em> of the two would be returned as long as they do not have both.
+  <% end %>
+</p>
+<p>
+  Explicit subexpressions with parentheses allow for complex queries as they can be arbitrarily nested inside other subexpressions, to fine-tune the result set even more.
+</p>
+<h4 id="auto-escaping">Automatic Parentheses Escaping</h4>
+<p>
+  Finally, a footnote about parentheses is warranted. Traditionally, if an expression parser encounters an open parenthesis without a closing parenthesis, or if parentheses are swapped, an error is raised. This is indeed the case with the search engine,
+  as highlighted in the search parsing error page. However, to a limited extent, a term can contain parentheses within. Parentheses are accepted within search terms as long as they are closed and do not cover the entire expression. The first limit is
+  a heuristic to address the typical use of parentheses, and the latter arises from the legal use of parentheses to single out a term.
+  <%= with %{parentheses: {_escaped, _quoted, natural}} <- @examples do %>
+    Thus, the search <code>{search_example(natural)}</code> searches for uploads tagged with <code>{natural}</code>.
+  <% end %>
+  The emoticon query <code>{search_example("))B-(")}</code>
+  raises an error, while <code>{search_example("(q)")}</code>
+  effectively searches for <code>q</code>, instead. For the latter two examples, simply surround with double quotes to clarify your meaning to the search engine.
+</p>
+<h2 id="boosting">Boosting Terms</h2>
+<p>
+  Select <strong>Sort by relevance</strong> in the <a href={~p"/search"}>search form</a> to rank results by how well they match.
+  Append a caret (<code>^</code>) and a non-negative number to a term to multiply its relevance score.
+  A value above 1 gives the term more weight. A value between 0 and 1 gives it less weight.
+</p>
+<%= with %{boosting: {t1, t2}} <- @examples do %>
+  <p>
+    For example, <code>{search_example("#{t1}^2 || #{t2}", sf: "_score", sd: "desc")}</code> finds uploads tagged with either <code>{t1}</code> or <code>{t2}</code> and gives <code>{t1}</code> twice its usual weight.
+    Use <code>{search_example("#{t1}^0.5 || #{t2}", sf: "_score", sd: "desc")}</code> to give it half its usual weight.
+  </p>
+<% end %>
