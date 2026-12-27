@@ -1,6 +1,6 @@
 <h3>Allowed fields</h3>
 <.field_table route={fn query -> ~p"/tag_changes?#{[tcq: query]}" end}>
-  <:field name="tag" type={:literal} examples={["tag:safe", "safe", "added_tag:safe", "removed_tag:safe"]}>
+  <:field name="tag" type={:literal} default={true} examples={["tag:safe", "safe", "added_tag:safe", "removed_tag:safe"]}>
     Matches a changed tag by name or alias. This is the default field. Use <code>added_tag</code> or <code>removed_tag</code> to limit the search to additions or removals.
   </:field>
   <:field name="tag_count" type={:int} examples={["tag_count.gte:3", "added_tag_count.gte:3", "removed_tag_count.gte:3"]}>

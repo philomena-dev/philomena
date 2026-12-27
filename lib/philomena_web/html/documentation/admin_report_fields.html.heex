@@ -1,5 +1,8 @@
 <h3>Allowed fields</h3>
 <.field_table route={fn query -> ~p"/admin/reports?#{[rq: [query: query]]}" end}>
+  <:field name="reason" type={:ngram} default={true} examples={["reason:spam"]}>
+    Matches the reason given in this report. This is the default field.
+  </:field>
   <:field name="admin" type={:literal} examples={["admin:Joey"]}>
     Matches the name of the staff member who last handled this report.
   </:field>
@@ -23,9 +26,6 @@
   </:field>
   <:field name="open" type={:bool} examples={["open:true"]}>
     Matches whether this report is unclosed.
-  </:field>
-  <:field name="reason" type={:ngram} examples={["reason:spam"]}>
-    Matches the reason given in this report. This is the default field.
   </:field>
   <:field name="related" type={:literal} examples={["related:Joey"]}>
     Matches the name of a user related to the reported content, such as the uploader of a reported image.

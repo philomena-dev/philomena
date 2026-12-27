@@ -1,7 +1,7 @@
 <h3>Allowed fields</h3>
 <.field_table route={fn query -> ~p"/admin/users?#{[uq: [query: query]]}" end}>
-  <:field type={:literal} examples={["administrator"]}>
-    Matches either the name or email of the user.
+  <:field name="name_or_email" type={:literal} default={true} examples={["administrator"]}>
+    Matches either the name or email of the user. This is the default field.
   </:field>
   <:field name="id" type={:int} examples={["id:123"]}>
     Matches the user ID.

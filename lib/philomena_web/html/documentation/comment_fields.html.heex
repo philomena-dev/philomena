@@ -1,19 +1,14 @@
-<h3>Default search</h3>
-<p>
-  If you do not specify a field to search over, the search engine will
-  search for comments with a body that is similar to the query's <em>word stems</em>. For example, comments containing the words <code>winged humanization</code>, <code>wings</code>, and <code>spread wings</code>
-  would all be found by a search for <code>wing</code>, but <code>sewing</code> would not be.
-</p>
 <h3>Allowed fields</h3>
 <.field_table route={fn query -> ~p"/comments?#{[cq: query]}" end}>
+  <:field name="body" type={:ngram} default={true} examples={["body:wing"]}>
+    Matches the comment body's <em>word stems</em>. This is the default field.
+    Comments containing the words <code>winged humanization</code>, <code>wings</code>, and <code>spread wings</code> would all be found by a search for <code>wing</code>, but <code>sewing</code> would not be.
+  </:field>
   <:field name="author" type={:literal} examples={["author:Joey"]}>
     Matches the author of this comment. Anonymous authors will never match this term.
   </:field>
   <:field name="author_id" type={:numeric} examples={["author_id:211190"]}>
     Matches comments with the specified author_id. Anonymous users will never match this term.
-  </:field>
-  <:field name="body" type={:ngram} examples={["body:test"]}>
-    Matches the body of this comment. This is the default field.
   </:field>
   <:field name="created_at" type={:date} examples={["created_at:2015"]}>
     Matches the creation time of this comment.

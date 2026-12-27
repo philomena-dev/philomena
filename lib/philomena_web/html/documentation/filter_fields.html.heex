@@ -1,10 +1,10 @@
 <h3>Allowed fields</h3>
 <.field_table route={fn query -> ~p"/filters?#{[fq: query]}" end}>
+  <:field name="name" type={:literal} default={true} examples={["name:default"]}>
+    Matches the name of this filter. This is the default field.
+  </:field>
   <:field name="creator" type={:literal} examples={["creator:AppleDash"]}>
     Matches the creator of this filter.
-  </:field>
-  <:field name="name" type={:literal} examples={["name:default"]}>
-    Matches the name of this filter. This is the default field.
   </:field>
   <:field name="description" type={:ngram} examples={["description:the show's rating"]}>
     Matches the description of this filter.

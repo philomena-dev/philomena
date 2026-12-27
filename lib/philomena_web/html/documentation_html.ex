@@ -16,9 +16,10 @@ defmodule PhilomenaWeb.DocumentationHTML do
   attr :route, :any, required: true
 
   slot :field, required: true do
-    attr :name, :string
+    attr :name, :string, required: true
     attr :type, :atom, required: true, values: Map.keys(@field_types)
     attr :examples, :list, required: true
+    attr :default, :atom
   end
 
   defp field_table(assigns) do
@@ -34,13 +35,7 @@ defmodule PhilomenaWeb.DocumentationHTML do
       </thead>
       <tbody>
         <tr :for={field <- @field}>
-          <td>
-            <%= if field[:name] do %>
-              <code>{field.name}</code>
-            <% else %>
-              <em>(Default)</em>
-            <% end %>
-          </td>
+          <td><code>{field.name}</code></td>
           <td>{field_type_label(field.type)}</td>
           <td>{render_slot(field)}</td>
           <td>

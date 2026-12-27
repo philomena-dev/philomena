@@ -1,9 +1,8 @@
-<h3>Default search</h3>
-<p>
-  By default, searches match the full tag name, including any namespace.
-</p>
 <h3>Allowed fields</h3>
 <.field_table route={fn query -> ~p"/tags?#{[tq: query]}" end}>
+  <:field name="name" type={:literal} default={true} examples={["name:wings", "name:*wings*"]}>
+    Matches the full tag name, including any namespace. This is the default field.
+  </:field>
   <:field name="alias_of" type={:literal} examples={["alias_of:twilight sparkle"]}>
     Finds aliases that point to the specified tag.
   </:field>
@@ -33,9 +32,6 @@
   </:field>
   <:field name="implies" type={:literal} examples={["implies:shipping"]}>
     Finds tags that imply the specified tag.
-  </:field>
-  <:field name="name" type={:literal} examples={["name:wings", "name:*wings*"]}>
-    Matches the full tag name, including any namespace. This is the default field.
   </:field>
   <:field name="name_in_namespace" type={:literal} examples={["name_in_namespace:johnjoseco"]}>
     Matches the part of the name after the namespace, or the full name if there is no namespace.
