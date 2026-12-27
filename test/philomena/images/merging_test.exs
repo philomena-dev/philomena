@@ -100,14 +100,15 @@ defmodule Philomena.Images.MergingTest do
   end
 
   describe "merge_image/4 target updates" do
-    test "moves all commission item examples from the source to the target" do
+    test "moves commission sheets and item examples from the source to the target" do
       source = image_with_unique_tag_fixture()
       target = image_with_unique_tag_fixture()
       other = image_with_unique_tag_fixture()
-      commission = commission_fixture(user_fixture())
-      another_commission = commission_fixture(user_fixture())
+      commission = commission_fixture(user_fixture(), sheet_image_id: source.id)
+      another_commission = commission_fixture(user_fixture(), sheet_image_id: source.id)
+      other_commission = commission_fixture(user_fixture(), sheet_image_id: other.id)
       first = commission_item_fixture(commission, example_image_id: source.id)
-      second = commission_item_fixture(another_commission, example_image_id: source.id)
+      second = commission_item_fixture(other_commission, example_image_id: source.id)
       unrelated = commission_item_fixture(commission, example_image_id: other.id)
 
       assert {:ok, _} =
@@ -115,15 +116,18 @@ defmodule Philomena.Images.MergingTest do
                |> Images.put_merge_image(source, target, moderator_user_fixture())
                |> Multi.transact()
 
+      assert Repo.reload!(commission).sheet_image_id == target.id
+      assert Repo.reload!(another_commission).sheet_image_id == target.id
+      assert Repo.reload!(other_commission).sheet_image_id == other.id
       assert Repo.reload!(first).example_image_id == target.id
       assert Repo.reload!(second).example_image_id == target.id
       assert Repo.reload!(unrelated).example_image_id == other.id
     end
 
-    test "a failed merge leaves commission item examples on the source" do
+    test "a failed merge leaves commission sheets and item examples on the source" do
       source = image_with_unique_tag_fixture()
       target = image_with_unique_tag_fixture()
-      commission = commission_fixture(user_fixture())
+      commission = commission_fixture(user_fixture(), sheet_image_id: source.id)
       item = commission_item_fixture(commission, example_image_id: source.id)
 
       assert {:error, :abort, :failed, _} =
@@ -132,6 +136,7 @@ defmodule Philomena.Images.MergingTest do
                |> Multi.run(:abort, fn _, _ -> {:error, :failed} end)
                |> Multi.transact()
 
+      assert Repo.reload!(commission).sheet_image_id == source.id
       assert Repo.reload!(item).example_image_id == source.id
     end
 
