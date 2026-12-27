@@ -12,7 +12,7 @@ defmodule PhilomenaWeb.CommissionHTML do
   def types, do: Commission.types()
 
   def commission_scope(%Ecto.Changeset{data: %QueryForm{} = query_form}) do
-    Map.take(query_form, [:seed, :item_type, :category, :keywords, :price_min, :price_max])
+    QueryForm.scope(query_form)
   end
 
   embed_templates "commission/*"
