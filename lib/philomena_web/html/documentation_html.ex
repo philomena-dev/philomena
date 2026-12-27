@@ -24,30 +24,32 @@ defmodule PhilomenaWeb.DocumentationHTML do
 
   defp field_table(assigns) do
     ~H"""
-    <table class="table documentation-table">
-      <thead>
-        <tr>
-          <th>Field</th>
-          <th>Type</th>
-          <th>Description</th>
-          <th>Example</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr :for={field <- @field}>
-          <td><code>{field.name}</code></td>
-          <td>{field_type_label(field.type)}</td>
-          <td>{render_slot(field)}</td>
-          <td>
-            <ul class="documentation-table__examples">
-              <li :for={query <- field.examples} class="documentation-table__example">
-                <code>{link(query, to: @route.(query))}</code>
-              </li>
-            </ul>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+    <div class="documentation-table-container">
+      <table class="table documentation-table">
+        <thead>
+          <tr>
+            <th>Field</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Example</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr :for={field <- @field}>
+            <td><code>{field.name}</code></td>
+            <td>{field_type_label(field.type)}</td>
+            <td>{render_slot(field)}</td>
+            <td>
+              <ul class="documentation-table__examples">
+                <li :for={query <- field.examples} class="documentation-table__example">
+                  <code>{link(query, to: @route.(query))}</code>
+                </li>
+              </ul>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
     """
   end
 

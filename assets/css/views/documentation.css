@@ -1,3 +1,7 @@
+.documentation-table-container {
+  overflow-x: scroll;
+}
+
 .documentation-table__examples {
   /* Fix default styles */
   list-style: none;
