@@ -155,12 +155,13 @@ defmodule Philomena.Images.HidingTest do
   end
 
   describe "create_image_hide/3" do
-    test "clears only commission item examples that use the hidden image" do
+    test "clears only commission sheets and item examples that use the hidden image" do
       image = image_with_unique_tag_fixture()
       other = image_with_unique_tag_fixture()
-      commission = commission_fixture(user_fixture())
+      commission = commission_fixture(user_fixture(), sheet_image_id: image.id)
+      other_commission = commission_fixture(user_fixture(), sheet_image_id: other.id)
       first = commission_item_fixture(commission, example_image_id: image.id)
-      second = commission_item_fixture(commission, example_image_id: image.id)
+      second = commission_item_fixture(other_commission, example_image_id: image.id)
       unrelated = commission_item_fixture(commission, example_image_id: other.id)
 
       assert {:ok, _} =
@@ -168,6 +169,8 @@ defmodule Philomena.Images.HidingTest do
                  "deletion_reason" => "Rule violation"
                })
 
+      assert is_nil(Repo.reload!(commission).sheet_image_id)
+      assert Repo.reload!(other_commission).sheet_image_id == other.id
       assert is_nil(Repo.reload!(first).example_image_id)
       assert is_nil(Repo.reload!(second).example_image_id)
       assert Repo.reload!(unrelated).example_image_id == other.id

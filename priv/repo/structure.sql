@@ -6244,3 +6244,4 @@ INSERT INTO public."schema_migrations" (version) VALUES (20261001000000);
 INSERT INTO public."schema_migrations" (version) VALUES (20261106213604);
 INSERT INTO public."schema_migrations" (version) VALUES (20261223012319);
 INSERT INTO public."schema_migrations" (version) VALUES (20261226225647);
+INSERT INTO public."schema_migrations" (version) VALUES (20261227200129);
