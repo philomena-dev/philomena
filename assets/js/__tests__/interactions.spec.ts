@@ -186,6 +186,7 @@ describe('interactions', () => {
     expect(fetchJson).toHaveBeenCalled();
     await new Promise(r => setTimeout(r, 0));
     expect(fave.classList.contains('active')).toBe(true);
+    expect(fave).toHaveAttribute('title', 'Favorites (99)');
     // fave click also shows upvoted per logic
     expect($('a.interaction--upvote')!.classList.contains('active')).toBe(true);
   });

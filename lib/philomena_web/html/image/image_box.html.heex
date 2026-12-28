@@ -22,11 +22,11 @@ header_class =
   end %>
 <div class="media-box" data-image-id={@image.id}>
   <div class={"media-box__header media-box__header--link-row #{header_class} image-box--header"} data-image-id={@image.id}>
-    <a class="interaction--fave" data-image-id={@image.id} href="#" rel="nofollow">
-      <span class="fave-span" title="Fave!">
+    <a class="interaction--fave" data-image-id={@image.id} href="#" rel="nofollow" title={"Favorites (#{@image.faves_count})"}>
+      <span class="fave-span">
         <i class="fa fa-star"></i>
       </span>
-      <span class="favorites" data-image-id={@image.id} title="Favorites">
+      <span class="favorites" data-image-id={@image.id}>
         {@image.faves_count}
       </span>
     </a>
@@ -39,8 +39,8 @@ header_class =
     <a class="interaction--downvote" data-image-id={@image.id} href="#" rel="nofollow">
       <i class="fa fa-arrow-down" title="Neigh!"></i>
     </a>
-    <a class="interaction--comments" href={"/#{@image.id}#comments"} title="Comments">
-      <span class="comments-span" title="Comments">
+    <a class="interaction--comments" href={"/#{@image.id}#comments"} title={"Comments (#{@image.comments_count})"}>
+      <span class="comments-span">
         <i class="fa fa-comments"></i>
       </span>
       <span class="comments_count" data-image-id={@image.id}>
