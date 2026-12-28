@@ -21,35 +21,37 @@ header_class =
       nil
   end %>
 <div class="media-box" data-image-id={@image.id}>
-  <div class={"media-box__header media-box__header--link-row #{header_class} image-box--header"} data-image-id={@image.id}>
-    <a class="interaction--fave" data-image-id={@image.id} href="#" rel="nofollow">
-      <span class="fave-span" title="Fave!">
-        <i class="fa fa-star"></i>
+  <div class="media-box__header" data-image-id={@image.id}>
+    <div class={["media-box__header--link-row", header_class]}>
+      <a class="interaction--fave" data-image-id={@image.id} href="#" rel="nofollow" title={"Favorites (#{@image.faves_count})"}>
+        <span class="fave-span">
+          <i class="fa fa-star"></i>
+        </span>
+        <span class="favorites" data-image-id={@image.id}>
+          {@image.faves_count}
+        </span>
+      </a>
+      <a class="interaction--upvote" data-image-id={@image.id} href="#" rel="nofollow">
+        <i class="fa fa-arrow-up" title="Yay!"></i>
+      </a>
+      <span class="score" data-image-id={@image.id} title="Score">
+        {@image.score}
       </span>
-      <span class="favorites" data-image-id={@image.id} title="Favorites">
-        {@image.faves_count}
-      </span>
-    </a>
-    <a class="interaction--upvote" data-image-id={@image.id} href="#" rel="nofollow">
-      <i class="fa fa-arrow-up" title="Yay!"></i>
-    </a>
-    <span class="score" data-image-id={@image.id} title="Score">
-      {@image.score}
-    </span>
-    <a class="interaction--downvote" data-image-id={@image.id} href="#" rel="nofollow">
-      <i class="fa fa-arrow-down" title="Neigh!"></i>
-    </a>
-    <a class="interaction--comments" href={"/#{@image.id}#comments"} title="Comments">
-      <span class="comments-span" title="Comments">
-        <i class="fa fa-comments"></i>
-      </span>
-      <span class="comments_count" data-image-id={@image.id}>
-        {@image.comments_count}
-      </span>
-    </a>
-    <a class="interaction--hide" data-image-id={@image.id} href="#" rel="nofollow">
-      <i class="fa fa-eye-slash" title="Hide"></i>
-    </a>
+      <a class="interaction--downvote" data-image-id={@image.id} href="#" rel="nofollow">
+        <i class="fa fa-arrow-down" title="Neigh!"></i>
+      </a>
+      <a class="interaction--comments" href={"/#{@image.id}#comments"} title={"Comments (#{@image.comments_count})"}>
+        <span class="comments-span">
+          <i class="fa fa-comments"></i>
+        </span>
+        <span class="comments_count" data-image-id={@image.id}>
+          {@image.comments_count}
+        </span>
+      </a>
+      <a class="interaction--hide" data-image-id={@image.id} href="#" rel="nofollow">
+        <i class="fa fa-eye-slash" title="Hide"></i>
+      </a>
+    </div>
   </div>
   <div class={"media-box__content #{size_class}"}>
     <.image_container link={link} image={@image} size={@size} conn={@conn} />
