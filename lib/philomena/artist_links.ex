@@ -474,11 +474,13 @@ defmodule Philomena.ArtistLinks do
   end
 
   @doc """
-  Removes all of the user's artist links, regardless of verification or visibility.
+  Sets all of the user's artist links to non-public.
   """
-  @spec put_wipe_user_links(Multi.t(), integer()) :: Multi.t()
-  def put_wipe_user_links(%Multi{} = multi, user_id) do
-    Multi.delete_all(multi, :artist_links, where(ArtistLink, user_id: ^user_id))
+  @spec put_hide_user_links(Multi.t(), integer()) :: Multi.t()
+  def put_hide_user_links(%Multi{} = multi, user_id) do
+    links = where(ArtistLink, user_id: ^user_id, public: true)
+
+    Multi.update_all(multi, :artist_links, links, set: [public: false])
   end
 
   @doc """
