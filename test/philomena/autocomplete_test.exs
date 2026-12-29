@@ -5,6 +5,7 @@ defmodule Philomena.AutocompleteTest do
 
   alias Philomena.Autocomplete
   alias Philomena.Autocomplete.Autocomplete, as: Artifact
+  alias Philomena.Files.Temporary
   alias Philomena.Repo
 
   describe "get_autocomplete/0" do
@@ -25,7 +26,9 @@ defmodule Philomena.AutocompleteTest do
       assert :ok = Autocomplete.generate_and_prune_autocomplete!()
 
       assert %Artifact{file: file} = Autocomplete.get_autocomplete()
+      assert Path.type(file) == :relative
       assert Path.extname(file) == ".bin"
+      refute Repo.exists?(Temporary)
     end
 
     test "prunes artifacts older than a week and keeps recent ones" do
@@ -39,6 +42,8 @@ defmodule Philomena.AutocompleteTest do
       assert Repo.reload(recent) == recent
       assert Repo.aggregate(Artifact, :count) == 2
       refute Autocomplete.get_autocomplete().file == recent.file
+      old_key = Path.join(Application.fetch_env!(:philomena, :autocomplete_file_root), stale.file)
+      assert [%Temporary{state: "orphan", storage_key: ^old_key}] = Repo.all(Temporary)
     end
   end
 end

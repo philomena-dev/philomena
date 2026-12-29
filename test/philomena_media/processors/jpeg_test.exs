@@ -14,8 +14,9 @@ defmodule PhilomenaMedia.Processors.JpegTest do
 
     edit_script = process(upright)
 
-    assert {"2x1 Undefined ", 0} = identify(edit_script[:replace_original])
-    assert [{:copy, _, "thumb.jpg"}] = edit_script[:thumbnails]
+    assert {stripped, "image/jpeg"} = edit_script[:replace_original]
+    assert {"2x1 Undefined ", 0} = identify(stripped)
+    assert [{:copy, {_, "image/jpeg"}, "thumb.jpg"}] = edit_script[:thumbnails]
   end
 
   test "replaces a rotated JPEG with an upright stripped copy" do
@@ -23,7 +24,8 @@ defmodule PhilomenaMedia.Processors.JpegTest do
     <<0xFF, 0xD8, rest::binary>> = File.read!(rotated)
     File.write!(rotated, <<0xFF, 0xD8>> <> @exif_right_top <> rest)
 
-    assert {"1x2 Undefined ", 0} = identify(process(rotated)[:replace_original])
+    assert {stripped, "image/jpeg"} = process(rotated)[:replace_original]
+    assert {"1x2 Undefined ", 0} = identify(stripped)
   end
 
   defp jpeg do

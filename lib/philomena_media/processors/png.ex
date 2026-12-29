@@ -26,7 +26,7 @@ defmodule PhilomenaMedia.Processors.Png do
 
     if stripped != file do
       [
-        replace_original: stripped,
+        replace_original: {stripped, "image/png"},
         intensities: intensities,
         thumbnails: scaled
       ]
@@ -44,7 +44,7 @@ defmodule PhilomenaMedia.Processors.Png do
       # libpng has trouble with animations, so skip optimization
       []
     else
-      [replace_original: optimize(file)]
+      [replace_original: {optimize(file), "image/png"}]
     end
   end
 
@@ -133,6 +133,6 @@ defmodule PhilomenaMedia.Processors.Png do
 
     Remote.cmd("optipng", ["-i0", "-o1", "-quiet", "-clobber", scaled])
 
-    [{:copy, scaled, "#{thumb_name}.png"}]
+    [{:copy, {scaled, "image/png"}, "#{thumb_name}.png"}]
   end
 end

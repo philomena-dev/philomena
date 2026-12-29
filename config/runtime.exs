@@ -66,35 +66,28 @@ if is_nil(System.get_env("START_WORKER")) do
 end
 
 # S3/Object store config
-config :philomena, :s3_primary_options,
-  region: System.get_env("S3_REGION", "us-east-1"),
-  scheme: System.fetch_env!("S3_SCHEME"),
-  host: System.fetch_env!("S3_HOST"),
-  port: System.fetch_env!("S3_PORT"),
-  access_key_id: System.fetch_env!("AWS_ACCESS_KEY_ID"),
-  secret_access_key: System.fetch_env!("AWS_SECRET_ACCESS_KEY")
+s3_options = fn prefix ->
+  scheme = System.fetch_env!("#{prefix}S3_SCHEME")
+  host = System.fetch_env!("#{prefix}S3_HOST")
+  port = System.fetch_env!("#{prefix}S3_PORT")
 
-config :philomena, :s3_primary_bucket, System.fetch_env!("S3_BUCKET")
-
-config :philomena, :s3_secondary_options,
-  region: System.get_env("ALT_S3_REGION", "us-east-1"),
-  scheme: System.get_env("ALT_S3_SCHEME"),
-  host: System.get_env("ALT_S3_HOST"),
-  port: System.get_env("ALT_S3_PORT"),
-  access_key_id: System.get_env("ALT_AWS_ACCESS_KEY_ID"),
-  secret_access_key: System.get_env("ALT_AWS_SECRET_ACCESS_KEY")
-
-config :philomena, :s3_secondary_bucket, System.get_env("ALT_S3_BUCKET")
-
-# Test stubs the ex_aws HTTP client in config/test.exs
-if config_env() != :test do
-  config :ex_aws, http_client: ExAws.Request.Req
+  [
+    aws_endpoint_url_s3: "#{scheme}://#{host}:#{port}",
+    aws_sigv4: [
+      region: System.get_env("#{prefix}S3_REGION", "us-east-1"),
+      access_key_id: System.fetch_env!("#{prefix}AWS_ACCESS_KEY_ID"),
+      secret_access_key: System.fetch_env!("#{prefix}AWS_SECRET_ACCESS_KEY")
+    ]
+  ]
 end
 
-config :ex_aws, :retries,
-  max_attempts: 20,
-  base_backoff_in_ms: 10,
-  max_backoff_in_ms: 10_000
+config :philomena, :s3_primary_bucket, System.fetch_env!("S3_BUCKET")
+config :philomena, :s3_primary_options, s3_options.("")
+
+if bucket = System.get_env("ALT_S3_BUCKET") do
+  config :philomena, :s3_secondary_bucket, bucket
+  config :philomena, :s3_secondary_options, s3_options.("ALT_")
+end
 
 if config_env() != :test do
   # Database config

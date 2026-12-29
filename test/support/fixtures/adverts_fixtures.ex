@@ -11,10 +11,8 @@ defmodule Philomena.AdvertsFixtures do
   @doc """
   Creates an advert.
 
-  `Adverts.create_advert/1` runs the image upload pipeline
-  (`Uploader.analyze_upload/2` fails without a real uploaded file), which
-  characterization tests don't need - so, like badges, this inserts the row
-  directly with the image filename set the way the uploader would leave it.
+  `Adverts.create_advert/3` stages a real upload. This fixture inserts the
+  row directly with an existing image key.
   """
   def advert_fixture(attrs \\ %{}) do
     unique = System.unique_integer([:positive])

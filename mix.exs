@@ -27,7 +27,7 @@ defmodule Philomena.MixProject do
   def application do
     [
       mod: {Philomena.Application, []},
-      extra_applications: [:logger, :canada, :runtime_tools]
+      extra_applications: [:logger, :canada, :runtime_tools, :xmerl]
     ]
   end
 
@@ -61,10 +61,8 @@ defmodule Philomena.MixProject do
       {:redix, "~> 1.5"},
       {:briefly, "~> 0.5"},
       {:req, "~> 0.7.4"},
+      {:req_s3, "~> 0.2.5"},
       {:oban, "~> 2.24"},
-      {:ex_aws, "~> 2.6"},
-      {:ex_aws_s3, "~> 2.5"},
-      {:sweet_xml, "~> 0.7"},
 
       # SMTP
       {:swoosh, "~> 1.19"},

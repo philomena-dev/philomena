@@ -29,6 +29,7 @@ defmodule Philomena.Tags do
   alias Philomena.Images.Tagging
   alias Philomena.Workers.IndexJob
   alias Philomena.Interactions
+  alias Philomena.Files
   alias Philomena.Loader
   alias Philomena.ModerationLogs
   alias Philomena.ModerationLogs.Paths
@@ -48,11 +49,13 @@ defmodule Philomena.Tags do
   alias Philomena.Tags.TagDetail
   alias Philomena.Tags.TagPage
   alias Philomena.Tags.TagSuggestion
-  alias Philomena.Tags.Uploader
   alias Philomena.Users
   alias Philomena.Users.User
+
   alias PhilomenaQuery.Batch
   alias PhilomenaQuery.Search
+
+  alias PhilomenaMedia.Uploader
 
   @show_preloads [
     :aliases,
@@ -68,6 +71,10 @@ defmodule Philomena.Tags do
   @api_preloads [:aliased_tag, :aliases, :implied_tags, :implied_by_tags, :dnp_entries]
   @alias_preloads [:implied_tags, :aliased_tag]
   @image_preloads [:implied_tags]
+
+  defp tag_file_root do
+    Application.get_env(:philomena, :tag_file_root)
+  end
 
   defp locked_tag_ids(tag_ids) do
     Tag
@@ -941,7 +948,7 @@ defmodule Philomena.Tags do
   Updates the spoiler image of the tag named by `slug`, on behalf of `actor`.
 
   Write access, `:update_image` authorization, the database update, and its
-  audit log share one transaction. Object persistence occurs after commit.
+  audit log share one transaction. The old image is removed after commit.
 
   ## Examples
 
@@ -954,12 +961,17 @@ defmodule Philomena.Tags do
           | {:error, :ban | :not_found | :unauthorized | Ecto.Changeset.t()}
   def update_tag_image(%Actor{} = actor, slug, upload) do
     with :ok <- verify_write_access(actor),
-         {:ok, tag} <- load_tag_for_action(actor, :update_image, slug, @image_preloads) do
-      tag_image_changeset = Uploader.analyze_upload(tag, upload)
-
+         {:ok, tag} <- load_tag_for_action(actor, :update_image, slug, @image_preloads),
+         image_attrs = Uploader.analyze_changes("image", upload),
+         {:ok, changeset, temporary} <-
+           tag
+           |> Tag.image_changeset(image_attrs)
+           |> Files.stage_upload(upload, tag_file_root(), :image, :image_mime_type) do
       Multi.new()
       |> Multi.lock_one(:locked_tag, where(Tag, id: ^tag.id))
-      |> Multi.update(:tag, tag_image_changeset)
+      |> Multi.update(:tag, changeset)
+      |> Files.put_commit_temporary(temporary)
+      |> Files.put_remove_file(:locked_tag, tag_file_root(), :image)
       |> ModerationLogs.put_log(
         :moderation_log,
         actor,
@@ -967,10 +979,6 @@ defmodule Philomena.Tags do
         Paths.tag_path(tag),
         "Updated image on tag '#{tag.name}'"
       )
-      |> Multi.on_commit(fn %{tag: tag} ->
-        Uploader.persist_upload(tag)
-        Uploader.unpersist_old_upload(tag)
-      end)
       |> Multi.transact()
       |> case do
         {:ok, %{tag: %Tag{} = tag}} ->
@@ -1003,6 +1011,7 @@ defmodule Philomena.Tags do
       Multi.new()
       |> Multi.lock_one(:locked_tag, where(Tag, id: ^tag.id))
       |> Multi.update(:tag, Tag.remove_image_changeset(tag))
+      |> Files.put_remove_file(:locked_tag, tag_file_root(), :image)
       |> ModerationLogs.put_log(
         :moderation_log,
         actor,
@@ -1010,7 +1019,6 @@ defmodule Philomena.Tags do
         Paths.tag_path(tag),
         "Removed image on tag '#{tag.name}'"
       )
-      |> Multi.on_commit(fn %{tag: tag} -> Uploader.unpersist_old_upload(tag) end)
       |> Multi.transact()
       |> case do
         {:ok, %{tag: %Tag{} = tag}} ->

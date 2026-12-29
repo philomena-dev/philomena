@@ -2069,11 +2069,6 @@ components:
               description: Errors with the tag metadata.
               items:
                 type: string
-            uploaded_image:
-              type: array
-              description: Errors in the submitted image.
-              items:
-                type: string
           additionalProperties:
             type: array
             items:

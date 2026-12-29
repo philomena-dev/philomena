@@ -18,6 +18,7 @@ defmodule Philomena.BadgesTest do
   alias Philomena.Badges
   alias Philomena.Badges.Award
   alias Philomena.Badges.Badge
+  alias Philomena.Files.Temporary
   alias Philomena.ModerationLogs.ModerationLog
   alias Philomena.Repo
 
@@ -371,6 +372,7 @@ defmodule Philomena.BadgesTest do
 
       assert badge.title == "Created Badge"
       assert Repo.get_by(Badge, title: "Created Badge")
+      refute Repo.exists?(Temporary)
 
       assert [log] = moderation_logs()
       assert log.user_id == admin.id
@@ -516,8 +518,12 @@ defmodule Philomena.BadgesTest do
       admin = admin_user_fixture()
       badge = badge_fixture(%{title: "Image Badge"})
 
-      assert {:ok, %Badge{}} =
+      assert {:ok, %Badge{} = updated} =
                Badges.update_badge_image(actor(admin), "#{badge.id}", media_svg_upload())
+
+      assert updated.image != badge.image
+      old_key = Path.join(Application.fetch_env!(:philomena, :badge_file_root), badge.image)
+      assert [%Temporary{state: "orphan", storage_key: ^old_key}] = Repo.all(Temporary)
 
       assert [log] = moderation_logs()
       assert log.user_id == admin.id

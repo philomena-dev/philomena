@@ -1,7 +1,7 @@
 defmodule Philomena.ExternalCallStubsTest do
   @moduledoc """
   Smoke tests for the external call stubbing: mailer, object storage
-  (ex_aws), and outbound HTTP (PhilomenaProxy.Http via Req.Test).
+  (ReqS3), and outbound HTTP (PhilomenaProxy.Http via Req.Test).
   """
 
   use Philomena.DataCase, async: true
@@ -24,9 +24,12 @@ defmodule Philomena.ExternalCallStubsTest do
   end
 
   describe "object storage" do
-    test "ex_aws requests succeed without any storage running" do
-      assert {:ok, %{status_code: 200}} =
-               ExAws.request(ExAws.S3.put_object("test-bucket", "test/key", "body"))
+    test "downloads succeed with an empty body without any storage running" do
+      path = Briefly.create!()
+      File.write!(path, "old contents")
+
+      assert :ok = PhilomenaMedia.Objects.download_file("test/key", path)
+      assert File.read!(path) == ""
     end
   end
 

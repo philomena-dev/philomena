@@ -2,7 +2,7 @@ defmodule PhilomenaWeb.Tag.ImageControllerTest do
   use PhilomenaWeb.ConnCase, async: true
 
   # :update drives the tag spoiler image through the real media pipeline
-  # (analysis is synchronous, the S3 persist goes through the ex_aws stub).
+  # (analysis is synchronous, the S3 persist goes through the S3 stub).
   # All three actions authorize :edit on the tag, so any moderator can
   # reach them. Tags are slug-keyed, so there is no non-integer-id crash.
 

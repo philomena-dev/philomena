@@ -11,7 +11,7 @@ defmodule PhilomenaMedia.Processors.PngTest do
     edit_script = process(@fixture)
 
     refute Keyword.has_key?(edit_script, :replace_original)
-    assert [{:copy, _, "thumb.png"}] = edit_script[:thumbnails]
+    assert [{:copy, {_, "image/png"}, "thumb.png"}] = edit_script[:thumbnails]
   end
 
   test "replaces a rotated PNG with an upright stripped copy" do
@@ -20,7 +20,7 @@ defmodule PhilomenaMedia.Processors.PngTest do
     {_output, 0} =
       Remote.cmd("magick", ["-size", "2x1", "xc:red", "-orient", "RightTop", rotated])
 
-    stripped = process(rotated)[:replace_original]
+    assert {stripped, "image/png"} = process(rotated)[:replace_original]
 
     assert {"1x2 TopLeft", 0} =
              Remote.cmd("magick", ["identify", "-format", "%wx%h %[orientation]", stripped])

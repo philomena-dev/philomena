@@ -59,6 +59,11 @@ defmodule Philomena.Release do
     PhilomenaWeb.StatsUpdater.update_stats!()
   end
 
+  def prune_temporaries do
+    start_app()
+    Philomena.Files.prune_temporaries!()
+  end
+
   def clean_moderation_logs do
     start_app()
     Philomena.ModerationLogs.cleanup!()

@@ -95,9 +95,6 @@ defmodule Philomena.Tags.Tag do
     field :image_mime_type, :string
     field :mod_notes, :string
 
-    field :uploaded_image, :string, virtual: true
-    field :removed_image, :string, virtual: true
-
     field :implied_tag_list, :string, virtual: true
     field :target_tag, :string, virtual: true
 
@@ -124,15 +121,13 @@ defmodule Philomena.Tags.Tag do
 
   def image_changeset(tag, attrs) do
     tag
-    |> cast(attrs, [:image, :image_format, :image_mime_type, :uploaded_image])
+    |> cast(attrs, [:image, :image_format, :image_mime_type])
     |> validate_required([:image, :image_format, :image_mime_type])
     |> validate_inclusion(:image_mime_type, ~W(image/gif image/jpeg image/png image/svg+xml))
   end
 
   def remove_image_changeset(tag) do
-    change(tag)
-    |> put_change(:removed_image, tag.image)
-    |> put_change(:image, nil)
+    change(tag, image: nil)
   end
 
   def implication_form_changeset(tag, attrs \\ %{}) do

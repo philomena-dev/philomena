@@ -55,8 +55,6 @@ defmodule PhilomenaWeb.Image.DestroyControllerTest do
       assert redirected_to(conn) == ~p"/images/#{image}"
       assert Phoenix.Flash.get(conn.assigns.flash, :info) == "Image contents destroyed."
 
-      # NOTE: removed_image is a virtual field, so only the image column being
-      # nulled is observable after reload.
       assert Repo.reload!(image).image == nil
     end
 

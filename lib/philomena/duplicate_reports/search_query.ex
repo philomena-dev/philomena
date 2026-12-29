@@ -13,7 +13,6 @@ defmodule Philomena.DuplicateReports.SearchQuery do
     field :image_mime_type, :string
     field :image_is_animated, :boolean
     field :image_aspect_ratio, :float
-    field :uploaded_image, :string, virtual: true
   end
 
   @doc false
@@ -34,8 +33,7 @@ defmodule Philomena.DuplicateReports.SearchQuery do
       :image_duration,
       :image_mime_type,
       :image_is_animated,
-      :image_aspect_ratio,
-      :uploaded_image
+      :image_aspect_ratio
     ])
     |> validate_required([
       :image_width,
@@ -44,8 +42,7 @@ defmodule Philomena.DuplicateReports.SearchQuery do
       :image_duration,
       :image_mime_type,
       :image_is_animated,
-      :image_aspect_ratio,
-      :uploaded_image
+      :image_aspect_ratio
     ])
     |> validate_number(:image_width, greater_than: 0)
     |> validate_number(:image_height, greater_than: 0)
@@ -72,7 +69,7 @@ defmodule Philomena.DuplicateReports.SearchQuery do
     changeset =
       search_query
       |> change()
-      |> add_error(:uploaded_image, "could not be processed")
+      |> add_error(:image, "could not be processed")
 
     %{changeset | action: :create}
   end

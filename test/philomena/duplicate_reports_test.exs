@@ -534,8 +534,8 @@ defmodule Philomena.DuplicateReportsTest do
                DuplicateReports.create_reverse_search(actor(), %{"distance" => "invalid"}, nil)
 
       refute invalid.valid?
-      assert invalid.errors[:distance]
-      assert invalid.errors[:uploaded_image]
+      assert errors_on(invalid).distance == ["is invalid"]
+      assert errors_on(invalid).image_mime_type == ["can't be blank"]
     end
   end
 

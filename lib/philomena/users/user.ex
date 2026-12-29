@@ -106,8 +106,6 @@ defmodule Philomena.Users.User do
     field :avatar_height, :integer, virtual: true
     field :avatar_size, :integer, virtual: true
     field :avatar_mime_type, :string, virtual: true
-    field :uploaded_avatar, :string, virtual: true
-    field :removed_avatar, :string, virtual: true
     field :became_unapproved?, :boolean, virtual: true, default: false
 
     # For authorization
@@ -397,17 +395,14 @@ defmodule Philomena.Users.User do
       :avatar_width,
       :avatar_height,
       :avatar_size,
-      :avatar_mime_type,
-      :uploaded_avatar,
-      :removed_avatar
+      :avatar_mime_type
     ])
     |> validate_required([
       :avatar,
       :avatar_width,
       :avatar_height,
       :avatar_size,
-      :avatar_mime_type,
-      :uploaded_avatar
+      :avatar_mime_type
     ])
     |> validate_number(:avatar_size, greater_than: 0, less_than_or_equal_to: 512_000)
     |> validate_number(:avatar_width, greater_than: 0, less_than_or_equal_to: 1000)
@@ -416,9 +411,7 @@ defmodule Philomena.Users.User do
   end
 
   def remove_avatar_changeset(user) do
-    user
-    |> change(removed_avatar: user.avatar)
-    |> change(avatar: nil)
+    change(user, avatar: nil)
   end
 
   def watched_tags_changeset(user, watched_tag_ids) do

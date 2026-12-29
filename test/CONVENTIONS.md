@@ -112,9 +112,8 @@ All stubbed in `config/test.exs`; smoke-tested by
 
 - **Mailer** → `Swoosh.Adapters.Test`: assert with
   `import Swoosh.TestAssertions` + `assert_email_sent/1`.
-- **S3/object storage** → every ex_aws request succeeds with an empty 200
-  (`Philomena.ExAwsHttpClientStub`); no `files` container needed, nothing
-  is written anywhere.
+- **S3/object storage** → a Req plug returns an empty 200 for each request.
+  Tests can run without the `files` container and never write to S3.
 - **Scrapers/camo (`PhilomenaProxy.Http`)** → `Req.Test`: a test that
   triggers outbound HTTP must first
   `Req.Test.stub(PhilomenaProxy.Http, fn conn -> Req.Test.json(conn, %{...}) end)`;

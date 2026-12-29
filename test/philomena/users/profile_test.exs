@@ -566,6 +566,7 @@ defmodule Philomena.Users.ProfileTest do
 
       assert updated.avatar =~ ~r/\.png$/
       assert Users.fetch_user_for_worker!(user.id).avatar =~ ~r/\.png$/
+      refute Repo.exists?(Philomena.Files.Temporary)
     end
 
     test "a banned actor is rejected before analysis" do

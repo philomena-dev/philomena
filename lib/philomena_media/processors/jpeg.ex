@@ -26,7 +26,12 @@ defmodule PhilomenaMedia.Processors.Jpeg do
 
     scaled = Enum.flat_map(versions, &scale(source, &1))
 
-    replacement = if source != file, do: [replace_original: source], else: []
+    replacement =
+      if source != file do
+        [replace_original: {source, "image/jpeg"}]
+      else
+        []
+      end
 
     replacement ++ [intensities: intensities, thumbnails: scaled]
   end
@@ -81,7 +86,7 @@ defmodule PhilomenaMedia.Processors.Jpeg do
 
     {_output, 0} = Remote.cmd("jpegtran", ["-optimize", "-outfile", scaled, scaled])
 
-    [{:copy, scaled, "#{thumb_name}.jpg"}]
+    [{:copy, {scaled, "image/jpeg"}, "#{thumb_name}.jpg"}]
   end
 
   defp validate_return({_output, ret}) when ret in [@exit_success, @exit_warning] do

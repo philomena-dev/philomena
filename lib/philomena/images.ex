@@ -20,13 +20,14 @@ defmodule Philomena.Images do
   alias Philomena.Events
 
   alias PhilomenaQuery.Search
+  alias PhilomenaMedia.Uploader
+
   alias Philomena.Workers.ThumbnailJob
   alias Philomena.Workers.ThumbnailVisibilityJob
   alias Philomena.DuplicateReports
   alias Philomena.DnpEntries
   alias Philomena.Images.Image
   alias Philomena.Images.Filtering
-  alias Philomena.Images.Uploader
   alias Philomena.Images.Tagging
   alias Philomena.Images.Source
   alias Philomena.Images.SourceInputForm
@@ -34,6 +35,7 @@ defmodule Philomena.Images do
   alias Philomena.Images.TagDiffer
   alias Philomena.Images.TagInputForm
   alias Philomena.Images.TagValidator
+  alias Philomena.Images.Thumbnailer
   alias Philomena.Images.BatchTagForm
   alias Philomena.Images.VoteForm
   alias Philomena.Images.Subscription
@@ -435,7 +437,7 @@ defmodule Philomena.Images do
         end
 
         # Start trying to upload
-        try_upload(image, 0)
+        try_upload(image, upload.path, 0)
       end)
 
     # Give the upload to the linked process
@@ -447,20 +449,28 @@ defmodule Philomena.Images do
     :ok
   end
 
-  defp try_upload(image, retry_count) when retry_count < 100 do
+  defp try_upload(image, file, retry_count) when retry_count < 100 do
     try do
-      Uploader.persist_upload(image)
+      :ok = persist_upload(image, file)
       repair_image(image, false)
     rescue
       e ->
         Logger.error("Upload failed: #{inspect(e)} [try ##{retry_count}]")
         Process.sleep(5000)
-        try_upload(image, retry_count + 1)
+        try_upload(image, file, retry_count + 1)
     end
   end
 
-  defp try_upload(image, retry_count) do
+  defp try_upload(image, _file, retry_count) do
     Logger.error("Aborting upload of #{image.id} after #{retry_count} retries")
+  end
+
+  defp persist_upload(image, file) do
+    Thumbnailer.upload_file(
+      image,
+      {file, image.image_mime_type},
+      "full.#{image.image_format}"
+    )
   end
 
   ## Approval and verification
@@ -1546,10 +1556,12 @@ defmodule Philomena.Images do
            |> Ecto.Changeset.change()
            |> TagValidator.validate_added_tag_names(added_tag_names)
            |> Ecto.Changeset.apply_action(:insert) do
+      image_attrs = Uploader.analyze_changes("image", upload)
+
       image_changeset =
         %Image{}
         |> Image.creation_changeset(params, actor)
-        |> Uploader.analyze_upload(upload)
+        |> Image.image_changeset(image_attrs)
         |> maybe_approve_image(user)
 
       Multi.new()
@@ -2499,13 +2511,11 @@ defmodule Philomena.Images do
   def update_image_file(%Actor{} = actor, image_id, upload) do
     with :ok <- verify_write_access(actor),
          {:ok, image} <- load_image_member(actor, :replace_file, image_id) do
+      image_attrs = Uploader.analyze_changes("image", upload)
+      image_changeset = Image.image_changeset(image, image_attrs)
+
       # TODO: replacement is fundamentally unsafe until previews have
       # keys which are unique per instantiation of the original file.
-      image_changeset =
-        image
-        |> Image.changeset(%{})
-        |> Uploader.analyze_upload(upload)
-
       Multi.new()
       |> put_orig_sha512_match_id(image_changeset)
       |> Multi.lock_one(:locked_image, where(Image, id: ^image.id))
@@ -2523,7 +2533,7 @@ defmodule Philomena.Images do
       |> Multi.transact()
       |> case do
         {:ok, %{image: %Image{} = image}} ->
-          Uploader.persist_upload(image)
+          persist_upload(image, upload.path)
           repair_image(image, true)
 
           {:ok, image}
