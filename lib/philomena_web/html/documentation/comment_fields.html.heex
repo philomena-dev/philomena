@@ -1,0 +1,31 @@
+<h3>Allowed fields</h3>
+<.field_table route={fn query -> ~p"/comments?#{[cq: query]}" end}>
+  <:field name="body" type={:ngram} default={true} examples={["body:wing"]}>
+    Matches the comment body's <em>word stems</em>. This is the default field.
+    Comments containing the words <code>winged humanization</code>, <code>wings</code>, and <code>spread wings</code> would all be found by a search for <code>wing</code>, but <code>sewing</code> would not be.
+  </:field>
+  <:field name="author" type={:literal} examples={["author:Joey"]}>
+    Matches the author of this comment. Anonymous authors will never match this term.
+  </:field>
+  <:field name="author_id" type={:numeric} examples={["author_id:211190"]}>
+    Matches comments with the specified author_id. Anonymous users will never match this term.
+  </:field>
+  <:field name="created_at" type={:date} examples={["created_at:2015"]}>
+    Matches the creation time of this comment.
+  </:field>
+  <:field name="id" type={:int} examples={["id:1000000"]}>
+    Matches the numeric surrogate key for this comment.
+  </:field>
+  <:field name="image_id" type={:numeric} examples={["image_id:1000000"]}>
+    Matches the numeric surrogate key for the image this comment belongs to.
+  </:field>
+  <:field name="image.tags" type={:literal} examples={["image.tags:canine"]}>
+    Matches a tag on the image this comment belongs to.
+  </:field>
+  <:field name="my" type={:custom} examples={["my:comments"]}>
+    <code>my:comments</code> matches comments you have posted if you are signed in.
+  </:field>
+  <:field name="updated_at" type={:date} examples={["updated_at.gte:2 weeks ago"]}>
+    Matches when the comment was last updated, including moderation changes.
+  </:field>
+</.field_table>

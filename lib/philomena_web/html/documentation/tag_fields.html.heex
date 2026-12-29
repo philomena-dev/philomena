@@ -1,0 +1,48 @@
+<h3>Allowed fields</h3>
+<.field_table route={fn query -> ~p"/tags?#{[tq: query]}" end}>
+  <:field name="name" type={:literal} default={true} examples={["name:wings", "name:*wings*"]}>
+    Matches the full tag name, including any namespace. This is the default field.
+  </:field>
+  <:field name="alias_of" type={:literal} examples={["alias_of:twilight sparkle"]}>
+    Finds aliases that point to the specified tag.
+  </:field>
+  <:field name="aliased" type={:bool} examples={["aliased:true"]}>
+    Matches whether this tag is an alias for another tag.
+  </:field>
+  <:field name="aliases" type={:literal} examples={["aliases:ts"]}>
+    Finds the tag that the specified alias points to.
+  </:field>
+  <:field name="analyzed_name" type={:literal} examples={["analyzed_name:wings", "analyzed_name:wing*"]}>
+    Matches individual words in the tag name without stemming. For example, <code>analyzed_name:wings</code> matches <code>spread wings</code>. Use <code>analyzed_name:wing*</code> to include words like <code>wing</code> and <code>winged</code>.
+  </:field>
+  <:field name="category" type={:literal} examples={["category:origin"]}>
+    Matches the category this tag belongs to.
+  </:field>
+  <:field name="description" type={:ngram} examples={["description:species"]}>
+    Matches the text of the full description for this tag.
+  </:field>
+  <:field name="id" type={:int} examples={["id:40482"]}>
+    Matches the numeric surrogate key for this tag.
+  </:field>
+  <:field name="images" type={:int} examples={["images.lte:1000"]}>
+    Matches tags with the specified image count.
+  </:field>
+  <:field name="implied_by" type={:literal} examples={["implied_by:transparent background"]}>
+    Finds tags that the specified tag implies.
+  </:field>
+  <:field name="implies" type={:literal} examples={["implies:shipping"]}>
+    Finds tags that imply the specified tag.
+  </:field>
+  <:field name="name_in_namespace" type={:literal} examples={["name_in_namespace:johnjoseco"]}>
+    Matches the part of the name after the namespace, or the full name if there is no namespace.
+  </:field>
+  <:field name="namespace" type={:literal} examples={["namespace:artist"]}>
+    Matches tags with the given namespace.
+  </:field>
+  <:field name="short_description" type={:ngram} examples={["short_description:gender"]}>
+    Matches the text of the short description for this tag.
+  </:field>
+  <:field name="slug" type={:literal} examples={["slug:-fwslash-mlp-fwslash-"]}>
+    Matches the slug of this tag.
+  </:field>
+</.field_table>

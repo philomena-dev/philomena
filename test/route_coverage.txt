@@ -457,6 +457,7 @@
 [x] GET    /adverts/:id                                                     AdvertController :show
 [x] GET    /rules                                                           RuleController :index
 [x] GET    /rules/:id                                                       RuleController :show
+[x] GET    /documentation/:id                                               DocumentationController :show
 [x] GET    /pages/:id                                                       PageController :show
 [x] GET    /pages/:page_id/history                                          Page.HistoryController :index
 [x] GET    /dnp                                                             DnpEntryController :index

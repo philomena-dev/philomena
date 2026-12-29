@@ -1,0 +1,36 @@
+<h3>Allowed fields</h3>
+<.field_table route={fn query -> ~p"/filters?#{[fq: query]}" end}>
+  <:field name="name" type={:literal} default={true} examples={["name:default"]}>
+    Matches the name of this filter. This is the default field.
+  </:field>
+  <:field name="creator" type={:literal} examples={["creator:AppleDash"]}>
+    Matches the creator of this filter.
+  </:field>
+  <:field name="description" type={:ngram} examples={["description:the show's rating"]}>
+    Matches the description of this filter.
+  </:field>
+  <:field name="created_at" type={:date} examples={["created_at:2015"]}>
+    Matches the creation time of this filter.
+  </:field>
+  <:field name="id" type={:int} examples={["id:1"]}>
+    Matches the numeric surrogate key for this filter.
+  </:field>
+  <:field name="spoilered_count" type={:int} examples={["spoilered_count:1"]}>
+    Matches the number of spoilered tags in this filter.
+  </:field>
+  <:field name="hidden_count" type={:int} examples={["hidden_count:1"]}>
+    Matches the number of hidden tags in this filter.
+  </:field>
+  <:field name="my" type={:custom} examples={["my:filters"]}>
+    If you are signed in, <code>my:filters</code> matches all your filters.
+  </:field>
+  <:field name="system" type={:bool} examples={["system:true"]}>
+    Matches whether this is a system filter.
+  </:field>
+  <:field name="public" type={:bool} examples={["public:false"]}>
+    <code>public:false</code> matches private filters you can see.
+  </:field>
+  <:field name="user_id" type={:numeric} examples={["user_id:307505"]}>
+    Matches filters with the specified <code>user_id</code>.
+  </:field>
+</.field_table>

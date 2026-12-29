@@ -61,7 +61,7 @@
       <% end %>
       <div class="flex__right">
         <a data-click-toggle="#js-search-tags" href="#">Quick tags</a>
-        <a href="/pages/search_syntax">Help</a>
+        <a href={~p"/documentation/search_syntax"}>Help</a>
       </div>
     </div>
     <div class="block__content">
@@ -76,7 +76,7 @@
         <em>Example:</em> to find images with a score greater than 100, you would use <code>score.gt:100</code>.
       </div>
       <div class="hidden walloftext" data-search-help="date">
-        <strong class="js-search-help-subject"></strong> is a date/time field. It accepts a <a href="/pages/search_syntax#date-range">tweaked subset of the ISO 8601 standard</a>,
+        <strong class="js-search-help-subject"></strong> is a date/time field. It accepts a <a href={~p"/documentation/search_syntax" <> "#date-range"}>tweaked subset of the ISO 8601 standard</a>,
         as well as relative dates <code>(X minutes/hours/days/months/years ago)</code>.
         Four qualifiers, <code>gte</code> (greater than or equal), <code>lte</code> (less than or equal), <code>gt</code> (greater than), and <code>lt</code> (less than), can be applied to the desired value. <br />
         <br />

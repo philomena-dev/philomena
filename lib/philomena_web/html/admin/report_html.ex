@@ -1,6 +1,7 @@
 defmodule PhilomenaWeb.Admin.ReportHTML do
   use PhilomenaWeb, :html
 
+  alias PhilomenaWeb.DocumentationHTML
   alias PhilomenaWeb.ImageHTML
   alias PhilomenaWeb.PaginationHTML
   alias PhilomenaWeb.ProfileHTML
