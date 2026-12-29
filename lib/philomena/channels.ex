@@ -431,7 +431,6 @@ defmodule Philomena.Channels do
 
   @doc """
   Removes channels whose artist tag is verified by the user being wiped.
-  Run this before deleting the user's artist links.
   """
   @spec put_wipe_user_channels(Multi.t(), integer()) :: Multi.t()
   def put_wipe_user_channels(%Multi{} = multi, user_id) do

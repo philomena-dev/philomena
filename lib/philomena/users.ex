@@ -276,7 +276,7 @@ defmodule Philomena.Users do
     |> Badges.put_wipe_user_awards(user_id)
     |> Commissions.put_wipe_user_commission(actor, user_id)
     |> Channels.put_wipe_user_channels(user_id)
-    |> ArtistLinks.put_wipe_user_links(user_id)
+    |> ArtistLinks.put_hide_user_links(user_id)
   end
 
   ## Public reads

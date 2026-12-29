@@ -4,8 +4,10 @@ defmodule Philomena.Users.ModerationTest do
   import Philomena.ModerationLogHelpers
   import Philomena.UsersFixtures
   import Philomena.AttributionFixtures
+  import Philomena.ArtistLinksFixtures
   import Philomena.BadgesFixtures
   import Philomena.CommissionsFixtures
+  import Philomena.TagsFixtures
   import Philomena.UserIpsFixtures
   import Philomena.UserFingerprintsFixtures
   import Philomena.FiltersFixtures
@@ -233,6 +235,7 @@ defmodule Philomena.Users.ModerationTest do
   describe "create_user_wipe/3" do
     test "wipes the account and logs the queued PII wipe" do
       target = managed_target()
+      link = artist_link_fixture(target, artist_tag_fixture())
 
       assert {:ok, user} =
                Users.create_user_wipe(actor(admin_user_fixture()), target.slug, :account_and_pii)
@@ -242,11 +245,33 @@ defmodule Philomena.Users.ModerationTest do
       assert user.slug == Philomena.Slug.slug(user.name)
       refute user.name == target.name
       refute user.email == target.email
+      assert %{public: false, aasm_state: "unverified"} = Repo.reload!(link)
 
       log = last_moderation_log()
       assert log.type == "Admin.User.Wipe:create"
       assert log.body == "Wiped account of #{target.name} and queued PII wipe"
       assert log.subject_path == Paths.profile_path(user)
+    end
+
+    test "an account-only wipe keeps artist links private without affecting other users" do
+      target = managed_target()
+      tag = artist_tag_fixture()
+      verified = verified_artist_link_fixture(target, tag)
+      private = artist_link_fixture(target, tag, %{"public" => false})
+      other = verified_artist_link_fixture(confirmed_user_fixture(), tag)
+
+      assert {:ok, user} =
+               Users.create_user_wipe(actor(admin_user_fixture()), target.slug, :account)
+
+      saved = Repo.reload!(verified)
+      assert saved.user_id == target.id
+      assert saved.tag_id == tag.id
+      assert saved.uri == verified.uri
+      assert saved.aasm_state == "verified"
+      refute saved.public
+      refute Repo.reload!(private).public
+      assert Repo.reload!(other).public
+      assert Repo.preload(user, :public_links).public_links == []
     end
 
     test "an account-only wipe clears the public profile and retains attribution" do
@@ -549,6 +574,7 @@ defmodule Philomena.Users.ModerationTest do
     test "an admin erases the user, renaming and deactivating the account, and logs it" do
       target = managed_target()
       original_name = target.name
+      link = verified_artist_link_fixture(target, artist_tag_fixture())
 
       assert {:ok, erased} = Users.create_user_erase(actor(admin_user_fixture()), target.slug)
       assert erased.name =~ ~r/^deactivated_/
@@ -558,6 +584,7 @@ defmodule Philomena.Users.ModerationTest do
       reloaded = Users.fetch_user_for_worker!(target.id)
       assert reloaded.name == erased.name
       assert reloaded.deleted_at
+      assert %{public: false, aasm_state: "verified"} = Repo.reload!(link)
 
       # The log body names the original account; the subject path points at the
       # renamed account.
@@ -634,4 +661,6 @@ defmodule Philomena.Users.ModerationTest do
       refute Users.fetch_user_for_worker!(target.id).deleted_at
     end
   end
+
+  defp artist_tag_fixture, do: tag_fixture(name: "artist:#{unique_tag_name()}")
 end
