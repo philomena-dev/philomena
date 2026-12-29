@@ -415,8 +415,8 @@
 </ul>
 <p>
   A backslash is placed in front of a special character (and can also be placed in front of a sequence like the ones in the preceding list). This forces a given character to be counted as part of the preceding or following term. In front of any other character,
-  it effectively has no effect. For example, <code>{search_example("\\-_-")}</code>
-  forces a search for the emoticon <code>-_-</code>, despite it following the syntax for <code><a href="#negation">negation</a></code>
+  it effectively has no effect. For example, <code>{search_example("\\? block")}</code>
+  forces a search for the tag <code>? block</code>, despite it following the syntax for <code><a href="#wildcards">wildcards</a></code>
   if without the backslash.
   <%= with %{parentheses: {escaped, _quoted, _natural}} <- @examples do %>
     Also consider the search term <code>{search_example(escaped)}</code>, although parentheses have intuitive rules that do not make escaping them necessary in most cases.
