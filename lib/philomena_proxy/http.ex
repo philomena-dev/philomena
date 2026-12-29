@@ -26,7 +26,7 @@ defmodule PhilomenaProxy.Http do
   @type body :: iodata()
   @type result :: {:ok, Req.Response.t()} | {:error, Exception.t()}
 
-  @user_agent "Mozilla/5.0 (X11; Philomena; Linux x86_64; rv:126.0) Gecko/20100101 Firefox/126.0"
+  @user_agent "Mozilla/5.0 (X11; Philomena; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0"
   @max_body 131_072_000
 
   @max_body_key :resp_body_size
@@ -89,7 +89,7 @@ defmodule PhilomenaProxy.Http do
       url: url,
       body: body,
       headers: [{:user_agent, @user_agent} | headers],
-      max_redirects: 1,
+      max_redirects: 2,
       connect_options: connect_options(),
       inet6: true,
       into: &stream_response_callback/2,
