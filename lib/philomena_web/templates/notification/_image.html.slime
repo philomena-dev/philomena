@@ -1,7 +1,7 @@
 - target = @notification.target
 - source = @notification.source
 
-.flex.flex--centered.flex__fixed.thumb-tiny-container.spacing-right
+.flex.flex--centered.flex__fixed.thumb-tiny-container
   = render PhilomenaWeb.ImageView, "_image_container.html", image: target, size: :thumb_tiny, conn: @conn
 
 .flex.flex--centered.flex__grow

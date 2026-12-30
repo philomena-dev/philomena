@@ -3,7 +3,10 @@
 }
 
 .notification {
-  margin-bottom: 0;
+  background-color: var(--background-color);
+  border: var(--border);
+  padding: 6px;
+  gap: 6px;
 }
 
 .notification:not(:last-child) {

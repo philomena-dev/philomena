@@ -6,7 +6,7 @@ h1 Notification Area
 
     div
       = for notification <- notifications do
-        .block.block--fixed.flex.notification
+        .notification.flex
           = render PhilomenaWeb.NotificationView, notification_template_path(category), notification: notification, conn: @conn
 
     .block__header.block__header--light
