@@ -1,3 +1,7 @@
+.channel-strip {
+  gap: 6px;
+}
+
 .channel-strip__image {
   vertical-align: top;
 }

@@ -1,4 +1,4 @@
-.block__content.flex.alternating-color
+.block__content.flex.alternating-color.channel-strip
   .flex__grow
     / TODO
     a href=~p"/channels/#{@channel}"
