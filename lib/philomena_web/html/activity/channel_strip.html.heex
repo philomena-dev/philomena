@@ -6,7 +6,7 @@
       <%!--  => image_tag channel.uploaded_channel_image.url, width: 32, height: 32, alt: "#{channel.title}'s logo'", class: 'channel-strip__image' --%>
       <%!-- - else --%>
       <%!--  => image_tag 'no_avatar_original.svg', width: 32, height: 32, alt: "#{channel.title}'s logo'", class: 'channel-strip__image' --%>
-      {@channel.title || @channel.short_name}
+      {if present?(@channel.title), do: @channel.title, else: @channel.short_name}
     </a>
   </div>
   <div class="flex__fixed flex__right">
