@@ -28,7 +28,7 @@ defmodule PhilomenaWeb.DocumentationController do
         filter: 56027,
         post_path: {"dis", "ask-the-mods-anything", 2_761_095},
         comment_query: "image_id:1000000",
-        gallery_query: "title:mean*",
+        gallery_query: "title:pony*",
         filter_query: "name:default",
         post_query: "subject:time wasting thread",
         image_query: "safe",
