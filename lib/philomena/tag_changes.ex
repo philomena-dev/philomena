@@ -4,7 +4,7 @@ defmodule Philomena.TagChanges do
   """
 
   import Ecto.Query, warn: false
-  import Philomena.Query.Unnest
+  import PhilomenaQuery.Unnest
   import Philomena.Authorization, only: [authorize: 3]
 
   alias Philomena.Attribution.Actor

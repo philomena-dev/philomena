@@ -9,7 +9,7 @@ defmodule Philomena.Tags do
   """
 
   import Ecto.Query, warn: false
-  import Philomena.Query.Unnest
+  import PhilomenaQuery.Unnest
 
   import Philomena.Authorization,
     only: [authorize: 3, verify_not_banned: 1, verify_write_access: 1]
