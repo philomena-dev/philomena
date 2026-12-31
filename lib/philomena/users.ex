@@ -23,6 +23,7 @@ defmodule Philomena.Users do
 
   alias PhilomenaQuery.Search
   alias PhilomenaMedia.Uploader
+  alias PhilomenaProxy.PwnedPasswords
 
   alias Philomena.Users.{
     AdminUserForm,
@@ -436,44 +437,6 @@ defmodule Philomena.Users do
 
   @doc group: "Authentication"
   @doc """
-  Checks whether a password has appeared in a known data breach.
-
-  The check is disabled when the `:pwned_passwords` application setting is
-  `false`. Network failures are treated as a password that was not found.
-
-  ## Examples
-
-      iex> password_compromised?(:crypto.strong_rand_bytes(16))
-      false
-
-      iex> password_compromised?("password")
-      true
-
-  """
-  # The Pwned Passwords range API is keyed by SHA-1 prefixes.
-  # sobelow_skip ["Crypto.WeakHash"]
-  @spec password_compromised?(String.t()) :: boolean()
-  def password_compromised?(password) when is_binary(password) do
-    if Application.get_env(:philomena, :pwned_passwords) == false do
-      false
-    else
-      <<prefix::binary-size(5), rest::binary>> =
-        :sha
-        |> :crypto.hash(password)
-        |> Base.encode16()
-
-      case PhilomenaProxy.Http.get("https://api.pwnedpasswords.com/range/#{prefix}") do
-        {:ok, %{body: body, status: 200}} ->
-          String.contains?(body, rest <> ":")
-
-        _ ->
-          false
-      end
-    end
-  end
-
-  @doc group: "Authentication"
-  @doc """
   Deletes every active session, including incomplete TOTP login sessions, for a user.
 
   ## Example
@@ -568,7 +531,8 @@ defmodule Philomena.Users do
     |> Multi.transact()
     |> case do
       {:ok, %{valid_password?: true, user: %User{} = user}} ->
-        verify_user_for_password_authentication(user, password_compromised?(password))
+        password_compromised? = PwnedPasswords.password_compromised?(password)
+        verify_user_for_password_authentication(user, password_compromised?)
 
       {:ok, %{valid_password?: false, user: %User{} = user}} ->
         if user.locked_at do
@@ -605,7 +569,8 @@ defmodule Philomena.Users do
           | {:error, :ban | :unauthorized | Ecto.Changeset.t()}
   def create_registration(%Actor{} = actor, params) do
     with :ok <- verify_write_access(actor) do
-      changeset = User.registration_changeset(%User{}, &password_compromised?/1, params)
+      changeset =
+        User.registration_changeset(%User{}, &PwnedPasswords.password_compromised?/1, params)
 
       Multi.new()
       |> Multi.insert(:user, changeset)
@@ -639,7 +604,7 @@ defmodule Philomena.Users do
           {:ok, Ecto.Changeset.t()} | {:error, :ban}
   def new_registration(%Actor{} = actor, %User{} = user, attrs \\ %{}) do
     with :ok <- verify_not_banned(actor) do
-      {:ok, User.registration_changeset(user, &password_compromised?/1, attrs)}
+      {:ok, User.registration_changeset(user, &PwnedPasswords.password_compromised?/1, attrs)}
     end
   end
 
@@ -838,7 +803,7 @@ defmodule Philomena.Users do
   """
   @spec edit_password(User.t(), map()) :: Ecto.Changeset.t()
   def edit_password(user, attrs \\ %{}) do
-    User.password_changeset(user, &password_compromised?/1, attrs)
+    User.password_changeset(user, &PwnedPasswords.password_compromised?/1, attrs)
   end
 
   @doc group: "Account settings"
@@ -859,7 +824,7 @@ defmodule Philomena.Users do
   def update_password(user, password, attrs) do
     changeset =
       user
-      |> User.password_changeset(&password_compromised?/1, attrs)
+      |> User.password_changeset(&PwnedPasswords.password_compromised?/1, attrs)
       |> User.validate_current_password(password)
 
     Multi.new()
@@ -1226,7 +1191,7 @@ defmodule Philomena.Users do
     Multi.new()
     |> Multi.update(:user, fn _ ->
       user
-      |> User.password_changeset(&password_compromised?/1, attrs)
+      |> User.password_changeset(&PwnedPasswords.password_compromised?/1, attrs)
       |> User.unlock_changeset()
     end)
     |> Multi.delete_all(:tokens, UserToken.user_and_contexts_query(user, :all))

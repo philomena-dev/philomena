@@ -1,4 +1,4 @@
-defmodule Philomena.Query.Unnest do
+defmodule PhilomenaQuery.Unnest do
   @moduledoc """
   Helpers for materializing values via Postgres `unnest`.
 
@@ -19,7 +19,7 @@ defmodule Philomena.Query.Unnest do
   `columns` must be a literal keyword list. It maps the ordered entries in
   `tuples` to Ecto types.
 
-  See `m:Philomena.Query.Unnest` for examples.
+  See `m:PhilomenaQuery.Unnest` for examples.
   """
   defmacro unnest(tuples, columns) do
     if not match?({var, _, ctx} when is_atom(var) and is_atom(ctx), tuples) do
@@ -44,7 +44,7 @@ defmodule Philomena.Query.Unnest do
   `columns` must be a literal keyword list. It maps the keys in `maps` to Ecto
   types.
 
-  See `m:Philomena.Query.Unnest` for examples.
+  See `m:PhilomenaQuery.Unnest` for examples.
   """
   defmacro unnest_maps(maps, columns) do
     if not match?({var, _, ctx} when is_atom(var) and is_atom(ctx), maps) do
