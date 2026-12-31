@@ -1,7 +1,7 @@
 - comment = @notification.comment
 - image = @notification.image
 
-.flex.flex--centered.flex__fixed.thumb-tiny-container.spacing-right
+.flex.flex--centered.flex__fixed.thumb-tiny-container
   = render PhilomenaWeb.ImageView, "_image_container.html", image: image, size: :thumb_tiny, conn: @conn
 
 .flex.flex--centered.flex__grow

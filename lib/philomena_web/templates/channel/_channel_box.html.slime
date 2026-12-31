@@ -1,7 +1,7 @@
 .media-box
   .media-box__header.media-box__header--channel
     a.media-box__header__link href=~p"/channels/#{@channel}" title=@channel.title
-      = @channel.title || @channel.short_name
+      = if present?(@channel.title), do: @channel.title, else: @channel.short_name
 
   .media-box__header.media-box__header--channel
     = if @channel.is_live do
