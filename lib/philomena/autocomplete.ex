@@ -17,7 +17,6 @@ defmodule Philomena.Autocomplete do
 
   alias PhilomenaMedia.Filename
   alias PhilomenaMedia.Upload
-  alias PhilomenaMedia.Uploader
 
   defp autocomplete_file_root do
     Application.get_env(:philomena, :autocomplete_file_root)
@@ -34,7 +33,7 @@ defmodule Philomena.Autocomplete do
 
     {:ok, changeset, temporary} =
       %Autocomplete{}
-      |> Autocomplete.changeset(Uploader.upload_changes("file", upload.filename))
+      |> Autocomplete.file_changeset(upload.filename)
       |> Files.stage_upload(upload, autocomplete_file_root(), :file, :file_mime_type)
 
     {:ok, _} =

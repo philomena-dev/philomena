@@ -20,7 +20,7 @@ defmodule Philomena.Images do
   alias Philomena.Events
 
   alias PhilomenaQuery.Search
-  alias PhilomenaMedia.Uploader
+  alias PhilomenaMedia.Analyzers
 
   alias Philomena.Workers.ThumbnailJob
   alias Philomena.Workers.ThumbnailVisibilityJob
@@ -1556,12 +1556,12 @@ defmodule Philomena.Images do
            |> Ecto.Changeset.change()
            |> TagValidator.validate_added_tag_names(added_tag_names)
            |> Ecto.Changeset.apply_action(:insert) do
-      image_attrs = Uploader.analyze_changes("image", upload)
+      analysis = Analyzers.analyze_upload(upload)
 
       image_changeset =
         %Image{}
         |> Image.creation_changeset(params, actor)
-        |> Image.image_changeset(image_attrs)
+        |> Image.image_changeset(upload, analysis)
         |> maybe_approve_image(user)
 
       Multi.new()
@@ -2511,8 +2511,8 @@ defmodule Philomena.Images do
   def update_image_file(%Actor{} = actor, image_id, upload) do
     with :ok <- verify_write_access(actor),
          {:ok, image} <- load_image_member(actor, :replace_file, image_id) do
-      image_attrs = Uploader.analyze_changes("image", upload)
-      image_changeset = Image.image_changeset(image, image_attrs)
+      analysis = Analyzers.analyze_upload(upload)
+      image_changeset = Image.image_changeset(image, upload, analysis)
 
       # TODO: replacement is fundamentally unsafe until previews have
       # keys which are unique per instantiation of the original file.

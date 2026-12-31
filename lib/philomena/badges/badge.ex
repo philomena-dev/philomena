@@ -2,6 +2,8 @@ defmodule Philomena.Badges.Badge do
   use Ecto.Schema
   import Ecto.Changeset
 
+  import PhilomenaMedia.Ecto
+
   @type t :: %__MODULE__{}
 
   schema "badges" do
@@ -24,10 +26,24 @@ defmodule Philomena.Badges.Badge do
     |> validate_length(:description, max: 1000, count: :bytes)
   end
 
-  def image_changeset(badge, attrs) do
+  @doc false
+  def image_changeset(badge, _upload, {:ok, analysis}) do
+    attrs =
+      %{}
+      |> analysis_attrs(:image, analysis)
+      |> storage_attrs(:image, analysis.extension)
+
     badge
-    |> cast(attrs, [:image, :image_mime_type])
-    |> validate_required([:image, :image_mime_type])
+    |> cast(attrs, ~w(image image_mime_type)a)
+    |> validate_required(~w(image image_mime_type)a)
     |> validate_inclusion(:image_mime_type, ["image/svg+xml"])
+  end
+
+  def image_changeset(badge, upload, _error) do
+    if upload do
+      add_error(change(badge), :image, "could not be processed")
+    else
+      add_error(change(badge), :image, "can't be blank")
+    end
   end
 end

@@ -194,27 +194,8 @@ defmodule PhilomenaWeb.Api.Json.ImageControllerTest do
           "image" => %{"tag_input" => "safe, solo, pony"}
         })
 
-      # NOTE: every analysis-derived field reports "can't be blank", and the
-      # image field also carries the corrupt-image message even though no
-      # file was sent at all.
       assert json_response(conn, 400) == %{
-               "errors" => %{
-                 "image" => [
-                   "contents corrupt, not recognized, or dimensions are too large to process",
-                   "can't be blank"
-                 ],
-                 "image_aspect_ratio" => ["can't be blank"],
-                 "image_duration" => ["can't be blank"],
-                 "image_format" => ["can't be blank"],
-                 "image_height" => ["can't be blank"],
-                 "image_is_animated" => ["can't be blank"],
-                 "image_mime_type" => ["can't be blank"],
-                 "image_orig_sha512_hash" => ["can't be blank"],
-                 "image_orig_size" => ["can't be blank"],
-                 "image_sha512_hash" => ["can't be blank"],
-                 "image_size" => ["can't be blank"],
-                 "image_width" => ["can't be blank"]
-               }
+               "errors" => %{"image" => ["can't be blank"]}
              }
     end
 

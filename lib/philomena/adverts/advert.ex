@@ -2,6 +2,8 @@ defmodule Philomena.Adverts.Advert do
   use Ecto.Schema
   import Ecto.Changeset
 
+  import PhilomenaMedia.Ecto
+
   @type t :: %__MODULE__{}
 
   schema "adverts" do
@@ -33,19 +35,27 @@ defmodule Philomena.Adverts.Advert do
   end
 
   @doc false
-  def image_changeset(advert, attrs) do
+  def image_changeset(advert, upload, {:ok, analysis}) do
+    attrs =
+      %{}
+      |> upload_attrs(:image, upload)
+      |> analysis_attrs(:image, analysis)
+      |> storage_attrs(:image, analysis.extension)
+
     advert
-    |> cast(attrs, [
-      :image,
-      :image_mime_type,
-      :image_size,
-      :image_width,
-      :image_height
-    ])
-    |> validate_required([:image])
-    |> validate_inclusion(:image_mime_type, ["image/png", "image/jpeg", "image/gif"])
+    |> cast(attrs, ~w(image image_mime_type image_size image_width image_height)a)
+    |> validate_required(~w(image image_mime_type image_size image_width image_height)a)
+    |> validate_inclusion(:image_mime_type, ~w(image/png image/jpeg image/gif))
     |> validate_inclusion(:image_width, 699..729)
     |> validate_inclusion(:image_height, 79..91)
     |> validate_inclusion(:image_size, 0..1_048_576)
+  end
+
+  def image_changeset(advert, upload, _error) do
+    if upload do
+      add_error(change(advert), :image, "could not be processed")
+    else
+      add_error(change(advert), :image, "can't be blank")
+    end
   end
 end

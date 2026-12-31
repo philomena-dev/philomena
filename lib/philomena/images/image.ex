@@ -4,6 +4,8 @@ defmodule Philomena.Images.Image do
   import Bitwise
   import Ecto.Changeset
 
+  import PhilomenaMedia.Ecto
+
   alias Philomena.Attribution.Actor
   alias Philomena.ImageIntensities.ImageIntensity
   alias Philomena.ImageVotes.ImageVote
@@ -131,7 +133,14 @@ defmodule Philomena.Images.Image do
     |> validate_format(:source_url, ~r/\Ahttps?:\/\//)
   end
 
-  def image_changeset(image, attrs) do
+  def image_changeset(image, upload, {:ok, analysis}) do
+    attrs =
+      %{}
+      |> upload_attrs(:image, upload)
+      |> checksum_attrs(:image, upload)
+      |> analysis_attrs(:image, analysis)
+      |> storage_attrs(:image, analysis.extension)
+
     image
     |> cast(attrs, [
       :image,
@@ -170,6 +179,20 @@ defmodule Philomena.Images.Image do
       message: "(#{attrs["image_mime_type"]}) is invalid"
     )
     |> check_dimensions()
+  end
+
+  def image_changeset(image, _upload, {:unsupported_mime, mime}) do
+    image
+    |> change()
+    |> add_error(:image, "was not a recognized format (#{mime})")
+  end
+
+  def image_changeset(image, upload, _analysis) do
+    if upload do
+      add_error(change(image), :image, "could not be processed")
+    else
+      add_error(change(image), :image, "can't be blank")
+    end
   end
 
   def validate_orig_sha512_hash(changeset, image_id) do

@@ -21,7 +21,7 @@ defmodule Philomena.Badges do
   alias Philomena.Repo
   alias Philomena.Users
   alias Philomena.Users.User
-  alias PhilomenaMedia.Uploader
+  alias PhilomenaMedia.Analyzers
 
   defp load_badge(actor, action, id) do
     Loader.fetch_and_authorize(Badge, actor, action, id)
@@ -98,11 +98,11 @@ defmodule Philomena.Badges do
   def create_badge(%Actor{} = actor, attrs, upload) do
     with :ok <- verify_write_access(actor),
          :ok <- authorize(actor, :create, Badge),
-         image_attrs = Uploader.analyze_changes("image", upload),
+         analysis = Analyzers.analyze_upload(upload),
          {:ok, changeset, temporary} <-
            %Badge{}
            |> Badge.changeset(attrs)
-           |> Badge.image_changeset(image_attrs)
+           |> Badge.image_changeset(upload, analysis)
            |> Files.stage_upload(upload, badge_file_root(), :image, :image_mime_type) do
       Multi.new()
       |> Multi.insert(:badge, changeset)
@@ -227,10 +227,10 @@ defmodule Philomena.Badges do
   def update_badge_image(%Actor{} = actor, id, upload) do
     with :ok <- verify_write_access(actor),
          {:ok, badge} <- load_badge(actor, :update_image, id),
-         image_attrs = Uploader.analyze_changes("image", upload),
+         analysis = Analyzers.analyze_upload(upload),
          {:ok, changeset, temporary} <-
            badge
-           |> Badge.image_changeset(image_attrs)
+           |> Badge.image_changeset(upload, analysis)
            |> Files.stage_upload(upload, badge_file_root(), :image, :image_mime_type) do
       Multi.new()
       |> Multi.lock_one(:locked_badge, where(Badge, id: ^badge.id))

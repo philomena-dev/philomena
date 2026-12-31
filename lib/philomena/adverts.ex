@@ -17,7 +17,7 @@ defmodule Philomena.Adverts do
   alias Philomena.ModerationLogs
   alias Philomena.Multi
   alias Philomena.Repo
-  alias PhilomenaMedia.Uploader
+  alias PhilomenaMedia.Analyzers
 
   defp live_adverts_query(restrictions \\ nil) do
     now = DateTime.utc_now()
@@ -198,11 +198,11 @@ defmodule Philomena.Adverts do
   def create_advert(%Actor{} = actor, attrs, upload) do
     with :ok <- verify_write_access(actor),
          :ok <- authorize(actor, :create, Advert),
-         image_attrs = Uploader.analyze_changes("image", upload),
+         analysis = Analyzers.analyze_upload(upload),
          {:ok, changeset, temporary} <-
            %Advert{}
            |> Advert.changeset(attrs)
-           |> Advert.image_changeset(image_attrs)
+           |> Advert.image_changeset(upload, analysis)
            |> Files.stage_upload(upload, advert_file_root(), :image, :image_mime_type) do
       Multi.new()
       |> Multi.insert(:advert, changeset)
@@ -359,10 +359,10 @@ defmodule Philomena.Adverts do
   def update_advert_image(%Actor{} = actor, id, upload) do
     with :ok <- verify_write_access(actor),
          {:ok, advert} <- load_advert(actor, :update_image, id),
-         image_attrs = Uploader.analyze_changes("image", upload),
+         analysis = Analyzers.analyze_upload(upload),
          {:ok, changeset, temporary} <-
            advert
-           |> Advert.image_changeset(image_attrs)
+           |> Advert.image_changeset(upload, analysis)
            |> Files.stage_upload(upload, advert_file_root(), :image, :image_mime_type) do
       Multi.new()
       |> Multi.lock_one(:locked_advert, where(Advert, id: ^advert.id))
