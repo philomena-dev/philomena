@@ -2,6 +2,8 @@ defmodule Philomena.Tags.Tag do
   use Ecto.Schema
   import Ecto.Changeset
 
+  import PhilomenaMedia.Ecto
+
   alias Philomena.Channels.Channel
   alias Philomena.DnpEntries.DnpEntry
   alias Philomena.ArtistLinks.ArtistLink
@@ -119,11 +121,24 @@ defmodule Philomena.Tags.Tag do
     |> validate_inclusion(:category, categories())
   end
 
-  def image_changeset(tag, attrs) do
+  def image_changeset(tag, _upload, {:ok, analysis}) do
+    attrs =
+      %{}
+      |> analysis_attrs(:image, analysis)
+      |> storage_attrs(:image, analysis.extension)
+
     tag
-    |> cast(attrs, [:image, :image_format, :image_mime_type])
-    |> validate_required([:image, :image_format, :image_mime_type])
+    |> cast(attrs, ~w(image image_format image_mime_type)a)
+    |> validate_required(~w(image image_format image_mime_type)a)
     |> validate_inclusion(:image_mime_type, ~W(image/gif image/jpeg image/png image/svg+xml))
+  end
+
+  def image_changeset(tag, upload, _error) do
+    if upload do
+      add_error(change(tag), :image, "could not be processed")
+    else
+      add_error(change(tag), :image, "can't be blank")
+    end
   end
 
   def remove_image_changeset(tag) do

@@ -20,6 +20,7 @@
           <p>Upload a file from your computer, or provide a link to the page containing the image and click Fetch.</p>
           <div class="field">
             {file_input(f, :avatar, class: "input js-scraper")}
+            {error_tag(f, :avatar)}
             {error_tag(f, :avatar_size)}
             {error_tag(f, :avatar_width)}
             {error_tag(f, :avatar_height)}

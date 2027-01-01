@@ -55,7 +55,7 @@ defmodule Philomena.Tags do
   alias PhilomenaQuery.Batch
   alias PhilomenaQuery.Search
 
-  alias PhilomenaMedia.Uploader
+  alias PhilomenaMedia.Analyzers
 
   @show_preloads [
     :aliases,
@@ -962,10 +962,10 @@ defmodule Philomena.Tags do
   def update_tag_image(%Actor{} = actor, slug, upload) do
     with :ok <- verify_write_access(actor),
          {:ok, tag} <- load_tag_for_action(actor, :update_image, slug, @image_preloads),
-         image_attrs = Uploader.analyze_changes("image", upload),
+         analysis = Analyzers.analyze_upload(upload),
          {:ok, changeset, temporary} <-
            tag
-           |> Tag.image_changeset(image_attrs)
+           |> Tag.image_changeset(upload, analysis)
            |> Files.stage_upload(upload, tag_file_root(), :image, :image_mime_type) do
       Multi.new()
       |> Multi.lock_one(:locked_tag, where(Tag, id: ^tag.id))

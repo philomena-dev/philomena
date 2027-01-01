@@ -535,7 +535,7 @@ defmodule Philomena.DuplicateReportsTest do
 
       refute invalid.valid?
       assert errors_on(invalid).distance == ["is invalid"]
-      assert errors_on(invalid).image_mime_type == ["can't be blank"]
+      assert errors_on(invalid).image == ["can't be blank"]
     end
   end
 

@@ -11,9 +11,9 @@ defmodule Philomena.Autocomplete.Autocomplete do
   end
 
   @doc false
-  def changeset(autocomplete, attrs) do
+  def file_changeset(autocomplete, filename) do
     autocomplete
-    |> cast(attrs, [:file])
+    |> change(file: filename)
     |> validate_required([:file])
   end
 end

@@ -25,6 +25,7 @@
           <p>Upload a file from your computer</p>
           <div class="field">
             {file_input(f, :image, class: "input js-scraper")}
+            {error_tag(f, :image)}
             {error_tag(f, :image_mime_type)}
           </div>
           <div class="field-error-js hidden js-scraper"></div>

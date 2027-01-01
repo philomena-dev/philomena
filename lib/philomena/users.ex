@@ -22,7 +22,7 @@ defmodule Philomena.Users do
   alias Philomena.Users
 
   alias PhilomenaQuery.Search
-  alias PhilomenaMedia.Uploader
+  alias PhilomenaMedia.Analyzers
   alias PhilomenaProxy.PwnedPasswords
 
   alias Philomena.Users.{
@@ -1668,10 +1668,10 @@ defmodule Philomena.Users do
           {:ok, User.t()} | {:error, :ban | :unauthorized | Ecto.Changeset.t()}
   def update_avatar(%Actor{user: user} = actor, upload) do
     with :ok <- verify_write_access(actor),
-         avatar_attrs = Uploader.analyze_changes("avatar", upload),
+         analysis = Analyzers.analyze_upload(upload),
          {:ok, changeset, temporary} <-
            user
-           |> User.avatar_changeset(avatar_attrs)
+           |> User.avatar_changeset(upload, analysis)
            |> Files.stage_upload(upload, avatar_file_root(), :avatar, :avatar_mime_type) do
       Multi.new()
       |> Multi.lock_one(:locked_user, user_lock_query(user))

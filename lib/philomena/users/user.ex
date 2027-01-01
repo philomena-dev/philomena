@@ -5,6 +5,8 @@ defmodule Philomena.Users.User do
   use Ecto.Schema
   import Ecto.Changeset
 
+  import PhilomenaMedia.Ecto
+
   alias Philomena.Schema.Approval
 
   alias Philomena.Filters.Filter
@@ -388,26 +390,34 @@ defmodule Philomena.Users.User do
 
   defp validate_name_changed(changeset), do: changeset
 
-  def avatar_changeset(user, attrs) do
+  def avatar_changeset(user, upload, {:ok, analysis}) do
+    attrs =
+      %{}
+      |> upload_attrs(:avatar, upload)
+      |> analysis_attrs(:avatar, analysis)
+      |> storage_attrs(:avatar, analysis.extension)
+
     user
-    |> cast(attrs, [
-      :avatar,
-      :avatar_width,
-      :avatar_height,
-      :avatar_size,
-      :avatar_mime_type
-    ])
-    |> validate_required([
-      :avatar,
-      :avatar_width,
-      :avatar_height,
-      :avatar_size,
-      :avatar_mime_type
-    ])
+    |> cast(attrs, ~w(avatar avatar_width avatar_height avatar_size avatar_mime_type)a)
+    |> validate_required(~w(avatar avatar_width avatar_height avatar_size avatar_mime_type)a)
     |> validate_number(:avatar_size, greater_than: 0, less_than_or_equal_to: 512_000)
     |> validate_number(:avatar_width, greater_than: 0, less_than_or_equal_to: 1000)
     |> validate_number(:avatar_height, greater_than: 0, less_than_or_equal_to: 1000)
     |> validate_inclusion(:avatar_mime_type, ~W(image/gif image/jpeg image/png))
+  end
+
+  def avatar_changeset(user, _upload, {:unsupported_mime, mime}) do
+    user
+    |> change()
+    |> add_error(:avatar, "was not a recognized format (#{mime})")
+  end
+
+  def avatar_changeset(user, upload, _error) do
+    if upload do
+      add_error(change(user), :avatar, "could not be processed")
+    else
+      add_error(change(user), :avatar, "can't be blank")
+    end
   end
 
   def remove_avatar_changeset(user) do
